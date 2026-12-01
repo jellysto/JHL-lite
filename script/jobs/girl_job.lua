@@ -228,15 +228,11 @@ function girl_job_p2()
         else
             send_cmd("id here")
             local l = nil
-            local misses = 0
-            local tries = 0
             -- 匹配格式：颜瑰巾               = yan guijin, yan
             local pattern = "^%s*" .. npc_name .. "%s*=%s*(.-)%s*,"
-            while tries < 40 and misses < 2 do
+            while true do
                 local raw = wait_line(nil, 0.5, nil, nil, ".*")
-                tries = tries + 1
                 if raw then
-                    misses = 0
                     local line = raw[0] or raw
                     if type(line) ~= "string" then line = tostring(line) end
                     local id = string.match(line, pattern)
@@ -245,7 +241,7 @@ function girl_job_p2()
                         break
                     end
                 else
-                    misses = misses + 1
+                    break
                 end
             end
 
