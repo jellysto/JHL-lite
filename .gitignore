@@ -1,0 +1,34 @@
+/.vscode/
+/edbee/
+/fonts/
+/moduleBackups/
+/irc_nick
+/irc_port
+/mudlet_updated_at
+/mudlet_updated_from
+/autolog
+/mudlet.aff
+/mudlet.dic
+/profiles/*
+!/profiles/JHL/
+/profiles/JHL/current/
+/profiles/JHL/tmp/
+/profiles/JHL/log/
+/profiles/JHL/map\ downloads/
+/profiles/JHL/login
+/profiles/JHL/password
+/profiles/JHL/port
+/profiles/JHL/autoreconnect
+/profiles/JHL/description
+/profiles/JHL/irc_nick
+/profiles/JHL/irc_port
+/profiles/JHL/profile.*
+/profiles/JHL/notes_utf8.txt
+/profiles/JHL/*.cfg
+
+# WorkBuddy 会话记忆、巡检日志（含本机账号信息，不公开）
+/.workbuddy/
+
+# 临时诊断脚本与打包中间产物
+/_probe_*.py
+/tmplgy3numt.zip

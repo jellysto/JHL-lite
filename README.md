@@ -1,0 +1,529 @@
+<h2 align="center">江湖路 MUD 全自动机器人（Mudlet 版）</h2>
+
+## 目录
+
+- [目录](#目录)
+- [简介](#简介)
+  - [使用语言与运行环境](#使用语言与运行环境)
+  - [编码格式](#编码格式)
+  - [支持客户端](#支持客户端)
+- [架构与流程](#架构与流程)
+  - [目录结构](#目录结构)
+  - [分层设计](#分层设计)
+  - [入口与加载顺序](#入口与加载顺序)
+  - [数据流与核心机制](#数据流与核心机制)
+  - [主循环状态机](#主循环状态机)
+  - [导航与地图事件](#导航与地图事件)
+  - [任务模块](#任务模块)
+  - [模块调用关系](#模块调用关系)
+- [稳定性设计](#稳定性设计)
+- [安装及配置](#安装及配置)
+  - [Mudlet](#mudlet)
+    - [Windows](#windows)
+    - [MacOS](#macos)
+    - [Linux](#linux)
+    - [机器人配置](#机器人配置)
+  - [其它客户端分支](#其它客户端分支)
+- [游戏角色配置](#游戏角色配置)
+- [配置参考](#配置参考)
+  - [全局配置](#全局配置)
+  - [任务开关](#任务开关)
+  - [技能与战斗配置](#技能与战斗配置)
+  - [数据文件与快照](#数据文件与快照)
+  - [地图数据生成](#地图数据生成)
+- [开始游戏](#开始游戏)
+- [机器人指令](#机器人指令)
+  - [常用指令](#常用指令)
+  - [全部别名](#全部别名)
+- [扩展开发](#扩展开发)
+- [近期修复记录](#近期修复记录)
+- [已知注意事项](#已知注意事项)
+
+## 简介
+
+本机器人专为中文武侠类 MUD 游戏《江湖路》(8.153.69.75:7777) 制作，为实现游戏过程中全自动无人值守任务。
+
+机器人作为 MUD 游戏的一大特色，减少了大量繁琐的重复操作，是理想的游戏辅助。
+
+希望能以此吸引到更多有相同爱好，对 MUD 感兴趣的朋友一起交流学习。
+
+### 使用语言与运行环境
+
+- **本套脚本仅支持 Lua 5.1。** 全部代码按 Lua 5.1 语义编写并在 Mudlet 的 Lua 5.1 兼容运行时下测试；请**不要**用 Lua 5.2 / 5.3 / 5.4 / 5.5 的解释器或 `luac` 运行、校验或移植本套脚本。
+- 代码中存在两处 Lua 5.1 合法、高版本收紧后报错的写法（`game/general.lua` 与 `gps/locate.lua` 中在 `for` 循环体内给循环变量重新赋值）。这是"仅支持 Lua 5.1"的硬性约束，不是待修复的语法错误。
+- 机器人主体采用 Lua 语言，尽量做到最少依赖不通用的库以及客户端所独有的库。
+- 少量代码段包含客户端所采用的独立语言，主要集中在机器人加载项与客户端接口模块。
+- 脚本不依赖 Lua 5.1 之外的第三方 Lua 模块即可运行；只有从 `map.db` 重新生成地图时需要 `luasql.sqlite3`（见[地图数据生成](#地图数据生成)）。
+
+### 编码格式
+
+机器人脚本完全采用 UTF-8 编码，需要使用支持 UTF-8 的 MUD 客户端读取运行。文件行尾统一为 LF。
+
+### 支持客户端
+
+本仓库是 **Mudlet 专用分支**，其中的脚本、XML 包与 profile 目录结构仅供 Mudlet 使用。
+
+- [X] Mudlet（本仓库，Lua 5.1）
+- [ ] 其它客户端：分别对应本项目的其它分支，脚本不通用，不包含在本仓库内
+
+> 早期 README 中提到的 Tintin++ / Mushclient / Headless 方案均不在本仓库中；本仓库只包含 Mudlet 分支的脚本。
+
+## 架构与流程
+
+### 目录结构
+
+```text
+JHL-mudlet/
+├── README.md
+├── .gitignore
+├── profiles/                    # Mudlet 角色配置目录（JHL 模板）
+└── script/
+    ├── 江湖路全自动机器人.xml   # Mudlet 包入口：1 个 Script + 1 个 Trigger
+    ├── main.lua                 # 核心：bootstrap / 登录初始化 / 重置 / 任务加载
+    ├── client.lua               # 客户端适配：Mudlet API 封装、软重置、地图刷新
+    ├── common.lua               # 公共工具：指令发送、协程等待、日志与调试
+    ├── map.db                   # SQLite 地图源数据库
+    ├── base/      (7 个文件)    # 纯 Lua 基础库：table/string/set/math/time/io 扩展
+    ├── frame/     (3 个文件)    # 自建框架：trigger / timer / alias 运行时
+    ├── control/   (4 个文件)    # 控制层：config / flow / statistics / admin
+    ├── game/      (9 个文件)    # 游戏领域层：状态解析、物品、技能、战斗、恢复
+    ├── gps/       (6 个文件)    # 地图导航：路径搜索、定位、特殊地图事件
+    └── jobs/      (26 个文件)   # 25 个任务状态机 + 1 个门派专属任务
+```
+
+共 58 个 Lua 文件：根目录 3 + `base` 7 + `frame` 3 + `control` 4 + `game` 9 + `gps` 6 + `jobs` 26，约 3 万行业务代码；其中 `gps/map.lua` 约 3.7 万行为自动生成数据，请勿手工编辑。
+
+> 原 `script/ui.lua`（Geyser 界面）与 `script/image/`（12 个 PNG）为未启用的遗留代码，已从本仓库删除；入口 XML 只加载 `main.lua`，全仓库无 `require "ui"`，删除不影响任何运行逻辑。
+
+### 分层设计
+
+| 层次 | 目录 | 职责 |
+| --- | --- | --- |
+| 包入口 | `江湖路全自动机器人.xml` | 只注册一个收行触发器与一个初始化脚本，其余全部运行时动态创建 |
+| 核心引擎 | `main.lua` | 配置/快照载入、登录初始化、重置恢复、按开关加载任务 |
+| 客户端适配 | `client.lua` | 封装 `send` / `tempTrigger` / `tempTimer` / `tempAlias`，实现软重置与地图刷新 |
+| 公共工具 | `common.lua`、`base/` | 协程等待、日志、PCRE 匹配、集合与序列化等纯 Lua 工具 |
+| 自建框架 | `frame/` | 触发器、定时器、别名的注册中心与调度器 |
+| 控制层 | `control/` | 主状态机 `flow.lua`、配置表 `config.lua`、统计 `statistics.lua`、运维 `admin.lua` |
+| 游戏领域 | `game/` | `info.lua` 解析 MUD 输出到全局状态；`action/fight/recover/skills/general` 提供原子能力 |
+| 导航层 | `gps/` | 地图数据、路径规划、房间定位、特殊出口事件处理 |
+| 任务层 | `jobs/` | 各任务独立状态机，复用导航/战斗/恢复能力 |
+
+### 入口与加载顺序
+
+Mudlet 包中仅有两个静态定义（`script/江湖路全自动机器人.xml`）：
+
+- **Script `JHL`**：以 `threads == nil` 作幂等守卫，计算 `HOME` 与 `SCRIPT` 路径，把脚本目录加入 `package.path`，然后 `require "main"`。
+- **Trigger `OnReceive`**：匹配每一行 MUD 输出（`^`），执行 `trigger_process(line)`。
+
+定时器、别名、触发器均由 `frame/` 在运行时创建，不依赖 Mudlet 编辑器里的静态对象。
+
+启动加载链：
+
+```text
+XML Script "JHL"
+└── require "main"                         main.lua
+     ├── config                           control/config.lua（默认配置）
+     ├── client                           client.lua（→ base/ 与 frame/）
+     ├── common                           common.lua（协程与日志）
+     ├── gps                              gps/gps.lua（→ template/dir/locate/events + map.lua）
+     ├── info                             game/info.lua（→ status.lua 触发器规格）
+     ├── action                           game/action.lua（→ general/recover/fight）
+     ├── admin                            control/admin.lua
+     ├── statistics                       control/statistics.lua
+     └── pinyin                           game/pinyin.lua
+
+延迟加载：
+     auto 别名 → require "flow" → load_jobs()（按 enable 开关 require 各 job）→ start()
+```
+
+`main.lua` 在加载完模块后依次：注册洪泛衰减定时器 → 用 `pcall` 载入外部 `char.cfg` → 用 `pcall` 恢复 `log/global.tmp` 与 `log/automation.tmp` 快照（读后即删）→ 恢复 buff/debuff/job CD 定时器、物品、技能、统计 → 根据当前 MUD 画面判断是"登录界面"还是"已在线"，分别进入 `init()` 或"快照续跑 → init() → load_jobs() → start()"。
+
+每个模块加载成功都会在控制台打印 `加载 xxx.lua ..... 成功`，可用于核对加载结果。
+
+### 数据流与核心机制
+
+```mermaid
+flowchart LR
+    A[MUD 输出行] --> B[XML OnReceive]
+    B --> C[trigger_process 行缓冲 + 优先级桶]
+    C --> D[自建触发器 exec / wait_line 序列触发]
+    D --> E[wait_line_resume 恢复协程]
+    E --> F[flow 主状态机]
+    F --> G[go / fight / recover / 任务模块]
+    G --> H[run → send_cmd → MUD]
+```
+
+- **自建触发器引擎**（`frame/trigger.lua`）：行缓冲上限 100 行；按 1~100 优先级分桶遍历，高优先级可 `StopEval` 短路；`triggers.pended` 延迟队列保证遍历中增删触发器安全；`trigger.add` 注册时把字符串脚本编译为 `exec` 函数（本地改动）。
+- **协程异步模型**（`common.lua`）：`wait(seconds)` 用一次性定时器恢复协程；`wait_line(action, timeout, options, order, ...)` 注册一组按序启用的临时触发器与超时定时器，发送消息后 `coroutine.yield()`，由 `wait_line_trigger`/`wait_line_timer`/`wait_line_resume` 推进并清理。所有导航、任务、恢复逻辑都以"同步写法"运行在 `automation.thread` 协程上。
+- **指令洪泛控制**：`run()` 按分号计数累加 `global.flood`，`decline` 定时器每秒减 20；业务侧超阈值时等待或清零，避免被 MUD 判定为灌水。
+- **全局状态**：`env`（当前/相邻房间）、`profile`（角色信息）、`state`（气血/内力/经验/buff）、`carryon`（包袱/仓库/钱）、`items`、`skills`、`map` 均由 `game/info.lua` 的海量触发器（约 125 个 `trigger.add`）实时维护；`game/status.lua` 提供 buff/debuff 触发器规格。
+
+### 主循环状态机
+
+阶段定义于 `control/flow.lua`：
+
+| 阶段 | 值 | 说明 |
+| --- | --- | --- |
+| 挂起 | 0 | 无任务可做，定时后回到空闲 |
+| 空闲 | 1 | 循环起点 |
+| 准备 | 2 | 补给、取物、存潜能、恢复状态 |
+| 任务 | 3 | 执行选中的任务模块 |
+| 练功 | 4 | 钻研技能 / 练习技能 |
+
+`start()` 先注册全局异常触发器（昏迷、死亡、断线、被治疗、NPC 杀手、`beat_killer=false` 时逃跑），启动每 180 秒的"发呆看门狗"，按师父加载专属任务，检测鬼门关复活流程，然后进入 `flow()`。
+
+`flow()` 主循环：
+
+```text
+flow_prepare_job()  准备：臂力检查、技能准备、仓库取物、潜能存取、清噪房间、恢复内力
+        ↓
+flow_do_job()       任务：遍历启用任务，受可选 limit 约束，返回 0/1/-1
+        ↓
+flow_full_skill()   练功：zuanyan() → lian()，均无事项时返回 1
+        ↓
+flow_suspend()      挂起：90 秒后回到空闲，轮询任务限制
+```
+
+`flow_do_job()` 遍历一轮任务若无进展则累计 `var.flow.loop`，连续 3 轮转练功；单次迭代超过 50 次强制退出，避免死循环。所有等待均带超时并显式返回错误码，`start()` 收到 `-1` 时走 `automation_reset()`。
+
+### 导航与地图事件
+
+- `gps/gps.lua` 的 `go(dst, mode)` 支持房间号、房间名、区域前缀、NPC、Tag、物品等多级 `parse()` 匹配，调用 `get_path`/`get_multipath` 寻路，`go_move`/`go_exec` 执行移动，并在 `go_return()` 统一清理。
+- `map_events` 将特殊出口指令（如 `yell boat;enter`、`kill xxx;north`、`climb up2935`）映射到 `gps/events.lua` 的专用处理器；`maze` 标记迷宫房间。
+- `gps/locate.lua` 的 `locate()` 用房间名/描述/出口/NPC/物品/相邻房间多策略定位，用于初始化与走丢后的恢复。
+- `game/action.lua` 提供 `wait_no_busy`、`wait_no_fight`、`one_step` 等原子动作，供导航与任务层复用。
+
+### 任务模块
+
+`config.jobs` 默认注册 25 个任务（门派、斧头帮、巡城、万安寺、飞马镖局、周常任务等），默认仅启用「门派任务」与「斧头帮任务」；另有师父为金轮法王时加载的专属任务 `longxiang_pozhang`。
+
+常规任务模块遵循统一模式：
+
+- 内部用 `phase` 表定义任务阶段，以触发器组监听任务事件；
+- 导出三元组 `config.jobs["任务名"].func / .efunc / .dfunc`，分别对应任务主函数、启用监听器、停用监听器；
+- 复用 `go()` / `fight()` / `recover()` / `wait_line()` 等公共能力；
+- 向 `flow_do_job()` 返回 `0`（未完成/无可做）、`1`（完成一轮）、`-1`（异常）。
+
+`load_jobs()` 按 `config.jobs[k].enable` 动态 `require` 模块并执行 `efunc()`；未启用的任务执行 `dfunc()` 清理触发器，实现热切换。
+
+> 特例：`longxiang_pozhang.lua` 只绑定 `func`，其触发器在模块 `require` 时直接注册，不提供 `efunc/dfunc` 热切换。该任务由 `start()` 按师父动态加载，不走 `load_jobs()` 的启停路径。
+
+### 模块调用关系
+
+| 调用方 | 被调方 |
+| --- | --- |
+| XML Trigger | `trigger_process` → `regex.match` → 触发器 `exec` |
+| 触发器 `exec` / `wait_line` | `run()` → `send_cmd()` → Mudlet `send()` |
+| `main.lua` | `config/client/common/gps/info/action/admin/statistics/pinyin`；延迟加载 `flow` 与各 job |
+| `flow.lua` | `go/locate/recover/zuanyan/lian/fight/statistics/reset` + `config.jobs[x].func` |
+| `gps.lua` | `template/dir/locate/events` + `map` 数据 |
+| `action.lua` | `general/recover/fight` |
+| `game/info.lua` 触发器 | 写入 `env/profile/state/carryon/skills` |
+| 各 job | `go/fight/recover/one_step/wait_no_busy` + 自身触发器组 |
+
+## 稳定性设计
+
+长期无人值守运行依赖以下机制（⚠️ 标记表示当前实现存在已知缺陷，详见[已知注意事项](#已知注意事项)）：
+
+| 机制 | 说明 |
+| --- | --- |
+| 自建触发器引擎 | 不依赖 Mudlet 触发器编辑器状态；遍历中变更走 pending 队列（`frame/trigger.lua`） |
+| 行缓冲与控制台缓冲 | 行缓冲上限 100 行（`frame/trigger.lua`）；控制台缓冲限制 5000/500（`client.lua`） |
+| 洪泛控制 | `common.lua` 按分号计数，`decline` 定时器每秒衰减 20，业务侧超阈值等待 |
+| 等待超时 | `wait()` / `wait_line()` 注册超时定时器；⚠️ 少数登录阶段 `wait_line` 超时后的递归重等没有总次数上限 |
+| 发呆看门狗 | `automation_idle` 每 180 秒检查，连续两次无进展即 `automation_reset()`（`control/flow.lua`） |
+| 日志死循环保护 | 1 秒内同一调试日志超过 1000 次触发自动重置（`common.lua`，仅 `debug.level > 1` 时启用） |
+| 任务循环硬上限 | 迭代超过 50 次强制退出；挂起 90 秒；恢复重试超过 5 次放弃（`control/flow.lua`） |
+| 导航失败重试 | 前往仓库最多重试 20 次并随机移动脱困（`control/flow.lua`） |
+| 异常分支完备 | 昏迷/死亡/断线/疗伤/杀手/错误臂力均有恢复函数；鬼门关自动复活 |
+| 断线续跑 | `automation.reconnect` 保存恢复表达式，重置后由 `main.lua` 重新执行并续跑 |
+| 软重置优先 | `soft_reset=true` 只重建脚本状态，失败时可回退为整包 `reset_env()` |
+| 重置前快照 | `reset()` 把 `automation/global` 落盘到 `log/*.tmp`，重启后恢复 buff、CD、物品、技能与统计 |
+| 容错加载 | 配置、快照、协程恢复、触发器编译均有 `pcall`/错误输出保护 |
+| 统计归档 | ⚠️ `statistics_archive()` 跨小时后重置统计桶；历史归档写盘语句默认注释关闭，跨小时数据不落盘 |
+
+## 安装及配置
+
+### [Mudlet](https://www.mudlet.org)
+
+<p align="left">
+    <a href="https://www.mudlet.org/download/">下载地址</a> •
+    <a href="https://forums.mudlet.org/index.php">论坛</a> •
+    <a href="https://wiki.mudlet.org/w/Manual:Contents">使用手册</a>
+</p>
+
+Mudlet 提供 Lua 5.1 兼容运行时，无需另行安装 Lua 或第三方模块。
+
+#### Windows
+
+双击执行 `Mudlet-<version>-windows-installer.exe`，将会打开 Mudlet 主界面，首次执行后安装即已自动完成。
+
+用户无需额外操作，可直接关闭主界面退出。后续用户可改从本地已安装的应用程序 Mudlet.exe 处启动，`Mudlet-<version>-windows-installer.exe` 文件无需保留。
+
+- 本地安装路径在用户目录 `AppData` 下，以 Administrator 用户为例：
+  
+  应用程序和相关库文件将被自动安装到 `C:\Users\Administrator\AppData\Local\Mudlet`
+
+  用户配置文件将被放置在 `C:\Users\Administrator\.config\mudlet`
+
+#### MacOS
+
+直接安装 `Mudlet-<version>.dmg` 文件。
+
+安装完成后，用户配置文件将被放置在 `$HOME/.config/mudlet` 目录下。
+
+#### Linux
+
+解压 `Mudlet-<version>-linux-x64.AppImage.tar`
+
+```sh
+tar xf Mudlet-<version>-linux-x64.AppImage.tar
+```
+
+在图形终端内直接运行解压后的 .AppImage 文件，使其自动完成配置文件目录的初始化。
+
+首次运行后，用户配置文件将被放置在 `$HOME/.config/mudlet` 目录下。
+
+#### 机器人配置
+
+- 下载 [mudlet 分支](https://github.com/zhenzh/JHL/archive/mudlet.zip)
+
+- 解压至用户配置目录 .config 下，与原 mudlet 目录合并。
+
+- 修改客户端环境配置文件 `.config/mudlet/profiles/current/autosave.xml`
+
+将 `<filepath>` 中 `.config/mudlet/script/江湖路全自动机器人.xml` 文件所在路径改为当前用户配置目录
+
+```xml
+<mInstalledModules>
+    <key>江湖路全自动机器人</key>
+        <filepath>C:/Users/Administrator/.config/mudlet/script/江湖路全自动机器人.xml</filepath>
+        <globalSave>0</globalSave>
+    <priority>0</priority>
+</mInstalledModules>
+```
+
+> `.gitignore` 使用 `/profiles/*` + `!/profiles/JHL/` 的组合，仅保留 `profiles/JHL/` 模板目录（忽略其内的 `char.cfg`、日志等运行时文件），打包时无需手动包含。
+
+### 其它客户端分支
+
+本仓库只包含 Mudlet 分支。早期 README 中列出的 Tintin++ / Mushclient / Headless 方案对应其它分支或独立宿主，使用各自适配过的脚本与启动方式，**不能直接运行本仓库的脚本**。分支下载地址：
+
+- [tintin 分支](https://github.com/zhenzh/JHL/archive/tintin.zip)
+- [Mushclient 分支](https://github.com/zhenzh/JHL)（参见仓库分支列表）
+
+## 游戏角色配置
+
+- 从用户配置目录中整体复制 `profiles/JHL` 并更名为 `profiles/<角色 ID>`。注意 `profiles/JHL` 目录为默认模板，不可删除。
+
+- 修改 `profiles/<角色 ID>/char.cfg` 文件，根据游戏角色自身情况调整相关配置。
+
+`char.cfg` 是一个 Lua 5.1 脚本，由 `main.lua` 在启动时通过 `loadfile` 载入（载入失败只报错跳过，不会中断启动），用于覆盖 `control/config.lua` 中的默认项（如账号、密码、启用的任务、战斗配置等），因此不同角色可以共用同一套脚本。
+
+> **覆盖方式很重要**：`char.cfg` 中对 `config.zuanyan`、`config.xue`、`config.lian`、`config.fight` 等**整表**的赋值会完全替换默认表，而不是逐项合并。内建默认表较丰富（如 `zuanyan` 20 项、`xue` 20 项），整表覆盖会让未写出的条目静默丢失。请从默认表复制完整结构后再修改，或写成字段级覆盖（如 `config.jobs["巡城任务"].enable = true`）。
+
+注意：修改配置文件请使用支持 UTF-8 格式的文本编辑器。Windows 自带的记事本和写字板编辑可能出现乱码及添加隐藏字符等问题，造成机器人加载失败。
+
+Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具。
+
+## 配置参考
+
+### 全局配置
+
+`script/control/config.lua` 顶层字段：
+
+| 字段 | 默认值 | 含义 |
+| --- | --- | --- |
+| `userid` / `passwd` | `nil` | 游戏账号与密码，应在 `char.cfg` 中为每个角色设置；模板仍为 `unknown`，未修改无法登录 |
+| `flood` | `30` | 单次传输指令数上限 |
+| `skill_prior` | `false` | 是否提升技能优先于获取经验 |
+| `save_pots` | `true` | 是否自动储存潜能 |
+| `job_zuanyan` | `false` | 任务期间是否消耗潜能钻研 |
+| `mole_limit` | `0` | 控制神上限 |
+| `job_nl` | `"double"` | 任务打坐的目标内力。可填具体数字；`"double"` 表示最大内力的 **1.2 倍**（九阳神功层数 ≥1000 时为 `nl_max - 1`），并非 2 倍 |
+| `beat_killer` | `false` | 遇到 NPC 杀手时是否战斗（否则逃跑） |
+| `soft_reset` | `true` | `true` 只重建脚本状态；`false` 失败时回退整包重载 profile |
+| `keepalive` | `false` | 是否启用 30 秒探活重连；设为 `true` 时 `main.lua` 末尾调用 `keepalive()` |
+
+### 任务开关
+
+`config.jobs` 中每个任务是一个表，常用字段：
+
+| 字段 | 含义 |
+| --- | --- |
+| 数字索引项 | 任务显示名，同时作为 `config.jobs` 的键 |
+| `name` | 对应的 `jobs/` 模块文件名（不含 `.lua`） |
+| `enable` | 是否启用；`load_jobs()` 据此 `require` 模块并调用 `efunc()` |
+| `active` | 任务当前是否活跃；部分任务由状态机在运行时调整，也可在配置中预设 |
+| `limit` | 次数上限（见下方说明，当前默认未配置） |
+| `echoose` | 任务专属选项（部分任务使用） |
+| `contribution` | 门派任务贡献度限制（仅门派任务使用，模板设为 150） |
+
+> `limit` 的**实际语义**：`flow.lua` 将其与 `statistics("classify", 1, 任务名)` 的返回值比较，该返回值是任务获得的**经验值**，统计窗口为最近 1 小时，而不是"每日完成次数"。默认未配置 `limit`，因此该行为暂不影响挂机。如需按次数限制，请先修改实现。
+
+默认启用「门派任务」与「斧头帮任务」，其余任务默认 `enable = false`，按门派与角色需要在 `char.cfg` 中开启。
+
+### 技能与战斗配置
+
+- `config.zuanyan`：各技能钻研开关 `enable` 与地点 `place`（房间号），无事项时进入练功/挂起。
+- `config.xue`：各技能学艺的师父 `master` 与地点 `place`。
+- `config.lian`：需要练习的技能列表；`flow.lua` 会按武器类型补充 `config.lian.weapon`。
+- `config.fight`：`armor`（护甲）、`others`（其它装备）、`["通用"]` 下的 `weapon`、`yuns`（内功）、`performs`（绝招）、`power`/`energy`（加力/加精）。可按任务名添加同名子表覆盖通用配置；留空项自动回退到通用值。
+
+> `config.lua` 与 `profiles/JHL/char.cfg` 中的技能、战斗、钻研配置是**金轮法王角色的示例**（铜轮、`yun longxiang`、`dazhuan` 等），其它门派必须在 `char.cfg` 中完整覆盖，否则会使用不匹配的武器和技能。
+
+> 修改 `char.cfg` 时建议只写要覆盖的字段，例如：
+> ```lua
+> config.userid = "myid"
+> config.passwd = "mypass"
+> config.jobs["斧头帮任务"].enable = false
+> config.jobs["巡城任务"].enable = true
+> config.soft_reset = true
+> ```
+
+### 数据文件与快照
+
+运行在 `profiles/<角色 ID>/` 下：
+
+| 文件 | 用途 |
+| --- | --- |
+| `char.cfg` | 角色专属配置（被 Git 忽略，不会随仓库分发） |
+| `log/global.tmp` | 重置前保存的 MUD 输出缓冲，重启后恢复上下文 |
+| `log/automation.tmp` | 重置前保存的协程续跑表达式、任务状态、buff/CD 定时器、物品、技能、统计 |
+| `log/statistics.<YYYYMMDDHH>` | 按小时归档的任务统计（**归档写盘默认注释关闭**，见 `control/statistics.lua`） |
+| `log/<时间戳>.dump` | `dump` 别名导出的运行时全局状态快照，用于排错 |
+
+加载：快照在 `main.lua` 启动时用 `pcall(table.load, ...)` 读取，成功后立即删除，避免重复恢复；失败只打印红色提示并跳过，不中断启动。
+
+保存：`table.save` 只转义反斜杠和单引号，不转义换行与控制字符。若 MUD 输出中的颜色码/换行进入快照，可能导致下次启动时 `loadfile` 语法解析失败。
+
+### 地图数据生成
+
+`script/map.db` 是 SQLite 数据库，`rooms` 表字段为 `name, desc, exits, zone, links, esc, npcs, items, tags`。Lua 运行时实际使用的是由它生成的 `script/gps/map.lua`。
+
+更新流程：
+
+1. 修改/替换 `map.db`；
+2. 在 Mudlet 中输入 `flush`，`client.lua` 的 `flush_map()` 读取 `rooms` 表、反序列化字段、附加 `room_id`，写回 `gps/map.lua`；
+3. 别名 `flush` 随后重新执行 `gps/template.lua`，重新应用人工修正的地图链接补丁（`map_adjust()`）。
+
+`flush_map()` 需要 Lua 的 `luasql.sqlite3` 模块；仅使用现成的 `gps/map.lua` 时无需该依赖。
+
+> 地图补丁（临时封路、迷宫自环陷阱等）请写在 `gps/template.lua` 的 `map_adjust()` 中；直接修改 `gps/map.lua` 会在下次 `flush` 时被覆盖。
+
+## 开始游戏
+
+启动客户端，进入游戏后会有机器人加载信息，确认所有模块都加载成功
+
+```sh
+加载 client.lua ...................... 成功
+加载 common.lua ...................... 成功
+加载 gps/gps.lua ..................... 成功
+加载 game/info.lua ................... 成功
+加载 game/action.lua ................. 成功
+加载 control/admin.lua ............... 成功
+加载 control/statistics.lua .......... 成功
+加载 main.lua ........................ 成功
+```
+
+随后输入 `auto` 开始全自动挂机；确认命令是否生效可输入 `stat -s` 查看统计。
+
+## 机器人指令
+
+### 常用指令
+
+- `auto [-f]` 开始全自动挂机
+  - `-f`        可选参数，清空先前记录的所有任务暂存状态
+
+- `reset [-f]` 重置机器人，机器人出错或希望终止全自动时可使用
+  - `-f`        可选参数，重置后将归零当前记录的重置、重连、死亡次数统计
+
+- `stat [-l|-s] [NUMBER]` 全自动任务信息统计
+  - `-l`        可选参数，详细显示统计时间段内完成的所有任务清单
+  - `-s`        可选参数，分类显示统计时间段内任务完成情况的概览（默认）
+  - `NUMBER`    可选参数，需填具体数字，表示希望统计从当前时刻算起，过去多少小时内的任务情况（默认 1）
+
+### 全部别名
+
+别名由 `frame/alias.lua` 在运行时通过 `tempAlias` 注册：
+
+| 别名 | 作用 |
+| --- | --- |
+| `auto [-f]` | 启动全自动：加载 `flow` 与任务模块并进入主循环 |
+| `reset [-f]` | 重置机器人；`-f` 清空统计与暂存状态 |
+| `stat [-l|-s] [N]` | 任务统计查询 |
+| `/<Lua 代码>` | 直接在机器人沙箱中执行 Lua（调试用，如 `/print(config.flood)`） |
+| `#N <命令>` | 将命令重复 N 次，可用 `%i` 占位当前序号 |
+| `flush` | 从 `map.db` 重建 `gps/map.lua` 并重新应用地图补丁 |
+| `debug <级别>` | 设置调试输出级别：`none` / `info` / `trace` |
+| `dump` | 导出运行时全局状态到 `log/<时间戳>.dump` |
+| `gps` | 立即重新定位当前房间 |
+| `flyto <目标>` | 以飞遁模式导航到房间号/房间名/NPC 等目标 |
+| `flynext` | 飞遁模式前往路径的下一房间 |
+| `walkto <目标>` | 以步行模式导航到目标 |
+| `walknext` | 步行模式前往路径的下一房间 |
+| `query <目标>` | 解析导航目标并显示匹配结果 |
+| `sync` | 同步技能配置（重新执行 `sync_skills()`） |
+| `addyun <内功名> <状态名> <生效描述> <失效描述>` | 追加内功状态触发器描述到 `game/status.lua`（调试/维护用） |
+
+> `auto` 与 `reset` 之外的大多数字段为开发/运维用途，普通挂机无需使用。
+
+## 扩展开发
+
+新增一个任务的基本步骤：
+
+1. 在 `script/jobs/` 新建 `<name>_job.lua`，定义任务阶段表与触发器组；
+2. 实现任务主函数，复用 `go()`、`fight()`、`recover()`、`wait_line()`，返回 `0/1/-1`；
+3. 导出启用/停用函数并在文件末尾绑定：
+   ```lua
+   config.jobs["任务名"].func  = my_job
+   config.jobs["任务名"].efunc = enable_my_job
+   config.jobs["任务名"].dfunc = disable_my_job
+   ```
+4. 在 `control/config.lua` 的 `config.jobs` 中加入 `["任务名"] = { name = "<name>_job", active = false, enable = false }`；
+5. 在角色 `char.cfg` 中按需设置 `enable` 与 `limit`，`reset` 或重登即可加载。
+
+注意：
+
+- 所有文件必须保存为 **UTF-8 编码 + LF 行尾**；新增触发器建议放入独立 group，便于 `efunc/dfunc` 成对启停。
+- 新增模块必须同步加入 `client.lua` 中 `soft_reset()` 的 `reset_modules` 清单，否则软重置后该模块的旧状态不会被清理。
+- 新增代码请保持 **Lua 5.1 兼容**：不要使用 Lua 5.2+ 引入的语法（如 `goto`、`::label::`、位运算符、`table.pack`/`table.unpack` 等），也不要在 `for` 循环体内重新赋值循环变量。语法校验请使用 Lua 5.1 的 `luac -p`。
+
+## 近期修复记录
+
+> 2026-11-27：基于与 GitHub `mudlet` 分支（提交 `57aa29f`）的对比结果，集中修复以下问题。
+
+- **行尾统一**：将 `script/jobs/ftb_job.lua` 以及另外 15 个 CRLF 文本文件统一转换为 LF；二进制文件 `script/map.db`、`profiles/JHL/port`、`profiles/JHL/url`、`profiles/JHL/encoding` 保持不变。转换仅改变行尾，代码内容未变，涉及的 Lua 文件均通过 **Lua 5.1** `luac -p` 校验。
+- **`is_own()` 返回值修复**：恢复与上游一致的语义——背包内返回 `true`，容器中返回容器键，未持有或 `carryon` 数据缺失返回 `false`。同步将 `flow.lua`、`fight.lua`、`family_job.lua`、`songshan_job.lua`、`action.lua` 中的布尔等值比较改为真值判断；`action.lua`、`recover.lua`、`gps/events.lua` 中依赖容器名的取物逻辑恢复正常。
+- **`check_arm()` 早期误判修复**：在 `run_score()` 成功后用 `profile.name` 判断 `score` 是否已解析；未解析时跳过本次臂力检查，避免初始化阶段 `str = 0` 被误判为臂力异常并触发 `quit`。解析完成后的真实异常仍按原流程保存快照并重连恢复。
+- **`one_step_get_dir()` 特殊出口修复**：用 `get_desc_dir()` + `get_long_dir()` 标准化中文/短方向；同时匹配 `regular_dir(k)`（如 `knock gate;north → north`）与 `regular_dir(want..房间号)`（兼容 `out2048`），并用 `alternative_next[dir]` 保留实际目标房间号，避免移动后 `env.current.id` 丢失。
+- **验证**：`is_own()` 的背包/容器/未持有/空数据四种情况、`check_arm()` 的未解析/正常/异常三种情况、普通方向/房间号后缀/特殊出口三种映射均通过针对性测试。
+
+> 2026-11-27（文档）：按"Mudlet 专用、仅 Lua 5.1"的定位重写运行环境与客户端支持说明，并依据静态分析结果校正 `job_nl="double"` 语义、`limit` 语义、统计归档、`char.cfg` 覆盖方式、`longxiang_pozhang` 特例等描述。
+
+- **乘船 / 冰面卸甲判断修复**：`gps/events.lua` 的 `jump_boat()` / `walk_ice()` 把 `carryon.wield ~= ""` 改为 `carryon.wield[1] ~= ""`（并保留 nil 检查）。原写法把武器表与字符串比较，条件恒为真，导致未装备武器时也会执行 `unwield()`；修复后仅在实际持有武器时才卸下。
+- **臂力检查间隔修复**：`control/flow.lua:442` 把 `time.epoch() - automation.last_arm_check >= 60` 改为 `>= 60000`。`time.epoch()` 返回毫秒值（`os.time()*1000`，秒粒度），`60` 实为 60 毫秒，等价于"跨秒即检查"，导致每轮准备期都执行 `check_arm() → run_score()`，额外刷 `score` 并推高洪泛计数。修复后为每 60 秒检查一次。
+- **取药缓存分支修复**：`game/recover.lua:832` 的 `wait_line` 成功/失败分支反转。原实现在失败消息（"那里面没有任何东西。"等）时把容器缓存中的药凭空写入背包，递归 `is_own()` 误判为已持有，`take()` 后游戏背包实际无药，本次吃药被静默跳过。修复后：仅当消息含"中拿出"（取药成功）才更新背包与容器缓存；失败时清除过期容器缓存，交由 `aquire()` 重新获取，避免递归误判。该问题在上游版本中同样存在。
+- **斧头帮恢复时序彻底修复**：`jobs/ftb_job.lua` 的 `ftb_job_active()` 原本无条件把 `config.jobs["斧头帮任务"].active` 置为 true。若 CD timer 到期时 `var.job` 正被其它任务（如要犯任务）占用，激活后会立刻被 `ftb_job()` 的冲突分支（`:59-62`）再次禁用，而 OneShot timer 已删除，导致任务卡住直到 reset。修复要点：
+  - `ftb_job()` 冲突分支（`:59-66`）在禁用自身时挂一个独立的 180 秒重试 timer `ftb_job_wait`；
+  - `ftb_job_active()`（`:710-724`）发现 `var.job` 被占用时同样挂 `ftb_job_wait`、不激活，`var.job` 释放后删除该 timer 并激活。
+  - **不能重挂同名 `ftb_job_cd`**：它是 OneShot，其回调字符串末尾由 timer 引擎自动追加 `timer.delete('ftb_job_cd')`，回调内重挂的同名 timer 会被这句立刻删掉。故使用独立名字的普通（重复）timer，避免被误删。该机制为各任务通用，改 timer 引擎会影响全部 116 处 OneShot 用法，因此只在 ftb 侧规避。
+  - 覆盖两条路径：CD 到期时正被占用、以及被冲突分支禁用时根本没有 CD timer。不改要犯任务"一直做到不让做"的设计，也不影响任务正常 CD 语义。
+
+> 2026-11-27（验证）：臂力间隔、取药分支与斧头帮恢复时序三处修复均通过 Lua 5.1 语法校验及隔离测试（阈值时序 4 项、取药成功/失败/超时分支 13 项、斧头帮恢复时序 18 项，合计 35 项；其中含对 OneShot 自动删除导致旧方案失效的复现验证）。
+
+> `与GitHub对比报告.md` 为本地分析文档，不随发布包分发；其中记录的乘船/冰面卸甲判断问题已修复，臂力检查间隔、取药缓存分支与斧头帮恢复时序为后续审查新增发现并已一并修复。要犯任务默认 `enable=false`，上述互斥时序在当前配置下不触发。
+
+## 已知注意事项
+
+- **运行环境**：本套脚本仅支持 Lua 5.1 / Mudlet。`game/general.lua` 与 `gps/locate.lua` 中的循环变量重新赋值在 Lua 5.2+ 会报语法/运行时错误，请不要用高版本 Lua 直接运行或以高版本 `luac` 校验结果为准。
+- **日志死循环保护**：`common.lua` 中用 `time.epoch() - last < 1` 判断"是否同一秒"。虽然 `time.epoch()` 返回毫秒，但其基于 `os.time()`（秒粒度），同一秒内的差值为 0，因此该保护实际生效；默认仅在 `debug.level > 1` 时启用。
+- **初始化重试**：`main.lua` 的 `init()` 最多重试 20 次（每次等待 10 秒），失败后仅跳出循环而不返回错误码；极端情况下会停留在不明确状态约 200 秒。
+- **统计归档**：`statistics_archive()` 中写盘语句被注释，跨小时后旧统计桶被重置但不落盘；需要历史统计请自行取消注释。
+- **快照序列化**：`table.save` 不转义换行与控制字符，含颜色码的全局状态写入 `log/*.tmp` 后可能导致下次启动解析失败（已有 `pcall` 兜底，但全量状态会丢失）。
+- **默认配置为角色专属**：`config.lua` / `char.cfg` 的武器、内功、钻研技能为金轮法王示例；其它门派务必完整覆盖。
+- `main.lua` 末尾的 `keepalive()`（30 秒探活重连）由顶层 `config.keepalive` 控制，默认 `false`（关闭）；设为 `true` 即启用，无需改动 `main.lua`。
+- `login()` 并非由 XML 直接注册，而是由 `game/info.lua` 中匹配登录成功的触发器调用。
+- `profiles/JHL` 是默认模板，`char.cfg` 与运行日志均被 `.gitignore` 忽略；升级脚本时不要覆盖角色自己的配置目录。`.gitignore` 已用 `/profiles/*` + `!/profiles/JHL/` 保留模板目录，打包无需手动包含。
+- 本仓库为 Mudlet 分支；其它客户端分支的脚本不通用。
