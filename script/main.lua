@@ -45,7 +45,8 @@ if io.exists(get_work_path().."char.cfg") then
         chunk()
     end)
     if ok == false then
-        show("读取角色配置 char.cfg 失败，按新角色处理："..tostring(err), "red")
+        config.load_failed = true
+        show("char.cfg 加载失败，已禁止自动挂机启动，请修复后重新加载脚本："..tostring(err), "red")
     end
 end
 
@@ -295,6 +296,10 @@ if automation.reconnect == nil then
         if login == true then
             coroutine.wrap(
                 function ()
+                    if config.load_failed == true then
+                        show("char.cfg 加载失败，跳过自动登录", "red")
+                        return
+                    end
                     automation.thread = coroutine.running()
                     init()
                     automation.thread = nil
@@ -307,6 +312,10 @@ else
     require "flow"
     coroutine.wrap(
         function ()
+            if config.load_failed == true then
+                show("char.cfg 加载失败，跳过自动挂机启动", "red")
+                return
+            end
             automation.thread = coroutine.running()
             if #global.buffer == 0 or 
                get_lines(-1)[1] == "请输入您的英文ID：" or 
@@ -332,6 +341,6 @@ else
     )()
 end
 
-if config.keepalive == true then
+if config.keepalive == true and config.load_failed ~= true then
     keepalive()
 end

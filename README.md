@@ -307,7 +307,7 @@ tar xf Mudlet-<version>-linux-x64.AppImage.tar
 
 - 修改 `profiles/<角色 ID>/char.cfg` 文件，根据游戏角色自身情况调整相关配置。
 
-`char.cfg` 是一个 Lua 5.1 脚本，由 `main.lua` 在启动时通过 `loadfile` 载入（载入失败只报错跳过，不会中断启动），用于覆盖 `control/config.lua` 中的默认项（如账号、密码、启用的任务、战斗配置等），因此不同角色可以共用同一套脚本。
+`char.cfg` 是一个 Lua 5.1 脚本，由 `main.lua` 在启动时通过 `loadfile` 载入，用于覆盖 `control/config.lua` 中的默认项（如账号、密码、启用的任务、战斗配置等），因此不同角色可以共用同一套脚本。载入失败（文件不存在除外）视为严重错误：脚本会置 `config.load_failed` 并**禁止自动登录与自动挂机启动**，修复文件后重新加载脚本即可恢复。
 
 > **覆盖方式很重要**：`char.cfg` 中对 `config.zuanyan`、`config.xue`、`config.lian`、`config.fight` 等**整表**的赋值会完全替换默认表，而不是逐项合并。内建默认表较丰富（如 `zuanyan` 20 项、`xue` 20 项），整表覆盖会让未写出的条目静默丢失。请从默认表复制完整结构后再修改，或写成字段级覆盖（如 `config.jobs["巡城任务"].enable = true`）。
 
