@@ -294,7 +294,6 @@ function girl_job_p2()
         trigger.disable_group("girl_fight")
         config.jobs["美女任务"].search_count = (config.jobs["美女任务"].search_count or 0) + 1
         show("\n美女已离开，重新搜索 (尝试 "..config.jobs["美女任务"].search_count.."/3)", "yellow")
-        run("id here")
         if config.jobs["美女任务"].search_count >= 3 then
             show("\n搜索次数已达上限，放弃任务", "yellow")
             return girl_job_p4()
