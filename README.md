@@ -126,8 +126,7 @@ XML Script "JHL"
      ├── info                             game/info.lua（→ status.lua 触发器规格）
      ├── action                           game/action.lua（→ general/recover/fight）
      ├── admin                            control/admin.lua
-     ├── statistics                       control/statistics.lua
-     └── pinyin                           game/pinyin.lua
+     └── statistics                       control/statistics.lua
 
 延迟加载：
      auto 别名 → require "flow" → load_jobs()（按 enable 开关 require 各 job）→ start()
@@ -211,7 +210,7 @@ flow_suspend()      挂起：90 秒后回到空闲，轮询任务限制
 | --- | --- |
 | XML Trigger | `trigger_process` → `regex.match` → 触发器 `exec` |
 | 触发器 `exec` / `wait_line` | `run()` → `send_cmd()` → Mudlet `send()` |
-| `main.lua` | `config/client/common/gps/info/action/admin/statistics/pinyin`；延迟加载 `flow` 与各 job |
+| `main.lua` | `config/client/common/gps/info/action/admin/statistics`；延迟加载 `flow` 与各 job |
 | `flow.lua` | `go/locate/recover/zuanyan/lian/fight/statistics/reset` + `config.jobs[x].func` |
 | `gps.lua` | `template/dir/locate/events` + `map` 数据 |
 | `action.lua` | `general/recover/fight` |
@@ -220,14 +219,14 @@ flow_suspend()      挂起：90 秒后回到空闲，轮询任务限制
 
 ## 稳定性设计
 
-长期无人值守运行依赖以下机制（⚠️ 标记表示当前实现存在已知缺陷，详见[已知注意事项](#已知注意事项)）：
+长期无人值守运行依赖以下机制：
 
 | 机制 | 说明 |
 | --- | --- |
 | 自建触发器引擎 | 不依赖 Mudlet 触发器编辑器状态；遍历中变更走 pending 队列（`frame/trigger.lua`） |
 | 行缓冲与控制台缓冲 | 行缓冲上限 100 行（`frame/trigger.lua`）；控制台缓冲限制 5000/500（`client.lua`） |
 | 洪泛控制 | `common.lua` 按分号计数，`decline` 定时器每秒衰减 20，业务侧超阈值等待 |
-| 等待超时 | `wait()` / `wait_line()` 注册超时定时器；⚠️ 少数登录阶段 `wait_line` 超时后的递归重等没有总次数上限 |
+| 等待超时 | `wait()` / `wait_line()` 注册超时定时器；递归重等均设次数/层数上限 |
 | 发呆看门狗 | `automation_idle` 每 180 秒检查，连续两次无进展即 `automation_reset()`（`control/flow.lua`） |
 | 日志死循环保护 | 1 秒内同一调试日志超过 1000 次触发自动重置（`common.lua`，仅 `debug.level > 1` 时启用） |
 | 任务循环硬上限 | 迭代超过 50 次强制退出；挂起 90 秒；恢复重试超过 5 次放弃（`control/flow.lua`） |
@@ -237,7 +236,7 @@ flow_suspend()      挂起：90 秒后回到空闲，轮询任务限制
 | 软重置优先 | `soft_reset=true` 只重建脚本状态，失败时可回退为整包 `reset_env()` |
 | 重置前快照 | `reset()` 把 `automation/global` 落盘到 `log/*.tmp`，重启后恢复 buff、CD、物品、技能与统计 |
 | 容错加载 | 配置、快照、协程恢复、触发器编译均有 `pcall`/错误输出保护 |
-| 统计归档 | ⚠️ `statistics_archive()` 跨小时后重置统计桶；历史归档写盘语句默认注释关闭，跨小时数据不落盘 |
+| 统计归档 | `statistics_archive()` 跨小时后重置统计桶；历史归档写盘语句默认注释关闭，跨小时数据不落盘 |
 
 ## 安装及配置
 
@@ -345,11 +344,9 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具。
 | `name` | 对应的 `jobs/` 模块文件名（不含 `.lua`） |
 | `enable` | 是否启用；`load_jobs()` 据此 `require` 模块并调用 `efunc()` |
 | `active` | 任务当前是否活跃；部分任务由状态机在运行时调整，也可在配置中预设 |
-| `limit` | 次数上限（见下方说明，当前默认未配置） |
+| `limit` | 次数上限（最近 1 小时内的完成次数，当前默认未配置） |
 | `echoose` | 任务专属选项（部分任务使用） |
 | `contribution` | 门派任务贡献度限制（仅门派任务使用，模板设为 150） |
-
-> `limit` 的**实际语义**：`flow.lua` 将其与 `statistics("classify", 1, 任务名)` 的返回值比较，该返回值是任务获得的**经验值**，统计窗口为最近 1 小时，而不是"每日完成次数"。默认未配置 `limit`，因此该行为暂不影响挂机。如需按次数限制，请先修改实现。
 
 默认启用「门派任务」与「斧头帮任务」，其余任务默认 `enable = false`，按门派与角色需要在 `char.cfg` 中开启。
 
@@ -481,7 +478,7 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具。
 
 ## 近期修复记录
 
-> 2026-11-27：基于与 GitHub `mudlet` 分支（提交 `57aa29f`）的对比结果，集中修复以下问题。
+> 2026-11-27：集中修复以下问题。
 
 - **行尾统一**：将 `script/jobs/ftb_job.lua` 以及另外 15 个 CRLF 文本文件统一转换为 LF；二进制文件 `script/map.db`、`profiles/JHL/port`、`profiles/JHL/url`、`profiles/JHL/encoding` 保持不变。转换仅改变行尾，代码内容未变，涉及的 Lua 文件均通过 **Lua 5.1** `luac -p` 校验。
 - **`is_own()` 返回值修复**：恢复与上游一致的语义——背包内返回 `true`，容器中返回容器键，未持有或 `carryon` 数据缺失返回 `false`。同步将 `flow.lua`、`fight.lua`、`family_job.lua`、`songshan_job.lua`、`action.lua` 中的布尔等值比较改为真值判断；`action.lua`、`recover.lua`、`gps/events.lua` 中依赖容器名的取物逻辑恢复正常。
@@ -502,13 +499,13 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具。
 
 > 2026-11-27（验证）：臂力间隔、取药分支与斧头帮恢复时序三处修复均通过 Lua 5.1 语法校验及隔离测试（阈值时序 4 项、取药成功/失败/超时分支 13 项、斧头帮恢复时序 18 项，合计 35 项；其中含对 OneShot 自动删除导致旧方案失效的复现验证）。
 
-> `与GitHub对比报告.md` 为本地分析文档，不随发布包分发；其中记录的乘船/冰面卸甲判断问题已修复，臂力检查间隔、取药缓存分支与斧头帮恢复时序为后续审查新增发现并已一并修复。要犯任务默认 `enable=false`，上述互斥时序在当前配置下不触发。
+> 要犯任务默认 `enable=false`，上述互斥时序在当前配置下不触发。
 
 ## 已知注意事项
 
 - **运行环境**：本套脚本仅支持 Lua 5.1 / Mudlet。`game/general.lua` 与 `gps/locate.lua` 中的循环变量重新赋值在 Lua 5.2+ 会报语法/运行时错误，请不要用高版本 Lua 直接运行或以高版本 `luac` 校验结果为准。
-- **日志死循环保护**：`common.lua` 中用 `time.epoch() - last < 1` 判断"是否同一秒"。虽然 `time.epoch()` 返回毫秒，但其基于 `os.time()`（秒粒度），同一秒内的差值为 0，因此该保护实际生效；默认仅在 `debug.level > 1` 时启用。
-- **初始化重试**：`main.lua` 的 `init()` 最多重试 20 次（每次等待 10 秒），失败后仅跳出循环而不返回错误码；极端情况下会停留在不明确状态约 200 秒。
+- **日志死循环保护**：`common.lua` 按秒粒度比较同一条调试日志的出现时间（对 `time.epoch()` 取 `math.floor(epoch / 1000)`），1 秒内累计超过 1000 次触发自动重置；默认仅在 `debug.level > 1` 时启用。
+- **初始化重试**：`main.lua` 的 `init()` 最多尝试 20 次，每次等待超时后重连并等待 10 秒，20 次均失败后返回 `-1`。
 - **统计归档**：`statistics_archive()` 中写盘语句被注释，跨小时后旧统计桶被重置但不落盘；需要历史统计请自行取消注释。
 - **快照序列化**：`table.save` 不转义换行与控制字符，含颜色码的全局状态写入 `log/*.tmp` 后可能导致下次启动解析失败（已有 `pcall` 兜底，但全量状态会丢失）。
 - **默认配置为角色专属**：`config.lua` / `char.cfg` 的武器、内功、钻研技能为金轮法王示例；其它门派务必完整覆盖。
