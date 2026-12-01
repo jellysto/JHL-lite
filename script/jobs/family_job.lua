@@ -65,6 +65,8 @@ local phase = {
 }
 
 function enable_family_job()
+    local fi = family_info[profile.family] or {}
+    local enemy_name = fi.enemy_name or ""
     trigger.delete_group("family_job")
     trigger.delete_group("family_job_active")
     trigger.add("family_job_enable_inform", "family_job_enable_inform()", "family_job", {Enable=true}, 100, "^一个\\S+弟子走了过来,对你报拳道：“在下奉\\S+之命，请你速回\\S+处晋见”。$|"..
@@ -76,12 +78,12 @@ function enable_family_job()
     trigger.add("family_job_settle", "family_job_settle()", "family_job_active", {Enable=false}, 100, "^\\S+说道:“(?:辛苦你了|干得好)，"..profile.name.."，\\S+。”$")
     trigger.add("family_job_enemy_found", "family_job_enemy_found()", "family_job_active", {Enable=false}, 100, "^你察觉四周好像有些不对劲......$")
     trigger.add("family_job_enemy", "var.job.fight = true", "family_job_active", {Enable=false}, 100, "^“受死吧，"..profile.name.."！”\\S+大声吼道。$")
-    trigger.add("family_job_kill", "var.job.fight = true", "family_job_active", {Enable=false, Multi=true}, 100, "^"..family_info[profile.family].enemy_name.."(?:喝道：「你，我们的帐还没算完，看招！」|一眼瞥见你，「哼」的一声冲了过来！|喝道：「你，看招！」|和你仇人相见份外眼红，立刻打了起来！|一见到你，愣了一愣，大叫：「我宰了你！」|和你一碰面，二话不说就打了起来！|对著你大喝：「可恶，又是你！」)\\n看起来"..family_info[profile.family].enemy_name.."想杀死你！$")
-    trigger.add("family_job_enemy_die", "family_job_enemy_die()", "family_job_active", {Enable=false}, 100, "^"..family_info[profile.family].enemy_name.."倒在地上，挣扎了几下就死了。$")
-    trigger.add("family_job_enemy_faint", "family_job_enemy_faint()", "family_job_active", {Enable=false}, 100, "^"..family_info[profile.family].enemy_name.."说道：好，好厉害......没想到......我会命丧于此...... ...$")
-    trigger.add("family_job_enemy_alive", "var.job.alive = true", "family_job_active", {Enable=false}, 100, "^"..family_info[profile.family].enemy_name.."\\s+=")
-    trigger.add("family_job_enemy_corpse", "var.job.corpse = true", "family_job_active", {Enable=false}, 100, "^"..family_info[profile.family].enemy_name.."的尸体\\s+=")
-    trigger.add("family_job_snake_break", "family_job_snake_break()", "family_job_active", {Enable=false}, 100, "^忽然一阵腥风袭来，一条巨蟒从身旁大树上悬下，把"..family_info[profile.family].enemy_name.."卷走了。$")
+    trigger.add("family_job_kill", "var.job.fight = true", "family_job_active", {Enable=false, Multi=true}, 100, "^"..enemy_name.."(?:喝道：「你，我们的帐还没算完，看招！」|一眼瞥见你，「哼」的一声冲了过来！|喝道：「你，看招！」|和你仇人相见份外眼红，立刻打了起来！|一见到你，愣了一愣，大叫：「我宰了你！」|和你一碰面，二话不说就打了起来！|对著你大喝：「可恶，又是你！」)\\n看起来"..enemy_name.."想杀死你！$")
+    trigger.add("family_job_enemy_die", "family_job_enemy_die()", "family_job_active", {Enable=false}, 100, "^"..enemy_name.."倒在地上，挣扎了几下就死了。$")
+    trigger.add("family_job_enemy_faint", "family_job_enemy_faint()", "family_job_active", {Enable=false}, 100, "^"..enemy_name.."说道：好，好厉害......没想到......我会命丧于此...... ...$")
+    trigger.add("family_job_enemy_alive", "var.job.alive = true", "family_job_active", {Enable=false}, 100, "^"..enemy_name.."\\s+=")
+    trigger.add("family_job_enemy_corpse", "var.job.corpse = true", "family_job_active", {Enable=false}, 100, "^"..enemy_name.."的尸体\\s+=")
+    trigger.add("family_job_snake_break", "family_job_snake_break()", "family_job_active", {Enable=false}, 100, "^忽然一阵腥风袭来，一条巨蟒从身旁大树上悬下，把"..enemy_name.."卷走了。$")
 end
 
 function disable_family_job()

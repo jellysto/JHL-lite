@@ -316,10 +316,7 @@ else
             else
                 local fn = loadstring(automation.reconnect or "")
                 if fn ~= nil then
-                    local ok,err = pcall(fn)
-                    if ok == false then
-                        show("重连快照执行失败："..tostring(err), "red")
-                    end
+                    fn()
                 end
                 if automation.reconnect == "automation.reconnect = nil" then
                     return
