@@ -23,7 +23,6 @@
     - [MacOS](#macos)
     - [Linux](#linux)
     - [机器人配置](#机器人配置)
-  - [其它客户端分支](#其它客户端分支)
 - [游戏角色配置](#游戏角色配置)
 - [配置参考](#配置参考)
   - [全局配置](#全局配置)
@@ -64,9 +63,6 @@
 本仓库是 **Mudlet 专用分支**，其中的脚本、XML 包与 profile 目录结构仅供 Mudlet 使用。
 
 - [X] Mudlet（本仓库，Lua 5.1）
-- [ ] 其它客户端：分别对应本项目的其它分支，脚本不通用，不包含在本仓库内
-
-> 早期 README 中提到的 Tintin++ / Mushclient / Headless 方案均不在本仓库中；本仓库只包含 Mudlet 分支的脚本。
 
 ## 架构与流程
 
@@ -287,7 +283,7 @@ tar xf Mudlet-<version>-linux-x64.AppImage.tar
 
 #### 机器人配置
 
-- 下载 [mudlet 分支](https://github.com/zhenzh/JHL/archive/mudlet.zip)
+- 下载 [本项目（main 分支）](https://github.com/jellysto/JHL/archive/refs/heads/main.zip)
 
 - 解压至用户配置目录 .config 下，与原 mudlet 目录合并。
 
@@ -305,13 +301,6 @@ tar xf Mudlet-<version>-linux-x64.AppImage.tar
 ```
 
 > `.gitignore` 使用 `/profiles/*` + `!/profiles/JHL/` 的组合，仅保留 `profiles/JHL/` 模板目录（忽略其内的 `char.cfg`、日志等运行时文件），打包时无需手动包含。
-
-### 其它客户端分支
-
-本仓库只包含 Mudlet 分支。早期 README 中列出的 Tintin++ / Mushclient / Headless 方案对应其它分支或独立宿主，使用各自适配过的脚本与启动方式，**不能直接运行本仓库的脚本**。分支下载地址：
-
-- [tintin 分支](https://github.com/zhenzh/JHL/archive/tintin.zip)
-- [Mushclient 分支](https://github.com/zhenzh/JHL)（参见仓库分支列表）
 
 ## 游戏角色配置
 
@@ -526,4 +515,3 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具。
 - `main.lua` 末尾的 `keepalive()`（30 秒探活重连）由顶层 `config.keepalive` 控制，默认 `false`（关闭）；设为 `true` 即启用，无需改动 `main.lua`。
 - `login()` 并非由 XML 直接注册，而是由 `game/info.lua` 中匹配登录成功的触发器调用。
 - `profiles/JHL` 是默认模板，`char.cfg` 与运行日志均被 `.gitignore` 忽略；升级脚本时不要覆盖角色自己的配置目录。`.gitignore` 已用 `/profiles/*` + `!/profiles/JHL/` 保留模板目录，打包无需手动包含。
-- 本仓库为 Mudlet 分支；其它客户端分支的脚本不通用。
