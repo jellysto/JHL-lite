@@ -232,8 +232,8 @@ function girl_job_p2()
             local tries = 0
             -- 匹配格式：颜瑰巾               = yan guijin, yan
             local pattern = "^%s*" .. npc_name .. "%s*=%s*(.-)%s*,"
-            while tries < 40 and misses < 4 do
-                local raw = wait_line(nil, 0.4, nil, nil, ".*")
+            while tries < 40 and misses < 2 do
+                local raw = wait_line(nil, 0.5, nil, nil, ".*")
                 tries = tries + 1
                 if raw then
                     misses = 0
@@ -246,9 +246,6 @@ function girl_job_p2()
                     end
                 else
                     misses = misses + 1
-                    if misses == 2 then
-                        send_cmd("id here")
-                    end
                 end
             end
 
