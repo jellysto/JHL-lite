@@ -282,7 +282,7 @@ tar xf Mudlet-<version>-linux-x64.AppImage.tar
 
 #### 机器人配置
 
-- 下载 [本项目（main 分支）](https://github.com/jellysto/JHL/archive/refs/heads/main.zip)
+- 下载 [本项目（mudlet 分支）](https://github.com/jellysto/JHL/archive/refs/heads/mudlet.zip)
 
 - 解压至用户配置目录 .config 下，与原 mudlet 目录合并。
 
