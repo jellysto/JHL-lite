@@ -284,11 +284,11 @@ tar xf Mudlet-<version>-linux-x64.AppImage.tar
 
 下载清单（每个版本均保留下载链接，下载后文件名即版本号）：
 
-- [v2.1](https://github.com/jellysto/JHL/archive/refs/tags/v2.1.zip) — 当前版本（CPU 优化版，控制台缓冲下调），文件名 `v2.1.zip`
+- [v2.1](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.1.zip) — 当前版本（CPU 优化版，控制台缓冲下调），文件名 `v2.1.zip`
 
-- [v2.0](https://github.com/jellysto/JHL/archive/refs/tags/v2.0.zip) — CPU 优化版，文件名 `v2.0.zip`
+- [v2.0](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.0.zip) — CPU 优化版，文件名 `v2.0.zip`
 
-- [v1.5](https://github.com/jellysto/JHL/archive/refs/tags/v1.5.zip) — CPU 优化前基线，文件名 `v1.5.zip`
+- [v1.5](https://github.com/jellysto/JHL-lite/archive/refs/tags/v1.5.zip) — CPU 优化前基线，文件名 `v1.5.zip`
 
 - 解压至用户配置目录 .config 下，与原 mudlet 目录合并。
 
