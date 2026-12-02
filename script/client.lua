@@ -125,7 +125,7 @@ local reset_modules = {
     "alias", "trigger", "timer", "client", "common", "config",
     "gps", "template", "dir", "locate", "events",
     "info", "action", "general", "recover", "fight",
-    "items", "skills", "admin", "statistics", "pinyin", "flow"
+    "items", "skills", "admin", "statistics", "flow"
 }
 
 local std_modules = {
@@ -156,7 +156,6 @@ function check_reset_modules()
     known["stringEx"] = true
     known["timeEx"] = true
     known["mathEx"] = true
-    known["color_line"] = true
     for name in pairs(package.loaded) do
         if std_modules[name] == nil and known[name] == nil then
             show("软重置清单可能缺少模块: "..tostring(name), "orange")
@@ -243,14 +242,6 @@ end
 
 function simulate(msg)
     return feedTriggers(msg.."\n")
-end
-
-function color_line_source()
-    if type(copy2decho) == "function" then
-        local ok, ret = pcall(copy2decho)
-        if ok and type(ret) == "string" then return ret end
-    end
-    return getCurrentLine()
 end
 
 function send_cmd(...)
