@@ -79,15 +79,15 @@ JHL-mudlet/
     ├── client.lua               # 客户端适配：Mudlet API 封装、软重置、地图刷新
     ├── common.lua               # 公共工具：指令发送、协程等待、日志与调试
     ├── map.db                   # SQLite 地图源数据库
-    ├── base/      (7 个文件)    # 纯 Lua 基础库：table/string/set/math/time/io 扩展
+    ├── base/      (6 个文件)    # 纯 Lua 基础库：table/string/set/math/time/io 扩展
     ├── frame/     (3 个文件)    # 自建框架：trigger / timer / alias 运行时
     ├── control/   (4 个文件)    # 控制层：config / flow / statistics / admin
-    ├── game/      (9 个文件)    # 游戏领域层：状态解析、物品、技能、战斗、恢复
+    ├── game/      (8 个文件)    # 游戏领域层：状态解析、物品、技能、战斗、恢复
     ├── gps/       (6 个文件)    # 地图导航：路径搜索、定位、特殊地图事件
-    └── jobs/      (26 个文件)   # 25 个任务状态机 + 1 个门派专属任务
+    └── jobs/      (23 个文件)   # 22 个任务状态机 + 1 个门派专属任务
 ```
 
-共 58 个 Lua 文件：根目录 3 + `base` 7 + `frame` 3 + `control` 4 + `game` 9 + `gps` 6 + `jobs` 26，约 3 万行业务代码；其中 `gps/map.lua` 约 3.7 万行为自动生成数据，请勿手工编辑。
+共 53 个 Lua 文件：根目录 3 + `base` 6 + `frame` 3 + `control` 4 + `game` 8 + `gps` 6 + `jobs` 23，约 3 万行业务代码；其中 `gps/map.lua` 约 3.7 万行为自动生成数据，请勿手工编辑。
 
 > 原 `script/ui.lua`（Geyser 界面）与 `script/image/`（12 个 PNG）为未启用的遗留代码，已从本仓库删除；入口 XML 只加载 `main.lua`，全仓库无 `require "ui"`，删除不影响任何运行逻辑。
 
@@ -191,7 +191,7 @@ flow_suspend()      挂起：90 秒后回到空闲，轮询任务限制
 
 ### 任务模块
 
-`config.jobs` 默认注册 25 个任务（门派、斧头帮、巡城、万安寺、飞马镖局、周常任务等），默认仅启用「门派任务」与「斧头帮任务」；另有师父为金轮法王时加载的专属任务 `longxiang_pozhang`。
+`config.jobs` 默认注册 22 个任务（门派、斧头帮、巡城、万安寺、飞马镖局等），默认仅启用「门派任务」与「斧头帮任务」；另有师父为金轮法王时加载的专属任务 `longxiang_pozhang`。
 
 常规任务模块遵循统一模式：
 
@@ -584,15 +584,13 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具。
 - **乘船 / 冰面卸甲判断修复**：`gps/events.lua` 的 `jump_boat()` / `walk_ice()` 把 `carryon.wield ~= ""` 改为 `carryon.wield[1] ~= ""`（并保留 nil 检查）。原写法把武器表与字符串比较，条件恒为真，导致未装备武器时也会执行 `unwield()`；修复后仅在实际持有武器时才卸下。
 - **臂力检查间隔修复**：`control/flow.lua:442` 把 `time.epoch() - automation.last_arm_check >= 60` 改为 `>= 60000`。`time.epoch()` 返回毫秒值（`os.time()*1000`，秒粒度），`60` 实为 60 毫秒，等价于"跨秒即检查"，导致每轮准备期都执行 `check_arm() → run_score()`，额外刷 `score` 并推高洪泛计数。修复后为每 60 秒检查一次。
 - **取药缓存分支修复**：`game/recover.lua:832` 的 `wait_line` 成功/失败分支反转。原实现在失败消息（"那里面没有任何东西。"等）时把容器缓存中的药凭空写入背包，递归 `is_own()` 误判为已持有，`take()` 后游戏背包实际无药，本次吃药被静默跳过。修复后：仅当消息含"中拿出"（取药成功）才更新背包与容器缓存；失败时清除过期容器缓存，交由 `aquire()` 重新获取，避免递归误判。该问题在上游版本中同样存在。
-- **斧头帮恢复时序彻底修复**：`jobs/ftb_job.lua` 的 `ftb_job_active()` 原本无条件把 `config.jobs["斧头帮任务"].active` 置为 true。若 CD timer 到期时 `var.job` 正被其它任务（如要犯任务）占用，激活后会立刻被 `ftb_job()` 的冲突分支（`:59-62`）再次禁用，而 OneShot timer 已删除，导致任务卡住直到 reset。修复要点：
+- **斧头帮恢复时序彻底修复**：`jobs/ftb_job.lua` 的 `ftb_job_active()` 原本无条件把 `config.jobs["斧头帮任务"].active` 置为 true。若 CD timer 到期时 `var.job` 正被其它任务占用，激活后会立刻被 `ftb_job()` 的冲突分支（`:59-62`）再次禁用，而 OneShot timer 已删除，导致任务卡住直到 reset。修复要点：
   - `ftb_job()` 冲突分支（`:59-66`）在禁用自身时挂一个独立的 180 秒重试 timer `ftb_job_wait`；
   - `ftb_job_active()`（`:710-724`）发现 `var.job` 被占用时同样挂 `ftb_job_wait`、不激活，`var.job` 释放后删除该 timer 并激活。
   - **不能重挂同名 `ftb_job_cd`**：它是 OneShot，其回调字符串末尾由 timer 引擎自动追加 `timer.delete('ftb_job_cd')`，回调内重挂的同名 timer 会被这句立刻删掉。故使用独立名字的普通（重复）timer，避免被误删。该机制为各任务通用，改 timer 引擎会影响全部 116 处 OneShot 用法，因此只在 ftb 侧规避。
-  - 覆盖两条路径：CD 到期时正被占用、以及被冲突分支禁用时根本没有 CD timer。不改要犯任务"一直做到不让做"的设计，也不影响任务正常 CD 语义。
+  - 覆盖两条路径：CD 到期时正被占用、以及被冲突分支禁用时根本没有 CD timer。不影响任务正常 CD 语义。
 
 > 2026-11-27（验证）：臂力间隔、取药分支与斧头帮恢复时序三处修复均通过 Lua 5.1 语法校验及隔离测试（阈值时序 4 项、取药成功/失败/超时分支 13 项、斧头帮恢复时序 18 项，合计 35 项；其中含对 OneShot 自动删除导致旧方案失效的复现验证）。
-
-> 要犯任务默认 `enable=false`，上述互斥时序在当前配置下不触发。
 
 ## 已知注意事项
 
