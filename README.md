@@ -299,7 +299,7 @@ tar xf Mudlet-<version>-linux-x64.AppImage.tar
 </mInstalledModules>
 ```
 
-> `.gitignore` 使用 `/profiles/*` + `!/profiles/JHL/` 的组合，仅保留 `profiles/JHL/` 模板目录（忽略其内的 `char.cfg`、日志等运行时文件），打包时无需手动包含。
+> `.gitignore` 使用 `/profiles/*` + `!/profiles/JHL/` 的组合，仅保留 `profiles/JHL/` 模板目录（含已入库的默认 `char.cfg`），忽略日志等运行时文件，打包时无需手动包含。
 
 ## 游戏角色配置
 
@@ -374,7 +374,7 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具。
 
 | 文件 | 用途 |
 | --- | --- |
-| `char.cfg` | 角色专属配置（被 Git 忽略，不会随仓库分发） |
+| `char.cfg` | 默认角色配置模板（已随仓库分发，账号密码为 `unknown` 占位符，需按角色自行填写） |
 | `log/global.tmp` | 重置前保存的 MUD 输出缓冲，重启后恢复上下文 |
 | `log/automation.tmp` | 重置前保存的协程续跑表达式、任务状态、buff/CD 定时器、物品、技能、统计 |
 | `log/statistics.<YYYYMMDDHH>` | 按小时归档的任务统计（**归档写盘默认注释关闭**，见 `control/statistics.lua`） |
@@ -511,4 +511,4 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具。
 - **默认配置为角色专属**：`config.lua` / `char.cfg` 的武器、内功、钻研技能为金轮法王示例；其它门派务必完整覆盖。
 - `main.lua` 末尾的 `keepalive()`（30 秒探活重连）由顶层 `config.keepalive` 控制，默认 `false`（关闭）；设为 `true` 即启用，无需改动 `main.lua`。
 - `login()` 并非由 XML 直接注册，而是由 `game/info.lua` 中匹配登录成功的触发器调用。
-- `profiles/JHL` 是默认模板，`char.cfg` 与运行日志均被 `.gitignore` 忽略；升级脚本时不要覆盖角色自己的配置目录。`.gitignore` 已用 `/profiles/*` + `!/profiles/JHL/` 保留模板目录，打包无需手动包含。
+- `profiles/JHL` 是默认模板，默认 `char.cfg` 已随仓库分发（账号密码为 `unknown` 占位符），运行日志被 `.gitignore` 忽略；升级脚本时角色应按自身情况修改 `char.cfg`，不要直接用模板覆盖已有配置。`.gitignore` 已用 `/profiles/*` + `!/profiles/JHL/` 保留模板目录，打包无需手动包含。
