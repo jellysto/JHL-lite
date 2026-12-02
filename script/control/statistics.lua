@@ -34,18 +34,6 @@ function statistics_get_range(list)
             return list
         end
     end
-    for i=time.toepoch(automation.statistics.date, "^(%d%d%d%d)(%d%d)(%d%d)(%d%d)$")-3600000,list.begin_time-3599999,-3600000 do
-        if io.exists(get_work_path().."log/statistics."..time.todate(i, "%Y%m%d%H")) then
-            local history = table.load(get_work_path().."log/statistics."..time.todate(i, "%Y%m%d%H")) or {}
-            for j=#history,1,-1 do
-                if history[j].end_time >= list.begin_time then
-                    set.insert(list, 1, history[j])
-                else
-                    break
-                end
-            end
-        end
-    end
     return list
 end
 
@@ -224,19 +212,26 @@ end
 function statistics_archive()
     message("trace", debug.getinfo(1).source, debug.getinfo(1).currentline, "函数［ statistics_archive ］")
     if var.statistics ~= nil then
-        if time.toepoch(automation.statistics.date, "^(%d%d%d%d)(%d%d)(%d%d)(%d%d)$") + 3600000 <= var.statistics.end_time then
-            local idle,death,reset,connect,processing = automation.statistics.idle,automation.statistics.death,automation.statistics.reset,automation.statistics.connect,automation.statistics.processing
-            automation.statistics.idle = nil
-            automation.statistics.death = nil
-            automation.statistics.reset = nil
-            automation.statistics.connect = nil
-            automation.statistics.processing = nil
---            table.save(get_work_path().."log/statistics."..automation.statistics.date, automation.statistics)
-            automation.statistics = { date = time.date("%Y%m%d%H") }
-            automation.statistics.idle,automation.statistics.death,automation.statistics.reset,automation.statistics.connect,automation.statistics.processing = idle,death,reset,connect,processing
-        end
         set.append(automation.statistics, var.statistics)
         var.statistics = nil
+    end
+    automation.statistics.date = time.date("%Y%m%d%H")
+    local cutoff = time.epoch() - 86400000
+    for i=#automation.statistics,1,-1 do
+        local item = automation.statistics[i]
+        if type(item) ~= "table" or item.end_time < cutoff then
+            table.remove(automation.statistics, i)
+        end
+    end
+    for _,k in ipairs({"death", "idle", "connect", "reset"}) do
+        local t = automation.statistics[k]
+        if t ~= nil then
+            for i=#t,1,-1 do
+                if t[i] < cutoff then
+                    table.remove(t, i)
+                end
+            end
+        end
     end
 end
 
