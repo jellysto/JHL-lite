@@ -478,8 +478,9 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具。
 
 ## 近期修复记录
 
-> 2026-12-02：统计口径与项目结构调整、debug 模式稳定性修复。
+> 2026-12-02：统计口径与项目结构调整、debug 模式稳定性修复、档案负数属性解析修复。
 
+- **档案负数属性导致门派任务战斗不触发**：`game/info.lua` 的 `get_profile_l1` 正则把臂力/先天臂力写成 `(\d+)`，遇到负数值（如 `臂力：-132/ 10`）时整行不匹配，`profile.name` 无法解析；而门派任务的 `family_job_info`、`family_job_enemy` 等 trigger 在注册时就拼入 `profile.name`，名字缺失导致敌人喊话匹配不上、不进入战斗。将 L1/L2/L3 的天赋数值字段（臂力、根骨、身法、悟性、容貌、运气及其先天值）统一改为 `[-\d]+`，与已有的状态行和悟性写法一致。
 - **trace 调试级别下 reset 崩溃修复**：`gps/locate.lua` 的 `locate()`、`get_room_id_by_name()` 与 `gps/gps.lua` 的 `parse()` 三处 `message()` 调用误把返回两个值的 `dbg_src(2)` 放在参数列表中间，只取到首个返回值导致后续参数错位、`output` 变为 `nil`，`string.format` 抛出 `bad argument #4`；改为 `debug.getinfo(1).source, debug.getinfo(1).currentline`，与项目其余日志调用一致。此前 `debug.level` 为 0/1 时 trace 分支不执行故不暴露，开启 `debug trace`（level=2）后 reset→`init()`→`locate()` 必崩并触发"协程连续异常，已暂停自动恢复"。
 - **flow 恢复重试改为只重试恢复动作**：`control/flow.lua` 的准备阶段在 `recover()` 返回 1 时，由递归重跑整个 `flow_prepare_job`（重复整理物品、存取潜能、移动等准备流程）改为 `while` 循环只重试 `recover()`，每次间隔 0.5 秒；15 次仍超限则返回 `-1` 走重置。避免单次恢复失败被放大成一整轮准备流程的耗时与副作用。
 - **flow 恢复重试收敛为 15 次并改走重置**：`control/flow.lua` 的 `recover_retry` 上限由 50 收敛到 15 次，超阈值出口由 `return`（返回 nil）改为 `return -1`，连续恢复失败后走 `automation_reset()` 而非状态未恢复就带病做任务；`game/recover.lua` 的三个恢复动作仍保持 50 次（实际游戏中基本到不了该上限）。
