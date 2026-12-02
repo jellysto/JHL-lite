@@ -656,7 +656,7 @@ function go_exec(current_id)
 end
 
 function parse(dst)
-    message("info", dbg_src(2),
+    message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ parse ］参数：dst = "..tostring(dst))
     if type(dst) == "table" then
         return table.deepcopy(dst)

@@ -221,7 +221,7 @@ function regular_dir(dir)
 end
 
 function locate(ids, depth)
-    message("trace", dbg_src(2),
+    message("trace", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ locate ］参数：ids = "..table.tostring(ids))
     depth = depth or 0
     if depth > 3 then
@@ -402,7 +402,7 @@ function locate_nextto()
 end
 
 function get_room_id_by_name(name, rooms)
-    message("trace", dbg_src(2),
+    message("trace", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ get_room_id_by_name ］参数：name = "..tostring(name)..", rooms = "..table.tostring(rooms))
     local room_ids = {}
     if rooms == nil then
