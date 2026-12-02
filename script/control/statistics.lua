@@ -49,6 +49,13 @@ function statistics_get_range(list)
     return list
 end
 
+function format_elapsed(e)
+    if e == nil or e <= 0 then
+        return "<1秒"
+    end
+    return time.tohms(e)
+end
+
 function statistics_summary(list)
     local format = "%2s%-9s%16s%-10s%16s%-14s%-23s%-18s"
     local font_color,back_color = "yellow","dimgray"
@@ -82,11 +89,11 @@ function statistics_summary(list)
     for _,v in ipairs(summary) do
         local ratio = string.format("%.2f", span > 0 and math.decimal(v.elapsed/span*100, 2) or 0)
         local exp_rate,pot_rate,success_rate
-        if v.elapsed == 0 then
+        if span <= 0 then
             exp_rate,pot_rate = "-","-"
         else
-            exp_rate = string.format("%.3f", math.decimal(v.exp*1000/v.elapsed, 3)).." 每秒"
-            pot_rate = string.format("%.3f", math.decimal(v.pot*1000/v.elapsed, 3)).." 每秒"
+            exp_rate = string.format("%.2f", math.decimal(v.exp*3600000/span, 2)).." 每小时"
+            pot_rate = string.format("%.2f", math.decimal(v.pot*3600000/span, 2)).." 每小时"
         end
         if v.success + v.fail == 0 then
             success_rate = "-"
@@ -94,14 +101,14 @@ function statistics_summary(list)
             success_rate = string.format("%.2f", math.decimal(v.success/(v.success+v.fail)*100, 2))
         end
         if v.name == "龙象破障" then
-            lxmsg = string.format(format, "", v.name, "-", " / -", "-", " / -", time.tohms(v.elapsed).."（"..ratio.."%）", tostring(v.fail).."（ - ）")
+            lxmsg = string.format(format, "", v.name, "-", " / -", "-", " / -", format_elapsed(v.elapsed).."（"..ratio.."%）", tostring(v.fail).."（ - ）")
         else
             if back_color == "black" then
                 back_color = "dimgray"
             else
                 back_color = "black"
             end
-            show(string.format(format, "", v.name, tostring(v.exp), " / "..exp_rate, tostring(v.pot), " / "..pot_rate, time.tohms(v.elapsed).."（"..ratio.."%）", tostring(v.success).."（"..success_rate.."%）"), font_color, back_color)
+            show(string.format(format, "", v.name, tostring(v.exp), " / "..exp_rate, tostring(v.pot), " / "..pot_rate, format_elapsed(v.elapsed).."（"..ratio.."%）", tostring(v.success).."（"..success_rate.."%）"), font_color, back_color)
         end
     end
     if lxmsg ~= nil then
@@ -114,13 +121,13 @@ function statistics_summary(list)
     end
     local total_ratio = string.format("%.2f", span > 0 and math.decimal(summary.total.elapsed/span*100, 2) or 0)
     local total_exp_rate,total_pot_rate
-    if summary.total.elapsed == 0 then
+    if span <= 0 then
         total_exp_rate,total_pot_rate = "-","-"
     else
-        total_exp_rate = string.format("%.2f", math.decimal(summary.total.exp*3600000/summary.total.elapsed, 2)).." 每小时"
-        total_pot_rate = string.format("%.2f", math.decimal(summary.total.pot*3600000/summary.total.elapsed, 2)).." 每小时"
+        total_exp_rate = string.format("%.2f", math.decimal(summary.total.exp*3600000/span, 2)).." 每小时"
+        total_pot_rate = string.format("%.2f", math.decimal(summary.total.pot*3600000/span, 2)).." 每小时"
     end
-    show(string.format(format, "", "总计", tostring(summary.total.exp), " / "..total_exp_rate, tostring(summary.total.pot), " / "..total_pot_rate, time.tohms(summary.total.elapsed).."（"..total_ratio.."%）", ""), "olivedrab", "ivory")
+    show(string.format(format, "", "总计", tostring(summary.total.exp), " / "..total_exp_rate, tostring(summary.total.pot), " / "..total_pot_rate, format_elapsed(summary.total.elapsed).."（"..total_ratio.."%）", ""), "olivedrab", "ivory")
 end
 
 function statistics_list(list)
@@ -135,13 +142,13 @@ function statistics_list(list)
             else
                 back_color = "black"
             end
-            show(string.format(format, "", time.todate(v.end_time, "%Y/%m/%d %H:%M:%S"), v["name"], (v.result or "-"), tostring(v.exp), tostring(v.pot), "", time.tohms(v.elapsed)), font_color, back_color)
+            show(string.format(format, "", time.todate(v.end_time, "%Y/%m/%d %H:%M:%S"), v["name"], (v.result or "-"), tostring(v.exp), tostring(v.pot), "", format_elapsed(v.elapsed)), font_color, back_color)
             sum.exp = sum.exp + v.exp
             sum.pot = sum.pot + v.pot
             sum.elapsed = sum.elapsed + v.elapsed
         end
     end
-    show(string.format(format, "", "", "总计", "-", tostring(sum.exp), tostring(sum.pot), "", time.tohms(sum.elapsed)), "olivedrab", "ivory")
+    show(string.format(format, "", "", "总计", "-", tostring(sum.exp), tostring(sum.pot), "", format_elapsed(sum.elapsed)), "olivedrab", "ivory")
 end
 
 function statistics_classify(list, classify)
