@@ -478,6 +478,15 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具。
 
 ## 近期修复记录
 
+> 2026-12-02：统计口径与项目结构调整。
+
+- **统计效率口径**：`control/statistics.lua` 的单项与总计效率分母统一为统计窗口时长（`span`）、单位统一为"每小时"，修正原按净执行时间外推导致的虚高；亚秒级任务用时显示为 `<1秒`。
+- **美女任务**：`jobs/girl_job.lua` 每个地点只执行一次 `id here`，0.5 秒无新输出即前往下一地点。
+- **`char.cfg` 保护**：加载失败时置 `config.load_failed` 并禁止自动登录与挂机，避免按默认配置误跑。
+- **项目拆分**：lite 版（删除摸金、藏经阁、要犯三任务）为纯本地项目、无 git 远端；完整版推送到 git。
+- **全量入库**：`char.cfg` 作为默认模板入库（账号密码为 `unknown` 占位符），并清空 `.gitignore` 排除规则，目录内所有文件纳入版本控制。
+- **单向同步脚本**：项目目录外的 `sync_lite.sh` 用 git rebase 把 lite 的删除补丁重放到完整版最新提交，实现"完整版 → lite"单向同步。
+
 > 2026-11-27：集中修复以下问题。
 
 - **行尾统一**：将 `script/jobs/ftb_job.lua` 以及另外 15 个 CRLF 文本文件统一转换为 LF；二进制文件 `script/map.db`、`profiles/JHL/port`、`profiles/JHL/url`、`profiles/JHL/encoding` 保持不变。转换仅改变行尾，代码内容未变，涉及的 Lua 文件均通过 **Lua 5.1** `luac -p` 校验。
