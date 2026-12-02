@@ -299,7 +299,7 @@ tar xf Mudlet-<version>-linux-x64.AppImage.tar
 </mInstalledModules>
 ```
 
-> `.gitignore` 使用 `/profiles/*` + `!/profiles/JHL/` 的组合，仅保留 `profiles/JHL/` 模板目录（含已入库的默认 `char.cfg`），忽略日志等运行时文件，打包时无需手动包含。
+> `.gitignore` 不含任何排除规则，项目目录下全部文件（含 `profiles/JHL/` 默认模板与 `char.cfg`、运行时配置）均纳入版本控制，下载仓库即可得到完整目录。
 
 ## 游戏角色配置
 
@@ -511,4 +511,4 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具。
 - **默认配置为角色专属**：`config.lua` / `char.cfg` 的武器、内功、钻研技能为金轮法王示例；其它门派务必完整覆盖。
 - `main.lua` 末尾的 `keepalive()`（30 秒探活重连）由顶层 `config.keepalive` 控制，默认 `false`（关闭）；设为 `true` 即启用，无需改动 `main.lua`。
 - `login()` 并非由 XML 直接注册，而是由 `game/info.lua` 中匹配登录成功的触发器调用。
-- `profiles/JHL` 是默认模板，默认 `char.cfg` 已随仓库分发（账号密码为 `unknown` 占位符），运行日志被 `.gitignore` 忽略；升级脚本时角色应按自身情况修改 `char.cfg`，不要直接用模板覆盖已有配置。`.gitignore` 已用 `/profiles/*` + `!/profiles/JHL/` 保留模板目录，打包无需手动包含。
+- `profiles/JHL` 是默认模板，`char.cfg` 与运行时配置均随仓库分发（账号密码为 `unknown` 占位符）；升级脚本时角色应按自身情况修改 `char.cfg`，不要直接用模板覆盖已有配置。`.gitignore` 不含排除规则，目录内全部文件都纳入版本控制，打包无需手动包含。
