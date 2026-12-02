@@ -567,20 +567,22 @@ function flow_prepare_job()
             return -1
         end
     end
-    local rc = recover(config.job_nl)
-    if rc < 0 then
-        return -1
-    elseif rc == 1 then
-        var.flow = var.flow or {}
-        var.flow.recover_retry = (var.flow.recover_retry or 0) + 1
-        if var.flow.recover_retry > 15 then
-            var.flow.recover_retry = 0
+    while true do
+        local rc = recover(config.job_nl)
+        if rc < 0 then
             return -1
+        elseif rc == 1 then
+            var.flow = var.flow or {}
+            var.flow.recover_retry = (var.flow.recover_retry or 0) + 1
+            if var.flow.recover_retry > 15 then
+                var.flow.recover_retry = 0
+                return -1
+            end
+            wait(0.5)
+        else
+            var.flow.recover_retry = 0
+            break
         end
-        wait(0.5)
-        return flow_prepare_job()
-    else
-        var.flow.recover_retry = 0
     end
     return
 end
