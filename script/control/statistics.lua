@@ -39,7 +39,7 @@ end
 
 function format_elapsed(e)
     if e == nil or e <= 0 then
-        return "<1秒"
+        return "1秒内"
     end
     return time.tohms(e)
 end

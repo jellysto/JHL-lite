@@ -478,8 +478,9 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具。
 
 ## 近期修复记录
 
-> 2026-12-02：统计口径与项目结构调整、debug 模式稳定性修复、档案负数属性解析修复、软重置白名单补全。
+> 2026-12-02：统计口径与项目结构调整、debug 模式稳定性修复、档案负数属性解析修复、软重置白名单补全、统计亚秒显示修复。
 
+- **stat 空行修复**：`statistics.lua` 的 `format_elapsed` 对 0 用时返回 `"<1秒"`，是统计输出中唯一含 `<` 的文本；`show` 底层走 Mudlet `cecho` 颜色标记解析，未转义的 `<` 被当作颜色标记吞掉，导致 0 数据任务行（如未执行但启用的任务）整行内容不可见、在 `stat` 汇总表中显示为空行。改为 `"1秒内"` 后该行任务名与 0 数据正常显示。
 - **debug 软重置误报噪音消除**：`client.lua` 的 `std_modules` 补入 Mudlet 内置库与入口模块 `yajl`、`lua-utf8`、`zip`、`rex_pcre`、`lfs`、`gmod`、`main`，使 debug 级别下 `check_reset_modules()` 不再把这些无状态模块报成"软重置清单可能缺少模块"；不影响业务模块的重置清理。
 - **档案负数属性导致门派任务战斗不触发**：`game/info.lua` 的 `get_profile_l1` 正则把臂力/先天臂力写成 `(\d+)`，遇到负数值（如 `臂力：-132/ 10`）时整行不匹配，`profile.name` 无法解析；而门派任务的 `family_job_info`、`family_job_enemy` 等 trigger 在注册时就拼入 `profile.name`，名字缺失导致敌人喊话匹配不上、不进入战斗。将 L1/L2/L3 的天赋数值字段（臂力、根骨、身法、悟性、容貌、运气及其先天值）统一改为 `[-\d]+`，与已有的状态行和悟性写法一致。
 - **trace 调试级别下 reset 崩溃修复**：`gps/locate.lua` 的 `locate()`、`get_room_id_by_name()` 与 `gps/gps.lua` 的 `parse()` 三处 `message()` 调用误把返回两个值的 `dbg_src(2)` 放在参数列表中间，只取到首个返回值导致后续参数错位、`output` 变为 `nil`，`string.format` 抛出 `bad argument #4`；改为 `debug.getinfo(1).source, debug.getinfo(1).currentline`，与项目其余日志调用一致。此前 `debug.level` 为 0/1 时 trace 分支不执行故不暴露，开启 `debug trace`（level=2）后 reset→`init()`→`locate()` 必崩并触发"协程连续异常，已暂停自动恢复"。
