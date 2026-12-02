@@ -90,7 +90,7 @@ function yun_recover(layer)
         end
         var.yun_recover.layer = var.yun_recover.layer + 1
     end
-    if (layer or 0) > 5 then
+    if (layer or 0) > 50 then
         return yun_recover_return(-1, "恢复次数过多")
     end
     local l,rc,msg
@@ -247,7 +247,7 @@ function wait_recover(layer)
             "函数［ wait_recover ］参数：")
     layer = layer or 0
     var.wait_recover = var.wait_recover or { layer = layer }
-    if layer > 20 then
+    if layer > 50 then
         return wait_recover_return(-1)
     end
     if state.food * state.drink == 0 then
@@ -1141,7 +1141,7 @@ end
 function dulong_yun_cure(layer)
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ dulong_yun_cure ］")
-    if (layer or 0) > 5 then
+    if (layer or 0) > 50 then
         return -1
     end
     if state.qx_pct < 50 then

@@ -573,7 +573,7 @@ function flow_prepare_job()
     elseif rc == 1 then
         var.flow = var.flow or {}
         var.flow.recover_retry = (var.flow.recover_retry or 0) + 1
-        if var.flow.recover_retry > 5 then
+        if var.flow.recover_retry > 50 then
             var.flow.recover_retry = 0
             return
         end

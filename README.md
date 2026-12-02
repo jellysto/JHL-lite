@@ -480,6 +480,7 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具。
 
 > 2026-12-02：统计口径与项目结构调整。
 
+- **恢复次数上限统一为 50**：`control/flow.lua` 的 `recover_retry`、以及 `game/recover.lua` 的 `yun_recover`、`wait_recover`、`dulong_yun_cure` 三处恢复重试上限由 5/20/5 次统一放宽到 50 次（`yun_regenerate` 原本已是 50），避免恢复动作偶发波动时过早放弃准备或触发重置。
 - **ask 回复漏匹配修复**：`jobs/baohu_job.lua`、`jobs/chujian_job.lua`、`jobs/yapu_job.lua` 的 ask 辅助函数改为一次等待所有回复，不再先被 echo 命中后再二次等待；"无法答覆"按目标不在场处理，避免超时后返回 `-1` 触发 `automation_reset()`。保护任务的援助/刺客/金牌询问同步补上该回复分支。
 - **统计效率口径**：`control/statistics.lua` 的单项与总计效率分母统一为统计窗口时长（`span`）、单位统一为"每小时"，修正原按净执行时间外推导致的虚高；亚秒级任务用时显示为 `<1秒`。
 - **统计改为纯内存滚动**：`control/statistics.lua` 取消按小时写盘（`log/statistics.*`），改为在内存中持续累积并滚动淘汰 24 小时前的记录，避免频繁写硬盘的同时保证 24 小时内 `stat` 准确；查询不再读取历史文件。
