@@ -29,10 +29,14 @@ end
 
 function regex.match_w(text, wrapped)
     local mch = { rex.match(text, wrapped) }
-    if #mch == 0 then
+    local whole = mch[1]
+    if whole == nil then
         return nil
     end
-    mch[0] = mch[1]
+    if mch[2] == nil then
+        return { [0] = whole }
+    end
+    mch[0] = whole
     set.remove(mch, 1)
     return mch
 end

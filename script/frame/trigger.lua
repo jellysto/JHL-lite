@@ -18,6 +18,67 @@ if #triggers.fire == 0 then
         set.append(triggers.fire, {})
     end
 end
+if triggers.seq == nil then
+    triggers.seq = {}
+    triggers.dead = {}
+    for order,bucket in pairs(triggers.fire) do
+        if type(order) == "number" and next(bucket) ~= nil then
+            local names = table.keys(bucket)
+            table.sort(names, function(a,b)
+                return (triggers[a] and triggers[a].serial or 0) < (triggers[b] and triggers[b].serial or 0)
+            end)
+            triggers.seq[order] = names
+        end
+    end
+end
+
+local function seq_append(order, name)
+    local seq = triggers.seq[order]
+    if seq == nil then
+        seq = {}
+        triggers.seq[order] = seq
+        triggers.dead[order] = 0
+    end
+    seq[#seq+1] = name
+end
+
+local function seq_remove(order, name)
+    local seq = triggers.seq[order]
+    if seq == nil then
+        return
+    end
+    for i=1,#seq do
+        if seq[i] == name then
+            seq[i] = false
+            local dead = (triggers.dead[order] or 0) + 1
+            triggers.dead[order] = dead
+            if dead > 16 and dead * 2 >= #seq then
+                local fresh = {}
+                for _,nm in ipairs(seq) do
+                    if nm ~= false then
+                        fresh[#fresh+1] = nm
+                    end
+                end
+                triggers.seq[order] = fresh
+                triggers.dead[order] = 0
+            end
+            return
+        end
+    end
+end
+
+local function seq_has(order, name)
+    local seq = triggers.seq[order]
+    if seq == nil then
+        return false
+    end
+    for i=1,#seq do
+        if seq[i] == name then
+            return true
+        end
+    end
+    return false
+end
 
 local trigger_meta = {
     ["\\"] = true, ["^"] = true, ["$"] = true, ["."] = true,
@@ -67,30 +128,24 @@ function trigger_process(text)
         set.remove(global.buffer, 1)
     end
     set.append(global.buffer, text)
-    local orders = {}
-    for order,bucket in pairs(triggers.fire) do
-        if type(order) == "number" and next(bucket) ~= nil then
-            set.append(orders, order)
-        end
-    end
-    table.sort(orders)
     local cache = {}
-    for _,order in ipairs(orders) do
-        local bucket = triggers.fire[order]
-        local names = table.keys(bucket)
-        table.sort(names, function(a,b)
-            return (triggers[a] and triggers[a].serial or 0) < (triggers[b] and triggers[b].serial or 0)
-        end)
-        for _,name in ipairs(names) do
-            if triggers[name] ~= nil then
-                triggers.update = false
-                if trigger_process_exec(name, text, cache) == true then
+    for order=1,100 do
+        local seq = triggers.seq[order]
+        if seq ~= nil then
+            local n = #seq
+            for i=1,n do
+                local name = seq[i]
+                local t = triggers[name]
+                if t ~= nil and t.options.Enable == true then
+                    triggers.update = false
+                    if trigger_process_exec(name, text, cache) == true then
+                        triggers.update = true
+                        trigger_process_pending()
+                        return true
+                    end
                     triggers.update = true
                     trigger_process_pending()
-                    return true
                 end
-                triggers.update = true
-                trigger_process_pending()
             end
         end
     end
@@ -98,6 +153,9 @@ function trigger_process(text)
 end
 
 function trigger_process_pending()
+    if #triggers.pended == 0 then
+        return
+    end
     for _,v in ipairs(triggers.pended) do
         local ok, err = pcall(v[1], v[2], v[3], v[4], v[5], v[6], v[7])
         if ok == false and show ~= nil then
@@ -123,7 +181,7 @@ function trigger_process_exec(name, text, cache)
         end
         if t.prefix ~= nil then
             if t.anchor == true then
-                if string.sub(text, 1, #t.prefix) ~= t.prefix then
+                if string.find(text, t.prefix, 1, true) ~= 1 then
                     return false
                 end
             elseif string.find(text, t.prefix, 1, true) == nil then
@@ -197,7 +255,9 @@ function trigger.add(name, send, group, options, order, pattern)
        name == "pended" or
        name == "update" or
        name == "serial" or
-       name == "exec_cache" then
+       name == "exec_cache" or
+       name == "seq" or
+       name == "dead" then
         return nil
     end
     if name == nil or name == "" then
@@ -267,6 +327,7 @@ function trigger.add(name, send, group, options, order, pattern)
 
     if options.Enable == true then
         triggers.fire[order][name] = true
+        seq_append(order, name)
     end
 
     return name
@@ -289,6 +350,7 @@ function trigger.delete(name)
             triggers.group[triggers[name].group] = nil
         end
     end
+    seq_remove(triggers[name].order, name)
     triggers[name] = nil
     return true
 end
@@ -307,6 +369,9 @@ function trigger.enable(name)
         return true
     end
 
+    if seq_has(triggers[name].order, name) == false then
+        seq_append(triggers[name].order, name)
+    end
     triggers.fire[triggers[name].order][name] = true
     triggers[name].options.Enable = true
     return true
