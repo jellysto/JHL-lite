@@ -49,7 +49,7 @@
 ### 使用语言与运行环境
 
 - **本套脚本仅支持 Lua 5.1。** 全部代码按 Lua 5.1 语义编写并在 Mudlet 的 Lua 5.1 兼容运行时下测试；请**不要**用 Lua 5.2 / 5.3 / 5.4 / 5.5 的解释器或 `luac` 运行、校验或移植本套脚本。
-- 代码中存在两处 Lua 5.1 合法、高版本收紧后报错的写法（`game/general.lua` 与 `gps/locate.lua` 中在 `for` 循环体内给循环变量重新赋值）。这是"仅支持 Lua 5.1"的硬性约束，不是待修复的语法错误。
+- 代码中存在两处在泛型 `for` 循环体内给循环变量重新赋值的写法（`gps/locate.lua` 的 `get_room_id_by_roomsfrom()` 与 `get_room_id_by_roomsto()`）。这是 Lua 5.1 允许的写法（重赋值只作用于循环局部副本，不影响迭代），并非待修复的语法错误。
 - 机器人主体采用 Lua 语言，尽量做到最少依赖不通用的库以及客户端所独有的库。
 - 少量代码段包含客户端所采用的独立语言，主要集中在机器人加载项与客户端接口模块。
 - 脚本不依赖 Lua 5.1 之外的第三方 Lua 模块即可运行；只有从 `map.db` 重新生成地图时需要 `luasql.sqlite3`（见[地图数据生成](#地图数据生成)）。
@@ -149,7 +149,7 @@ flowchart LR
     G --> H[run → send_cmd → MUD]
 ```
 
-- **自建触发器引擎**（`frame/trigger.lua`）：行缓冲上限 100 行；按 1~100 优先级分桶遍历，高优先级可 `StopEval` 短路；`triggers.pended` 延迟队列保证遍历中增删触发器安全；`trigger.add` 注册时把字符串脚本编译为 `exec` 函数（本地改动）。
+- **自建触发器引擎**（`frame/trigger.lua`）：行缓冲上限 100 行；按 1~100 优先级分桶遍历，高优先级可 `StopEval` 短路；`triggers.pended` 延迟队列保证遍历中增删触发器安全；`trigger.add` 注册时把字符串脚本编译为 `exec` 函数并缓存（`exec_cache`），同时预拼包裹 pattern、提取"必然出现的前缀"用于匹配前的纯文本预筛，命中前不再重复进正则引擎（本地改动）。
 - **协程异步模型**（`common.lua`）：`wait(seconds)` 用一次性定时器恢复协程；`wait_line(action, timeout, options, order, ...)` 注册一组按序启用的临时触发器与超时定时器，发送消息后 `coroutine.yield()`，由 `wait_line_trigger`/`wait_line_timer`/`wait_line_resume` 推进并清理。所有导航、任务、恢复逻辑都以"同步写法"运行在 `automation.thread` 协程上。
 - **指令洪泛控制**：`run()` 按分号计数累加 `global.flood`，`decline` 定时器每秒减 20；业务侧超阈值时等待或清零，避免被 MUD 判定为灌水。
 - **全局状态**：`env`（当前/相邻房间）、`profile`（角色信息）、`state`（气血/内力/经验/buff）、`carryon`（包袱/仓库/钱）、`items`、`skills`、`map` 均由 `game/info.lua` 的海量触发器（约 125 个 `trigger.add`）实时维护；`game/status.lua` 提供 buff/debuff 触发器规格。
@@ -229,14 +229,14 @@ flow_suspend()      挂起：90 秒后回到空闲，轮询任务限制
 | 等待超时 | `wait()` / `wait_line()` 注册超时定时器；递归重等均设次数/层数上限 |
 | 发呆看门狗 | `automation_idle` 每 180 秒检查，连续两次无进展即 `automation_reset()`（`control/flow.lua`） |
 | 日志死循环保护 | 1 秒内同一调试日志超过 1000 次触发自动重置（`common.lua`，仅 `debug.level > 1` 时启用） |
-| 任务循环硬上限 | 迭代超过 50 次强制退出；挂起 90 秒；恢复重试超过 5 次放弃（`control/flow.lua`） |
+| 任务循环硬上限 | 迭代超过 50 次强制退出；挂起 90 秒；恢复重试超过 15 次放弃并走重置（`control/flow.lua`） |
 | 导航失败重试 | 前往仓库最多重试 20 次并随机移动脱困（`control/flow.lua`） |
 | 异常分支完备 | 昏迷/死亡/断线/疗伤/杀手/错误臂力均有恢复函数；鬼门关自动复活 |
 | 断线续跑 | `automation.reconnect` 保存恢复表达式，重置后由 `main.lua` 重新执行并续跑 |
 | 软重置优先 | `soft_reset=true` 只重建脚本状态，失败时可回退为整包 `reset_env()` |
 | 重置前快照 | `reset()` 把 `automation/global` 落盘到 `log/*.tmp`，重启后恢复 buff、CD、物品、技能与统计 |
 | 容错加载 | 配置、快照、协程恢复、触发器编译均有 `pcall`/错误输出保护 |
-| 统计归档 | `statistics_archive()` 跨小时后重置统计桶；历史归档写盘语句默认注释关闭，跨小时数据不落盘 |
+| 统计纯内存滚动 | `statistics_archive()` 跨小时后把统计桶移入内存历史，滚动淘汰 24 小时前的记录，全程不写盘 |
 
 ## 安装及配置
 
@@ -286,7 +286,7 @@ tar xf Mudlet-<version>-linux-x64.AppImage.tar
 
 - 解压至用户配置目录 .config 下，与原 mudlet 目录合并。
 
-- 修改客户端环境配置文件 `.config/mudlet/profiles/current/autosave.xml`
+- 修改客户端环境配置文件 `.config/mudlet/profiles/<角色 ID>/current/autosave.xml`（刚合并模板时即为 `profiles/JHL/current/autosave.xml`）
 
 将 `<filepath>` 中 `.config/mudlet/script/江湖路全自动机器人.xml` 文件所在路径改为当前用户配置目录
 
@@ -324,7 +324,7 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具。
 | 字段 | 默认值 | 含义 |
 | --- | --- | --- |
 | `userid` / `passwd` | `nil` | 游戏账号与密码，应在 `char.cfg` 中为每个角色设置；模板仍为 `unknown`，未修改无法登录 |
-| `flood` | `30` | 单次传输指令数上限 |
+| `flood` | `60` | 秒窗口内指令数上限（服务器限速 120 条/秒，默认留 50% 余量；lite 版固定为 30） |
 | `skill_prior` | `false` | 是否提升技能优先于获取经验 |
 | `save_pots` | `true` | 是否自动储存潜能 |
 | `job_zuanyan` | `false` | 任务期间是否消耗潜能钻研 |
@@ -377,7 +377,6 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具。
 | `char.cfg` | 默认角色配置模板（已随仓库分发，账号密码为 `unknown` 占位符，需按角色自行填写） |
 | `log/global.tmp` | 重置前保存的 MUD 输出缓冲，重启后恢复上下文 |
 | `log/automation.tmp` | 重置前保存的协程续跑表达式、任务状态、buff/CD 定时器、物品、技能、统计 |
-| `log/statistics.<YYYYMMDDHH>` | 按小时归档的任务统计（**归档写盘默认注释关闭**，见 `control/statistics.lua`） |
 | `log/<时间戳>.dump` | `dump` 别名导出的运行时全局状态快照，用于排错 |
 
 加载：快照在 `main.lua` 启动时用 `pcall(table.load, ...)` 读取，成功后立即删除，避免重复恢复；失败只打印红色提示并跳过，不中断启动。
@@ -478,8 +477,9 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具。
 
 ## 近期修复记录
 
-> 2026-12-03：触发引擎热路径性能优化、stat 汇总表折行空行修复、统计表列对齐重构、汇总表宽度收窄。
+> 2026-12-03：README 不准确描述修订、触发引擎热路径性能优化、stat 汇总表折行空行修复、统计表列对齐重构、汇总表宽度收窄。
 
+- **README 不准确描述修订**：逐项核对代码后修正多处与现状不符的描述——`flood` 默认值 30 改回 60（30 为 lite 专属）；恢复重试上限 5 改为 15 次；统计归档的三处描述（稳定性设计表、数据文件表、已知注意事项）改为与代码一致的纯内存滚动，并删除已不存在的 `log/statistics.*` 条目；循环变量重赋值位置去掉不存在的 `game/general.lua`（实际仅 `gps/locate.lua` 的 `get_room_id_by_roomsfrom()` 与 `get_room_id_by_roomsto()` 两处），并把无法证实的"高版本收紧后报错"断言改为中性描述；安装配置路径补上缺失的 profile 层（`profiles/<角色 ID>/current/autosave.xml`）；触发器引擎描述补上 `exec_cache` 与 wrapped/prefix 预筛机制；2026-12-02 历史记录中亚秒显示 `<1秒` 加注指向后续的"1秒内"修改。文档中的数字（58 个 Lua 文件、约 3 万行业务代码、`gps/map.lua` 约 3.7 万行、`game/info.lua` 125 个 trigger.add、`stat` 默认统计 1 小时、init 重试 20 次、看门狗 180 秒、挂起 90 秒等）逐项核对均与代码一致，未改动。
 - **触发引擎热路径性能优化**：`frame/trigger.lua` 的 `trigger_process_exec` 原本每行对每个触发器各调用一次 `get_lines(-1)[1]` 取当前行、每次拼接 `"("..pattern..")"` 再进 `rex.match`（内部构造 QRegularExpression），262 个触发器使这三件事每行重复 262 次。改为直接使用 `trigger_process` 已传入的行文本；`trigger.add` 时一次性预拼 `wrapped`，并用 `trigger_prefix` 从 pattern 提取"必然出现的前缀"（截取 `^` 之后到首个正则元字符之间的字面量，遇顶层 `|` 或 `*`/`?`/`{` 量词则放弃，无 `^` 锚定时改用包含判断）；执行时先用 `string.sub` 或 `string.find` 做纯文本预筛，不通过即返回。另外每行维护 pattern→不匹配 的缓存（只缓存 false，不共享捕获表），同 pattern 的多个触发器每行只进一次正则。`client.lua` 新增 `regex.match_w(text, wrapped)` 直接接收已包裹的 pattern。以三份真实挂机日志 6000 行、170 条可编译 pattern 交叉验证，正则命中而前缀未命中的 0 例；每行正则调用由 170 次降至 86 次（-49%），同时消除每行 262 次临时表分配与字符串拼接。
 - **stat 汇总表仍折行修复**：列对齐重构后总宽 119 列，经验/潜能升至 5~6 位数（如 `192214`、`77609`）时行宽顶到终端边界，门派、哑仆等行的"完成数（成功率）"被折到下一行。将效率列由 `" / "..速率.." 每小时"`（19 列）改为仅速率 + 表头标注 `效率/时`（12 列），并收窄经验/潜能列（16→10）与用时列（18→19），汇总表总宽由 119 列降至 93 列（数据行 90 列），彻底脱离折行边界且更紧凑。
 
@@ -496,7 +496,7 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具。
 - **flow 恢复重试收敛为 15 次并改走重置**：`control/flow.lua` 的 `recover_retry` 上限由 50 收敛到 15 次，超阈值出口由 `return`（返回 nil）改为 `return -1`，连续恢复失败后走 `automation_reset()` 而非状态未恢复就带病做任务；`game/recover.lua` 的三个恢复动作仍保持 50 次（实际游戏中基本到不了该上限）。
 - **恢复动作次数放宽为 50**：`game/recover.lua` 的 `yun_recover`、`wait_recover`、`dulong_yun_cure` 三处恢复重试上限由 5/20/5 次放宽到 50 次（`yun_regenerate` 原本已是 50），避免偶发波动时过早放弃。
 - **ask 回复漏匹配修复**：`jobs/baohu_job.lua`、`jobs/chujian_job.lua`、`jobs/yapu_job.lua` 的 ask 辅助函数改为一次等待所有回复，不再先被 echo 命中后再二次等待；"无法答覆"按目标不在场处理，避免超时后返回 `-1` 触发 `automation_reset()`。保护任务的援助/刺客/金牌询问同步补上该回复分支。
-- **统计效率口径**：`control/statistics.lua` 的单项与总计效率分母统一为统计窗口时长（`span`）、单位统一为"每小时"，修正原按净执行时间外推导致的虚高；亚秒级任务用时显示为 `<1秒`。
+- **统计效率口径**：`control/statistics.lua` 的单项与总计效率分母统一为统计窗口时长（`span`）、单位统一为"每小时"，修正原按净执行时间外推导致的虚高；亚秒级任务用时当时显示为 `<1秒`（后因 `<` 被 `cecho` 当作颜色标记吞掉，已于 2026-12-03 改为"1秒内"，见上文）。
 - **统计改为纯内存滚动**：`control/statistics.lua` 取消按小时写盘（`log/statistics.*`），改为在内存中持续累积并滚动淘汰 24 小时前的记录，避免频繁写硬盘的同时保证 24 小时内 `stat` 准确；查询不再读取历史文件。
 - **美女任务**：`jobs/girl_job.lua` 每个地点只执行一次 `id here`，0.5 秒无新输出即前往下一地点。
 - **`char.cfg` 保护**：加载失败时置 `config.load_failed` 并禁止自动登录与挂机，避免按默认配置误跑。
@@ -538,10 +538,10 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具。
 
 ## 已知注意事项
 
-- **运行环境**：本套脚本仅支持 Lua 5.1 / Mudlet。`game/general.lua` 与 `gps/locate.lua` 中的循环变量重新赋值在 Lua 5.2+ 会报语法/运行时错误，请不要用高版本 Lua 直接运行或以高版本 `luac` 校验结果为准。
+- **运行环境**：本套脚本仅支持 Lua 5.1 / Mudlet。`gps/locate.lua` 中两处循环变量重新赋值是 Lua 5.1 允许的写法，请勿以高版本 Lua 的解释器运行，也不要以高版本 `luac` 的校验结果为准。
 - **日志死循环保护**：`common.lua` 按秒粒度比较同一条调试日志的出现时间（对 `time.epoch()` 取 `math.floor(epoch / 1000)`），1 秒内累计超过 1000 次触发自动重置；默认仅在 `debug.level > 1` 时启用。
 - **初始化重试**：`main.lua` 的 `init()` 最多尝试 20 次，每次等待超时后重连并等待 10 秒，20 次均失败后返回 `-1`。
-- **统计归档**：`statistics_archive()` 中写盘语句被注释，跨小时后旧统计桶被重置但不落盘；需要历史统计请自行取消注释。
+- **统计不落盘**：任务统计为纯内存滚动，`statistics_archive()` 跨小时后把旧统计桶移入内存历史并淘汰 24 小时前的记录，不做任何写盘；需要长期历史统计请自行扩展该函数。
 - **快照序列化**：`table.save` 不转义换行与控制字符，含颜色码的全局状态写入 `log/*.tmp` 后可能导致下次启动解析失败（已有 `pcall` 兜底，但全量状态会丢失）。
 - **默认配置为角色专属**：`config.lua` / `char.cfg` 的武器、内功、钻研技能为金轮法王示例；其它门派务必完整覆盖。
 - `main.lua` 末尾的 `keepalive()`（30 秒探活重连）由顶层 `config.keepalive` 控制，默认 `false`（关闭）；设为 `true` 即启用，无需改动 `main.lua`。
