@@ -99,7 +99,7 @@ function statistics_summary(list)
     end
     show(trim_tail(string.format("%2s统计概览（%19s ~ %19s）%25s", "", time.todate(list.begin_time, "%Y-%m-%d %H:%M:%S"), time.todate(list.end_time, "%Y-%m-%d %H:%M:%S"), "")), "olivedrab", "ivory")
     show(stat_row({{"", 2}, {"重置次数："..tostring(list.reset), 16}, {"重连次数："..tostring(list.connect), 16}, {"死亡次数："..tostring(list.death), 16}, {"发呆次数："..tostring(list.idle), 16}}), "yellow", "black")
-    show(stat_row({{"", 2}, {"任务", 12}, {"获得经验", 16}, {" / 效率", 19}, {"获得潜能", 16}, {" / 效率", 19}, {"总用时（占比）", 18}, {"完成数（成功率）", 17}}), "white", "dimgray")
+    show(stat_row({{"", 2}, {"任务", 12}, {"获得经验", 10}, {"效率/时", 12}, {"获得潜能", 10}, {"效率/时", 12}, {"总用时（占比）", 19}, {"完成数（成功率）", 17}}), "white", "dimgray")
     local lxmsg
     for _,v in ipairs(summary) do
         local ratio = string.format("%.2f", span > 0 and math.decimal(v.elapsed/span*100, 2) or 0)
@@ -107,8 +107,8 @@ function statistics_summary(list)
         if span <= 0 then
             exp_rate,pot_rate = "-","-"
         else
-            exp_rate = string.format("%.2f", math.decimal(v.exp*3600000/span, 2)).." 每小时"
-            pot_rate = string.format("%.2f", math.decimal(v.pot*3600000/span, 2)).." 每小时"
+            exp_rate = string.format("%.2f", math.decimal(v.exp*3600000/span, 2))
+            pot_rate = string.format("%.2f", math.decimal(v.pot*3600000/span, 2))
         end
         if v.success + v.fail == 0 then
             success_rate = "-"
@@ -116,14 +116,14 @@ function statistics_summary(list)
             success_rate = string.format("%.2f", math.decimal(v.success/(v.success+v.fail)*100, 2))
         end
         if v.name == "龙象破障" then
-            lxmsg = stat_row({{"", 2}, {v.name, 12}, {"-", 16}, {" / -", 19}, {"-", 16}, {" / -", 19}, {format_elapsed(v.elapsed).."（"..ratio.."%）", 18}, {tostring(v.fail).."（ - ）", 17}})
+            lxmsg = stat_row({{"", 2}, {v.name, 12}, {"-", 10}, {"-", 12}, {"-", 10}, {"-", 12}, {format_elapsed(v.elapsed).."（"..ratio.."%）", 19}, {tostring(v.fail).."（ - ）", 17}})
         else
             if back_color == "black" then
                 back_color = "dimgray"
             else
                 back_color = "black"
             end
-            show(stat_row({{"", 2}, {v.name, 12}, {tostring(v.exp), 16}, {" / "..exp_rate, 19}, {tostring(v.pot), 16}, {" / "..pot_rate, 19}, {format_elapsed(v.elapsed).."（"..ratio.."%）", 18}, {tostring(v.success).."（"..success_rate.."%）", 17}}), font_color, back_color)
+            show(stat_row({{"", 2}, {v.name, 12}, {tostring(v.exp), 10}, {exp_rate, 12}, {tostring(v.pot), 10}, {pot_rate, 12}, {format_elapsed(v.elapsed).."（"..ratio.."%）", 19}, {tostring(v.success).."（"..success_rate.."%）", 17}}), font_color, back_color)
         end
     end
     if lxmsg ~= nil then
@@ -139,10 +139,10 @@ function statistics_summary(list)
     if span <= 0 then
         total_exp_rate,total_pot_rate = "-","-"
     else
-        total_exp_rate = string.format("%.2f", math.decimal(summary.total.exp*3600000/span, 2)).." 每小时"
-        total_pot_rate = string.format("%.2f", math.decimal(summary.total.pot*3600000/span, 2)).." 每小时"
+        total_exp_rate = string.format("%.2f", math.decimal(summary.total.exp*3600000/span, 2))
+        total_pot_rate = string.format("%.2f", math.decimal(summary.total.pot*3600000/span, 2))
     end
-    show(stat_row({{"", 2}, {"总计", 12}, {tostring(summary.total.exp), 16}, {" / "..total_exp_rate, 19}, {tostring(summary.total.pot), 16}, {" / "..total_pot_rate, 19}, {format_elapsed(summary.total.elapsed).."（"..total_ratio.."%）", 18}, {"", 17}}), "olivedrab", "ivory")
+    show(stat_row({{"", 2}, {"总计", 12}, {tostring(summary.total.exp), 10}, {total_exp_rate, 12}, {tostring(summary.total.pot), 10}, {total_pot_rate, 12}, {format_elapsed(summary.total.elapsed).."（"..total_ratio.."%）", 19}, {"", 17}}), "olivedrab", "ivory")
 end
 
 function statistics_list(list)
