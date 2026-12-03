@@ -48,8 +48,31 @@ function trim_tail(s)
     return (string.gsub(s, "%s+$", ""))
 end
 
+function dispw(s)
+    local w = #s
+    for _ in string.gmatch(s, "[\192-\255]") do
+        w = w - 1
+    end
+    return w
+end
+
+function ljw(s, n)
+    local pad = n - dispw(s)
+    if pad < 0 then
+        pad = 0
+    end
+    return s..string.rep(" ", pad)
+end
+
+function stat_row(cols)
+    local s = ""
+    for _,c in ipairs(cols) do
+        s = s..ljw(c[1], c[2])
+    end
+    return trim_tail(s)
+end
+
 function statistics_summary(list)
-    local format = "%2s%-9s%16s%-10s%16s%-14s%-23s%-18s"
     local font_color,back_color = "yellow","dimgray"
     local span = list.end_time - list.begin_time
     local summary = { total = {exp = 0, pot = 0, elapsed = 0} }
@@ -75,8 +98,8 @@ function statistics_summary(list)
         end
     end
     show(trim_tail(string.format("%2s统计概览（%19s ~ %19s）%25s", "", time.todate(list.begin_time, "%Y-%m-%d %H:%M:%S"), time.todate(list.end_time, "%Y-%m-%d %H:%M:%S"), "")), "olivedrab", "ivory")
-    show(trim_tail(string.format("%2s%-20s%-20s%-20s%-16s", "", "重置次数："..tostring(list.reset), "重连次数："..tostring(list.connect), "死亡次数："..tostring(list.death), "发呆次数："..tostring(list.idle))), "yellow", "black")
-    show(trim_tail(string.format(format, "", "任务", "获得经验", " / 效率", "获得潜能", " / 效率", "总用时（占比）", "完成数（成功率）")), "white", "dimgray")
+    show(stat_row({{"", 2}, {"重置次数："..tostring(list.reset), 16}, {"重连次数："..tostring(list.connect), 16}, {"死亡次数："..tostring(list.death), 16}, {"发呆次数："..tostring(list.idle), 16}}), "yellow", "black")
+    show(stat_row({{"", 2}, {"任务", 12}, {"获得经验", 16}, {" / 效率", 19}, {"获得潜能", 16}, {" / 效率", 19}, {"总用时（占比）", 18}, {"完成数（成功率）", 17}}), "white", "dimgray")
     local lxmsg
     for _,v in ipairs(summary) do
         local ratio = string.format("%.2f", span > 0 and math.decimal(v.elapsed/span*100, 2) or 0)
@@ -93,14 +116,14 @@ function statistics_summary(list)
             success_rate = string.format("%.2f", math.decimal(v.success/(v.success+v.fail)*100, 2))
         end
         if v.name == "龙象破障" then
-            lxmsg = trim_tail(string.format(format, "", v.name, "-", " / -", "-", " / -", format_elapsed(v.elapsed).."（"..ratio.."%）", tostring(v.fail).."（ - ）"))
+            lxmsg = stat_row({{"", 2}, {v.name, 12}, {"-", 16}, {" / -", 19}, {"-", 16}, {" / -", 19}, {format_elapsed(v.elapsed).."（"..ratio.."%）", 18}, {tostring(v.fail).."（ - ）", 17}})
         else
             if back_color == "black" then
                 back_color = "dimgray"
             else
                 back_color = "black"
             end
-            show(trim_tail(string.format(format, "", v.name, tostring(v.exp), " / "..exp_rate, tostring(v.pot), " / "..pot_rate, format_elapsed(v.elapsed).."（"..ratio.."%）", tostring(v.success).."（"..success_rate.."%）")), font_color, back_color)
+            show(stat_row({{"", 2}, {v.name, 12}, {tostring(v.exp), 16}, {" / "..exp_rate, 19}, {tostring(v.pot), 16}, {" / "..pot_rate, 19}, {format_elapsed(v.elapsed).."（"..ratio.."%）", 18}, {tostring(v.success).."（"..success_rate.."%）", 17}}), font_color, back_color)
         end
     end
     if lxmsg ~= nil then
@@ -119,14 +142,13 @@ function statistics_summary(list)
         total_exp_rate = string.format("%.2f", math.decimal(summary.total.exp*3600000/span, 2)).." 每小时"
         total_pot_rate = string.format("%.2f", math.decimal(summary.total.pot*3600000/span, 2)).." 每小时"
     end
-    show(trim_tail(string.format(format, "", "总计", tostring(summary.total.exp), " / "..total_exp_rate, tostring(summary.total.pot), " / "..total_pot_rate, format_elapsed(summary.total.elapsed).."（"..total_ratio.."%）", "")), "olivedrab", "ivory")
+    show(stat_row({{"", 2}, {"总计", 12}, {tostring(summary.total.exp), 16}, {" / "..total_exp_rate, 19}, {tostring(summary.total.pot), 16}, {" / "..total_pot_rate, 19}, {format_elapsed(summary.total.elapsed).."（"..total_ratio.."%）", 18}, {"", 17}}), "olivedrab", "ivory")
 end
 
 function statistics_list(list)
-    local format = "%2s%-18s%-12s%-8s%12s%12s%8s%-8s"
     local font_color,back_color = "yellow","dimgray"
     local sum = { exp = 0, pot = 0, elapsed = 0 }
-    show(trim_tail(string.format(format, "", "完成时间", "任务", "任务结果", "获得经验", "获得潜能", "", "用时")), "white", "dimgray")
+    show(stat_row({{"", 2}, {"完成时间", 20}, {"任务", 12}, {"任务结果", 10}, {"获得经验", 12}, {"获得潜能", 12}, {"用时", 10}}), "white", "dimgray")
     for _,v in ipairs(list) do
         if v.name ~= "龙象破障" then
             if back_color == "black" then
@@ -134,13 +156,13 @@ function statistics_list(list)
             else
                 back_color = "black"
             end
-            show(trim_tail(string.format(format, "", time.todate(v.end_time, "%Y/%m/%d %H:%M:%S"), v["name"], (v.result or "-"), tostring(v.exp), tostring(v.pot), "", format_elapsed(v.elapsed))), font_color, back_color)
+            show(stat_row({{"", 2}, {time.todate(v.end_time, "%Y/%m/%d %H:%M:%S"), 20}, {v["name"], 12}, {(v.result or "-"), 10}, {tostring(v.exp), 12}, {tostring(v.pot), 12}, {format_elapsed(v.elapsed), 10}}), font_color, back_color)
             sum.exp = sum.exp + v.exp
             sum.pot = sum.pot + v.pot
             sum.elapsed = sum.elapsed + v.elapsed
         end
     end
-    show(trim_tail(string.format(format, "", "", "总计", "-", tostring(sum.exp), tostring(sum.pot), "", format_elapsed(sum.elapsed))), "olivedrab", "ivory")
+    show(stat_row({{"", 2}, {"", 20}, {"总计", 12}, {"-", 10}, {tostring(sum.exp), 12}, {tostring(sum.pot), 12}, {format_elapsed(sum.elapsed), 10}}), "olivedrab", "ivory")
 end
 
 function statistics_classify(list, classify)
