@@ -282,9 +282,11 @@ tar xf Mudlet-<version>-linux-x64.AppImage.tar
 
 #### 机器人配置
 
-- 下载当前版本 [v2.0](https://github.com/jellysto/JHL/archive/refs/tags/v2.0.zip)：下载后文件名为 `v2.0.zip`
+下载清单（每个版本均保留下载链接，下载后文件名即版本号）：
 
-- 下载优化前版本 [v1.5](https://github.com/jellysto/JHL/archive/refs/tags/v1.5.zip)：下载后文件名为 `v1.5.zip`
+- [v2.0](https://github.com/jellysto/JHL/archive/refs/tags/v2.0.zip) — 当前版本（CPU 优化版），文件名 `v2.0.zip`
+
+- [v1.5](https://github.com/jellysto/JHL/archive/refs/tags/v1.5.zip) — CPU 优化前基线，文件名 `v1.5.zip`
 
 - 解压至用户配置目录 .config 下，与原 mudlet 目录合并。
 
@@ -479,7 +481,9 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具。
 
 ## 近期修复记录
 
-> 2026-12-03：版本标签与下载文件名带版本号、触发引擎遍历与匹配二次优化、README 不准确描述修订、触发引擎热路径性能优化、stat 汇总表折行空行修复、统计表列对齐重构、汇总表宽度收窄。
+> 2026-12-03：下载清单按版本逐条列出、版本标签与下载文件名带版本号、触发引擎遍历与匹配二次优化、README 不准确描述修订、触发引擎热路径性能优化、stat 汇总表折行空行修复、统计表列对齐重构、汇总表宽度收窄。
+
+- **下载清单按版本逐条列出**：下载段落由"当前版本／优化前版本"的相对表述改为版本清单，v2.0、v1.5 各占一行并保留各自下载链接（文件名即版本号）。今后新增版本只往清单追加、不替换旧链接，避免版本迭代后旧版本下载入口丢失；仅列出远端已发布的 v1.5 / v2.0，本地早期 tag `v-stable-2026-12-01` 未推远端、不列入。
 
 - **版本标签与下载文件名带版本号**：CPU 优化前基线定义为 v1.5、当前版本定义为 v2.0，两仓库均打 annotated tag。README 下载链接由分支归档（`mudlet.zip`，无版本标识）改为指向对应 tag 的归档（`v2.0.zip` / `v1.5.zip`），下载文件名自带版本号，便于区分与留存各版本。
 
