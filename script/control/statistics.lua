@@ -44,6 +44,10 @@ function format_elapsed(e)
     return time.tohms(e)
 end
 
+function trim_tail(s)
+    return (string.gsub(s, "%s+$", ""))
+end
+
 function statistics_summary(list)
     local format = "%2s%-9s%16s%-10s%16s%-14s%-23s%-18s"
     local font_color,back_color = "yellow","dimgray"
@@ -70,9 +74,9 @@ function statistics_summary(list)
             end
         end
     end
-    show(string.format("%2s统计概览（%19s ~ %19s）%25s", "", time.todate(list.begin_time, "%Y-%m-%d %H:%M:%S"), time.todate(list.end_time, "%Y-%m-%d %H:%M:%S"), ""), "olivedrab", "ivory")
-    show(string.format("%2s%-20s%-20s%-20s%-16s", "", "重置次数："..tostring(list.reset), "重连次数："..tostring(list.connect), "死亡次数："..tostring(list.death), "发呆次数："..tostring(list.idle)), "yellow", "black")
-    show(string.format(format, "", "任务", "获得经验", " / 效率", "获得潜能", " / 效率", "总用时（占比）", "完成数（成功率）"), "white", "dimgray")
+    show(trim_tail(string.format("%2s统计概览（%19s ~ %19s）%25s", "", time.todate(list.begin_time, "%Y-%m-%d %H:%M:%S"), time.todate(list.end_time, "%Y-%m-%d %H:%M:%S"), "")), "olivedrab", "ivory")
+    show(trim_tail(string.format("%2s%-20s%-20s%-20s%-16s", "", "重置次数："..tostring(list.reset), "重连次数："..tostring(list.connect), "死亡次数："..tostring(list.death), "发呆次数："..tostring(list.idle))), "yellow", "black")
+    show(trim_tail(string.format(format, "", "任务", "获得经验", " / 效率", "获得潜能", " / 效率", "总用时（占比）", "完成数（成功率）")), "white", "dimgray")
     local lxmsg
     for _,v in ipairs(summary) do
         local ratio = string.format("%.2f", span > 0 and math.decimal(v.elapsed/span*100, 2) or 0)
@@ -89,14 +93,14 @@ function statistics_summary(list)
             success_rate = string.format("%.2f", math.decimal(v.success/(v.success+v.fail)*100, 2))
         end
         if v.name == "龙象破障" then
-            lxmsg = string.format(format, "", v.name, "-", " / -", "-", " / -", format_elapsed(v.elapsed).."（"..ratio.."%）", tostring(v.fail).."（ - ）")
+            lxmsg = trim_tail(string.format(format, "", v.name, "-", " / -", "-", " / -", format_elapsed(v.elapsed).."（"..ratio.."%）", tostring(v.fail).."（ - ）"))
         else
             if back_color == "black" then
                 back_color = "dimgray"
             else
                 back_color = "black"
             end
-            show(string.format(format, "", v.name, tostring(v.exp), " / "..exp_rate, tostring(v.pot), " / "..pot_rate, format_elapsed(v.elapsed).."（"..ratio.."%）", tostring(v.success).."（"..success_rate.."%）"), font_color, back_color)
+            show(trim_tail(string.format(format, "", v.name, tostring(v.exp), " / "..exp_rate, tostring(v.pot), " / "..pot_rate, format_elapsed(v.elapsed).."（"..ratio.."%）", tostring(v.success).."（"..success_rate.."%）")), font_color, back_color)
         end
     end
     if lxmsg ~= nil then
@@ -115,14 +119,14 @@ function statistics_summary(list)
         total_exp_rate = string.format("%.2f", math.decimal(summary.total.exp*3600000/span, 2)).." 每小时"
         total_pot_rate = string.format("%.2f", math.decimal(summary.total.pot*3600000/span, 2)).." 每小时"
     end
-    show(string.format(format, "", "总计", tostring(summary.total.exp), " / "..total_exp_rate, tostring(summary.total.pot), " / "..total_pot_rate, format_elapsed(summary.total.elapsed).."（"..total_ratio.."%）", ""), "olivedrab", "ivory")
+    show(trim_tail(string.format(format, "", "总计", tostring(summary.total.exp), " / "..total_exp_rate, tostring(summary.total.pot), " / "..total_pot_rate, format_elapsed(summary.total.elapsed).."（"..total_ratio.."%）", "")), "olivedrab", "ivory")
 end
 
 function statistics_list(list)
     local format = "%2s%-18s%-12s%-8s%12s%12s%8s%-8s"
     local font_color,back_color = "yellow","dimgray"
     local sum = { exp = 0, pot = 0, elapsed = 0 }
-    show(string.format(format, "", "完成时间", "任务", "任务结果", "获得经验", "获得潜能", "", "用时"), "white", "dimgray")
+    show(trim_tail(string.format(format, "", "完成时间", "任务", "任务结果", "获得经验", "获得潜能", "", "用时")), "white", "dimgray")
     for _,v in ipairs(list) do
         if v.name ~= "龙象破障" then
             if back_color == "black" then
@@ -130,13 +134,13 @@ function statistics_list(list)
             else
                 back_color = "black"
             end
-            show(string.format(format, "", time.todate(v.end_time, "%Y/%m/%d %H:%M:%S"), v["name"], (v.result or "-"), tostring(v.exp), tostring(v.pot), "", format_elapsed(v.elapsed)), font_color, back_color)
+            show(trim_tail(string.format(format, "", time.todate(v.end_time, "%Y/%m/%d %H:%M:%S"), v["name"], (v.result or "-"), tostring(v.exp), tostring(v.pot), "", format_elapsed(v.elapsed))), font_color, back_color)
             sum.exp = sum.exp + v.exp
             sum.pot = sum.pot + v.pot
             sum.elapsed = sum.elapsed + v.elapsed
         end
     end
-    show(string.format(format, "", "", "总计", "-", tostring(sum.exp), tostring(sum.pot), "", format_elapsed(sum.elapsed)), "olivedrab", "ivory")
+    show(trim_tail(string.format(format, "", "", "总计", "-", tostring(sum.exp), tostring(sum.pot), "", format_elapsed(sum.elapsed))), "olivedrab", "ivory")
 end
 
 function statistics_classify(list, classify)
