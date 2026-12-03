@@ -27,6 +27,16 @@ function regex.match(text, pattern)
     return mch
 end
 
+function regex.match_w(text, wrapped)
+    local mch = { rex.match(text, wrapped) }
+    if #mch == 0 then
+        return nil
+    end
+    mch[0] = mch[1]
+    set.remove(mch, 1)
+    return mch
+end
+
 function trigger_regex(name)
     local capture
     if triggers[name].options.Multi == true then

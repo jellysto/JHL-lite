@@ -19,6 +19,49 @@ if #triggers.fire == 0 then
     end
 end
 
+local trigger_meta = {
+    ["\\"] = true, ["^"] = true, ["$"] = true, ["."] = true,
+    ["|"] = true, ["?"] = true, ["*"] = true, ["+"] = true,
+    ["("] = true, [")"] = true, ["["] = true, ["]"] = true,
+    ["{"] = true, ["}"] = true
+}
+
+local function trigger_prefix(pattern)
+    if type(pattern) ~= "string" or #pattern < 2 then
+        return nil, false
+    end
+    local anchor = false
+    local i = 1
+    if string.sub(pattern, 1, 1) == "^" then
+        anchor = true
+        i = 2
+    end
+    local buf = {}
+    local n = #pattern
+    while i <= n do
+        local c = string.sub(pattern, i, i)
+        if trigger_meta[c] == true then
+            break
+        end
+        buf[#buf+1] = c
+        i = i + 1
+    end
+    if i <= n then
+        local c = string.sub(pattern, i, i)
+        if c == "*" or c == "?" or c == "{" then
+            return nil, false
+        end
+    end
+    local p = table.concat(buf)
+    if p == "" then
+        return nil, false
+    end
+    if string.find(pattern, "|", 1, true) ~= nil then
+        return nil, false
+    end
+    return p, anchor
+end
+
 function trigger_process(text)
     while #global.buffer >= 100 do
         set.remove(global.buffer, 1)
@@ -26,11 +69,12 @@ function trigger_process(text)
     set.append(global.buffer, text)
     local orders = {}
     for order,bucket in pairs(triggers.fire) do
-        if type(order) == "number" and table.is_empty(bucket) == false then
+        if type(order) == "number" and next(bucket) ~= nil then
             set.append(orders, order)
         end
     end
     table.sort(orders)
+    local cache = {}
     for _,order in ipairs(orders) do
         local bucket = triggers.fire[order]
         local names = table.keys(bucket)
@@ -38,9 +82,9 @@ function trigger_process(text)
             return (triggers[a] and triggers[a].serial or 0) < (triggers[b] and triggers[b].serial or 0)
         end)
         for _,name in ipairs(names) do
-            if trigger.is_exist(name) == true then
+            if triggers[name] ~= nil then
                 triggers.update = false
-                if trigger_process_exec(name) == true then
+                if trigger_process_exec(name, text, cache) == true then
                     triggers.update = true
                     trigger_process_pending()
                     return true
@@ -63,32 +107,58 @@ function trigger_process_pending()
     triggers.pended = {}
 end
 
-function trigger_process_exec(name)
-    if trigger.is_exist(name) == false then
+function trigger_process_exec(name, text, cache)
+    local t = triggers[name]
+    if t == nil then
         return
     end
 
-    if triggers[name].options.Multi == true then
-        global.regex = regex.match(set.concat(get_lines(-triggers[name].multilines), "\n"), triggers[name].pattern)
+    local result
+    if t.options.Multi == true then
+        result = regex.match_w(set.concat(get_lines(-t.multilines), "\n"), t.wrapped)
     else
-        global.regex = regex.match(get_lines(-1)[1], triggers[name].pattern)
+        local key = t.wrapped
+        if key == nil then
+            return false
+        end
+        if t.prefix ~= nil then
+            if t.anchor == true then
+                if string.sub(text, 1, #t.prefix) ~= t.prefix then
+                    return false
+                end
+            elseif string.find(text, t.prefix, 1, true) == nil then
+                return false
+            end
+        end
+        if cache ~= nil and cache[key] == false then
+            return false
+        end
+        result = regex.match_w(text, key)
+        if result == nil then
+            if cache ~= nil then
+                cache[key] = false
+            end
+            return false
+        end
     end
-    if global.regex == nil then
+    if result == nil then
         return false
     end
 
-    if triggers[name].options.Gag == true then
+    global.regex = result
+
+    if t.options.Gag == true then
         gag()
     end
 
-    local exec = triggers[name].exec
+    local exec = t.exec
 
     local rc
-    if triggers[name].options.StopEval == true then
+    if t.options.StopEval == true then
         rc = true
     end
 
-    if triggers[name].options.OneShot == true then
+    if t.options.OneShot == true then
         trigger.delete(name)
     end
 
@@ -161,6 +231,12 @@ function trigger.add(name, send, group, options, order, pattern)
         order = order,
         serial = triggers.serial
     }
+    if type(pattern) == "string" then
+        triggers[name].wrapped = "("..pattern..")"
+        local p, a = trigger_prefix(pattern)
+        triggers[name].prefix = p
+        triggers[name].anchor = a
+    end
 
     if type(send) == "function" then
         triggers[name].exec = send
