@@ -282,7 +282,9 @@ tar xf Mudlet-<version>-linux-x64.AppImage.tar
 
 #### 机器人配置
 
-- 下载 [本项目（mudlet 分支）](https://github.com/jellysto/JHL/archive/refs/heads/mudlet.zip)
+- 下载当前版本 [v2.0](https://github.com/jellysto/JHL/archive/refs/tags/v2.0.zip)：下载后文件名为 `v2.0.zip`
+
+- 下载优化前版本 [v1.5](https://github.com/jellysto/JHL/archive/refs/tags/v1.5.zip)：下载后文件名为 `v1.5.zip`
 
 - 解压至用户配置目录 .config 下，与原 mudlet 目录合并。
 
@@ -477,7 +479,9 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具。
 
 ## 近期修复记录
 
-> 2026-12-03：触发引擎遍历与匹配二次优化、README 不准确描述修订、触发引擎热路径性能优化、stat 汇总表折行空行修复、统计表列对齐重构、汇总表宽度收窄。
+> 2026-12-03：版本标签与下载文件名带版本号、触发引擎遍历与匹配二次优化、README 不准确描述修订、触发引擎热路径性能优化、stat 汇总表折行空行修复、统计表列对齐重构、汇总表宽度收窄。
+
+- **版本标签与下载文件名带版本号**：CPU 优化前基线定义为 v1.5、当前版本定义为 v2.0，两仓库均打 annotated tag。README 下载链接由分支归档（`mudlet.zip`，无版本标识）改为指向对应 tag 的归档（`v2.0.zip` / `v1.5.zip`），下载文件名自带版本号，便于区分与留存各版本。
 
 - **触发引擎遍历与匹配二次优化**：四项零语义变化的补充优化。① `trigger_process` 不再用 `pairs` 遍历 100 个 fire 桶并逐桶 `table.keys`+按 serial 排序，改为维护 `triggers.seq[order]` 有序数组（add 按新 serial 追加、disable 保留原位靠 `Enable` 标记跳过、enable 补回缺失项、delete 打 false 墓碑并在墓碑过半时压缩重建，旧版状态经迁移块从 fire 重建），300 触发器基准下新版完整管线 123μs/行、旧版仅遍历就要 311μs/行；② `trigger_process_pending` 空队列时直接返回；③ `regex.match_w` 无内层捕获组时直接返回 `{[0]=整串}`，免去 `set.remove` 移位；④ 锚定前缀预筛由 `string.sub` 切子串比较改为 `string.find(text, prefix, 1, true) ~= 1`（plain find，不分配子串）。`trigger.add` 保留名单补入 `seq`/`dead`。29 项语义等价性测试（注册顺序、StopEval/OneShot、disable/enable 往返保位、执行中增删触发器的当行快照语义、墓碑压缩、wait_line 的"先禁用后启用"路径、旧 fire 状态迁移等）全部通过。
 - **README 不准确描述修订**：逐项核对代码后修正多处与现状不符的描述——`flood` 默认值 30 改回 60（30 为 lite 专属）；恢复重试上限 5 改为 15 次；统计归档的三处描述（稳定性设计表、数据文件表、已知注意事项）改为与代码一致的纯内存滚动，并删除已不存在的 `log/statistics.*` 条目；循环变量重赋值位置去掉不存在的 `game/general.lua`（实际仅 `gps/locate.lua` 的 `get_room_id_by_roomsfrom()` 与 `get_room_id_by_roomsto()` 两处），并把无法证实的"高版本收紧后报错"断言改为中性描述；安装配置路径补上缺失的 profile 层（`profiles/<角色 ID>/current/autosave.xml`）；触发器引擎描述补上 `exec_cache` 与 wrapped/prefix 预筛机制；2026-12-02 历史记录中亚秒显示 `<1秒` 加注指向后续的"1秒内"修改。文档中的数字（58 个 Lua 文件、约 3 万行业务代码、`gps/map.lua` 约 3.7 万行、`game/info.lua` 125 个 trigger.add、`stat` 默认统计 1 小时、init 重试 20 次、看门狗 180 秒、挂起 90 秒等）逐项核对均与代码一致，未改动。
