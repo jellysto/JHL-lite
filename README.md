@@ -282,9 +282,11 @@ tar xf Mudlet-<version>-linux-x64.AppImage.tar
 
 #### 机器人配置
 
-下载清单（每个版本均保留 tag 归档链接；GitHub 实际文件名由服务端生成，通常为 `JHL-<版本号>.zip`，如 `JHL-3.0.zip`，并非固定的 `v3.0.zip`，需要固定名称可在下载后重命名）：
+下载清单（每个版本均保留 tag 归档链接；GitHub 实际文件名由服务端生成，通常为 `JHL-<版本号>.zip`，如 `JHL-3.1.zip`，并非固定的 `v3.1.zip`，需要固定名称可在下载后重命名）：
 
-- [v3.0](https://github.com/jellysto/JHL/archive/refs/tags/v3.0.zip) — 当前版本（触发器顺序修正与热路径优化），tag `v3.0`
+- [v3.1](https://github.com/jellysto/JHL/archive/refs/tags/v3.1.zip) — 当前版本（等待路径加固、状态清理与统计口径修正），tag `v3.1`
+
+- [v3.0](https://github.com/jellysto/JHL/archive/refs/tags/v3.0.zip) — 上一版本（触发器顺序修正与热路径优化），tag `v3.0`
 
 - [v2.1](https://github.com/jellysto/JHL/archive/refs/tags/v2.1.zip) — 控制台缓冲区下调版本，tag `v2.1`
 
@@ -485,9 +487,10 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具。
 
 ## 近期修复记录
 
-> 2026-12-04：v3.0 发布（触发器同优先级顺序修正与热路径优化）、v2.1 发布（控制台缓冲区上限下调以节省内存）。
+> 2026-12-04：v3.1 发布（等待路径加固、状态清理与统计口径修正）、v3.0 发布（触发器同优先级顺序修正与热路径优化）、v2.1 发布（控制台缓冲区上限下调以节省内存）。
 
-- **v3.0 发布**：当前版本定义为 v3.0，annotated tag 已推送；下载清单新增 v3.0 链接。包含触发器同优先级顺序修正、日志参数惰性化、路径缓存 FIFO 淘汰、地图倒排索引、统计次数索引与 `char.cfg` 保护收尾。
+- **v3.1 发布**：当前版本定义为 v3.1，annotated tag 已推送；下载清单新增 v3.1 链接。修复灵鹫任务 `wait_line` 布尔索引、飞马三处无超时等待、`wait_line_resume` 定时器堆积、龙象破障 `var.job` 占用与清理、`string.split` / `set.combine` 边界死循环、藏经阁/摸金触发器回调缺陷，并统一统计清空与淘汰口径。
+- **v3.0 发布**：上一版本，包含触发器同优先级顺序修正、日志参数惰性化、路径缓存 FIFO 淘汰、地图倒排索引、统计次数索引与 `char.cfg` 保护收尾。
 - **v2.1 发布**：控制台缓冲区下调版本定义为 v2.1，annotated tag 已推送；下载清单新增 v2.1 链接。
 
 - **控制台缓冲区上限下调**：`client.lua` 的 `minimal_resources()` 中 `setConsoleBufferSize(5000, 500)` 改为 `(3000, 300)`，降低每个账号控制台的滚动缓冲上限（batch 仍为 10% 比例）。按 Mudlet 4.15.1 `TBuffer` 结构（每字符一个约 48 字节的 `TChar`）估算，单 console 由约 14 MB 降至约 9 MB；3 开 × 每开 3 账号共 9 个 console 合计省约 35~50 MB。脚本仅用 `get_lines(-1)` / `get_lines(-3)`，3000 行仍远够用，无功能影响。
