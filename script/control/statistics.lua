@@ -22,16 +22,13 @@ function statistics_get_range(list)
         for i=#automation.statistics[v],1,-1 do
             if automation.statistics[v][i] >= list.begin_time then
                 list[v] = list[v] + 1
-            else
-                break
             end
         end
     end
     for i=#automation.statistics,1,-1 do
-        if automation.statistics[i].end_time >= list.begin_time then
-            set.insert(list, 1, automation.statistics[i])
-        else
-            return list
+        local item = automation.statistics[i]
+        if type(item) == "table" and item.end_time ~= nil and item.end_time >= list.begin_time then
+            set.insert(list, 1, item)
         end
     end
     return list
@@ -301,5 +298,7 @@ function statistics_archive()
         end
     end
 end
+
+timer.add("statistics_archive", 60, "statistics_archive()", "statistics", {Enable=true})
 
 show(string.format("%-.40s%-1s", "加载 "..string.match(debug.getinfo(1).source, "script/(.*lua)$").." ..............................", " 成功"), "chartreuse")

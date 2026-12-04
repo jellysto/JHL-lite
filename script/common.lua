@@ -200,7 +200,16 @@ function wait_line_resume(name)
         waits[name] = nil
         timer.delete(name)
     else
-        timer.add(nil, 0, "wait_line_resume('"..name.."')", nil, {Enable=true, OneShot=true})
+        local retries = (threads[name][3] or 0) + 1
+        threads[name][3] = retries
+        if retries > 50 then
+            threads[name] = nil
+            waits[name] = nil
+            timer.delete(name)
+            show("wait_line_resume: 协程长时间处于 "..coroutine.status(thread).."，已清理 "..name, "orange")
+        else
+            timer.add(nil, 0.1, "wait_line_resume('"..name.."')", nil, {Enable=true, OneShot=true})
+        end
     end
 end
 

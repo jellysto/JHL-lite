@@ -282,15 +282,15 @@ tar xf Mudlet-<version>-linux-x64.AppImage.tar
 
 #### 机器人配置
 
-下载清单（每个版本均保留下载链接，下载后文件名即版本号）：
+下载清单（每个版本均保留 tag 归档链接；GitHub 实际文件名由服务端生成，通常为 `JHL-<版本号>.zip`，如 `JHL-3.0.zip`，并非固定的 `v3.0.zip`，需要固定名称可在下载后重命名）：
 
-- [v3.0](https://github.com/jellysto/JHL/archive/refs/tags/v3.0.zip) — 当前版本（触发器顺序修正与热路径优化），文件名 `v3.0.zip`
+- [v3.0](https://github.com/jellysto/JHL/archive/refs/tags/v3.0.zip) — 当前版本（触发器顺序修正与热路径优化），tag `v3.0`
 
-- [v2.1](https://github.com/jellysto/JHL/archive/refs/tags/v2.1.zip) — 控制台缓冲区下调版本，文件名 `v2.1.zip`
+- [v2.1](https://github.com/jellysto/JHL/archive/refs/tags/v2.1.zip) — 控制台缓冲区下调版本，tag `v2.1`
 
-- [v2.0](https://github.com/jellysto/JHL/archive/refs/tags/v2.0.zip) — CPU 优化版，文件名 `v2.0.zip`
+- [v2.0](https://github.com/jellysto/JHL/archive/refs/tags/v2.0.zip) — CPU 优化版，tag `v2.0`
 
-- [v1.5](https://github.com/jellysto/JHL/archive/refs/tags/v1.5.zip) — CPU 优化前基线，文件名 `v1.5.zip`
+- [v1.5](https://github.com/jellysto/JHL/archive/refs/tags/v1.5.zip) — CPU 优化前基线，tag `v1.5`
 
 - 解压至用户配置目录 .config 下，与原 mudlet 目录合并。
 

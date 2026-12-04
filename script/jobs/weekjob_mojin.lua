@@ -82,7 +82,8 @@ function mojin_online(line)
             trigger.disable("mojin_pattern")
             show("\n脚本：数字识别失败，跳过", "red")
             mojin_rows, mojin_row_count = {}, 0
-            return mojin_job_p5()
+            send_cmd("set number fail")
+            return
         end
     end
 end
@@ -267,6 +268,7 @@ function mojin_job_p2()
 
     local l = wait_line(nil, 30, nil, nil, 
         '^设定环境变量：number = "ok"$|' ..
+        '^设定环境变量：number = "fail"$|' ..
         '^你按错了机关，这里突然产生了塌方，你被迫退了出来。$'
     )
     trigger.disable("mojin_pattern_1")
@@ -282,6 +284,8 @@ function mojin_job_p2()
         wait_no_busy()
         config.jobs["摸金任务"].phase = phase["任务战斗"]
         return
+    elseif l[0] == '设定环境变量：number = "fail"' then
+        return mojin_job_p5()
     elseif l[0] == '你按错了机关，这里突然产生了塌方，你被迫退了出来。' then
         wait(2)
         wait_no_busy()

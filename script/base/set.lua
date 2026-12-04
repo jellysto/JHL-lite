@@ -92,8 +92,14 @@ end
 function set.combine(s, n)
     s = set.copy(s)
     n = n or #s
+    if n < 0 then
+        return {}
+    end
     if n == 0 then
         return {{}}
+    end
+    if n > #s then
+        return {}
     end
     local t = {}
     while n <= #s do
