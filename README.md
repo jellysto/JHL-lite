@@ -284,7 +284,11 @@ tar xf Mudlet-<version>-linux-x64.AppImage.tar
 
 下载清单（每个版本均保留下载链接，下载后文件名即版本号）：
 
-- [v2.0](https://github.com/jellysto/JHL/archive/refs/tags/v2.0.zip) — 当前版本（CPU 优化版），文件名 `v2.0.zip`
+- [v3.0](https://github.com/jellysto/JHL/archive/refs/tags/v3.0.zip) — 当前版本（触发器顺序修正与热路径优化），文件名 `v3.0.zip`
+
+- [v2.1](https://github.com/jellysto/JHL/archive/refs/tags/v2.1.zip) — 控制台缓冲区下调版本，文件名 `v2.1.zip`
+
+- [v2.0](https://github.com/jellysto/JHL/archive/refs/tags/v2.0.zip) — CPU 优化版，文件名 `v2.0.zip`
 
 - [v1.5](https://github.com/jellysto/JHL/archive/refs/tags/v1.5.zip) — CPU 优化前基线，文件名 `v1.5.zip`
 
@@ -481,15 +485,18 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具。
 
 ## 近期修复记录
 
-> 2026-12-04：控制台缓冲区上限下调以节省内存。
+> 2026-12-04：v3.0 发布（触发器同优先级顺序修正与热路径优化）、v2.1 发布（控制台缓冲区上限下调以节省内存）。
+
+- **v3.0 发布**：当前版本定义为 v3.0，annotated tag 已推送；下载清单新增 v3.0 链接。包含触发器同优先级顺序修正、日志参数惰性化、路径缓存 FIFO 淘汰、地图倒排索引、统计次数索引与 `char.cfg` 保护收尾。
+- **v2.1 发布**：控制台缓冲区下调版本定义为 v2.1，annotated tag 已推送；下载清单新增 v2.1 链接。
 
 - **控制台缓冲区上限下调**：`client.lua` 的 `minimal_resources()` 中 `setConsoleBufferSize(5000, 500)` 改为 `(3000, 300)`，降低每个账号控制台的滚动缓冲上限（batch 仍为 10% 比例）。按 Mudlet 4.15.1 `TBuffer` 结构（每字符一个约 48 字节的 `TChar`）估算，单 console 由约 14 MB 降至约 9 MB；3 开 × 每开 3 账号共 9 个 console 合计省约 35~50 MB。脚本仅用 `get_lines(-1)` / `get_lines(-3)`，3000 行仍远够用，无功能影响。
 
 > 2026-12-03：下载清单按版本逐条列出、版本标签与下载文件名带版本号、触发引擎遍历与匹配二次优化、README 不准确描述修订、触发引擎热路径性能优化、stat 汇总表折行空行修复、统计表列对齐重构、汇总表宽度收窄。
 
-- **下载清单按版本逐条列出**：下载段落由"当前版本／优化前版本"的相对表述改为版本清单，v2.0、v1.5 各占一行并保留各自下载链接（文件名即版本号）。今后新增版本只往清单追加、不替换旧链接，避免版本迭代后旧版本下载入口丢失；仅列出远端已发布的 v1.5 / v2.0，本地早期 tag `v-stable-2026-12-01` 未推远端、不列入。
+- **下载清单按版本逐条列出**：下载段落由"当前版本／优化前版本"的相对表述改为版本清单，v2.0、v1.5 各占一行并保留各自下载链接（文件名即版本号）。今后新增版本只往清单追加、不替换旧链接，避免版本迭代后旧版本下载入口丢失；当时仅列出远端已发布的 v1.5 / v2.0（后续追加的 v2.1 / v3.0 见上方下载清单），本地早期 tag `v-stable-2026-12-01` 未推远端、不列入。
 
-- **版本标签与下载文件名带版本号**：CPU 优化前基线定义为 v1.5、当前版本定义为 v2.0，两仓库均打 annotated tag。README 下载链接由分支归档（`mudlet.zip`，无版本标识）改为指向对应 tag 的归档（`v2.0.zip` / `v1.5.zip`），下载文件名自带版本号，便于区分与留存各版本。
+- **版本标签与下载文件名带版本号**：CPU 优化前基线定义为 v1.5、当时当前版本定义为 v2.0，两仓库均打 annotated tag。README 下载链接由分支归档（`mudlet.zip`，无版本标识）改为指向对应 tag 的归档（`v2.0.zip` / `v1.5.zip`），下载文件名自带版本号，便于区分与留存各版本。
 
 - **触发引擎遍历与匹配二次优化**：四项零语义变化的补充优化。① `trigger_process` 不再用 `pairs` 遍历 100 个 fire 桶并逐桶 `table.keys`+按 serial 排序，改为维护 `triggers.seq[order]` 有序数组（add 按新 serial 追加、disable 保留原位靠 `Enable` 标记跳过、enable 补回缺失项、delete 打 false 墓碑并在墓碑过半时压缩重建，旧版状态经迁移块从 fire 重建），300 触发器基准下新版完整管线 123μs/行、旧版仅遍历就要 311μs/行；② `trigger_process_pending` 空队列时直接返回；③ `regex.match_w` 无内层捕获组时直接返回 `{[0]=整串}`，免去 `set.remove` 移位；④ 锚定前缀预筛由 `string.sub` 切子串比较改为 `string.find(text, prefix, 1, true) ~= 1`（plain find，不分配子串）。`trigger.add` 保留名单补入 `seq`/`dead`。29 项语义等价性测试（注册顺序、StopEval/OneShot、disable/enable 往返保位、执行中增删触发器的当行快照语义、墓碑压缩、wait_line 的"先禁用后启用"路径、旧 fire 状态迁移等）全部通过。
 - **README 不准确描述修订**：逐项核对代码后修正多处与现状不符的描述——`flood` 默认值 30 改回 60（30 为 lite 专属）；恢复重试上限 5 改为 15 次；统计归档的三处描述（稳定性设计表、数据文件表、已知注意事项）改为与代码一致的纯内存滚动，并删除已不存在的 `log/statistics.*` 条目；循环变量重赋值位置去掉不存在的 `game/general.lua`（实际仅 `gps/locate.lua` 的 `get_room_id_by_roomsfrom()` 与 `get_room_id_by_roomsto()` 两处），并把无法证实的"高版本收紧后报错"断言改为中性描述；安装配置路径补上缺失的 profile 层（`profiles/<角色 ID>/current/autosave.xml`）；触发器引擎描述补上 `exec_cache` 与 wrapped/prefix 预筛机制；2026-12-02 历史记录中亚秒显示 `<1秒` 加注指向后续的"1秒内"修改。文档中的数字（58 个 Lua 文件、约 3 万行业务代码、`gps/map.lua` 约 3.7 万行、`game/info.lua` 125 个 trigger.add、`stat` 默认统计 1 小时、init 重试 20 次、看门狗 180 秒、挂起 90 秒等）逐项核对均与代码一致，未改动。
