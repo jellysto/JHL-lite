@@ -39,9 +39,7 @@ end
 --===========================================================================
 -- 主任务函数
 function duobao_job()
-    message_l("info", dbg_src(2), function()
-        return "函数［ duobao_job ］"
-    end)
+    message("info",dbg_src(2), "函数［ duobao_job ］")
     automation.idle = false
     var.job = var.job or { name = "夺宝任务" }
     var.job.statistics = var.job.statistics or { name = "夺宝任务" }
@@ -70,9 +68,9 @@ function duobao_job()
 end
 
 function duobao_job_return(rc)
-    message_l("info", dbg_src(2), function()
-        return "函数［ duobao_job_return ］参数：rc = "..tostring(rc)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ duobao_job_return ］参数：rc = "..tostring(rc))
+    end
     if var.job == nil then return rc end
     trigger.disable_group("duobao_job")
     config.jobs["夺宝任务"].thief_name = nil
@@ -94,9 +92,7 @@ end
 
 -- ============ Phase 1: 任务获取 ============
 function duobao_job_p1()
-    message_l("info", dbg_src(2), function()
-        return "函数［ duobao_job_p1 ］"
-    end)
+    message("info",dbg_src(2), "函数［ duobao_job_p1 ］")
 
     local rc = duobao_go_zhaixingzi()
     if rc ~= 0 then return rc end
@@ -148,9 +144,7 @@ end
 
 -- ============ Phase 2: 搜索并击杀奸细 ============
 function duobao_job_p2()
-    message_l("info", dbg_src(2), function()
-        return "函数［ duobao_job_p2 ］"
-    end)
+    message("info",dbg_src(2), "函数［ duobao_job_p2 ］")
 
     local dest_core = config.jobs["夺宝任务"].dest_room_name
     local center_rooms = {}
@@ -332,9 +326,7 @@ end
 
 -- ============ Phase 3: 交付任务 ============
 function duobao_job_p3()
-    message_l("info", dbg_src(2), function()
-        return "函数［ duobao_job_p3 ］"
-    end)
+    message("info",dbg_src(2), "函数［ duobao_job_p3 ］")
 
     local rc = duobao_go_zhaixingzi()
     if rc ~= 0 then return rc end
@@ -372,9 +364,7 @@ end
 
 -- ============ Phase 4: 任务失败 ============
 function duobao_job_p4()
-    message_l("info", dbg_src(2), function()
-        return "函数［ duobao_job_p4 ］"
-    end)
+    message("info",dbg_src(2), "函数［ duobao_job_p4 ］")
 
     local rc = duobao_go_zhaixingzi()
     if rc ~= 0 then return rc end
@@ -409,9 +399,7 @@ end
 
 -- ============ 辅助函数 ============
 function duobao_go_zhaixingzi()
-    message_l("info", dbg_src(2), function()
-        return "函数［ duobao_go_zhaixingzi ］"
-    end)
+    message("info",dbg_src(2), "函数［ duobao_go_zhaixingzi ］")
     if env.current.id[1] ~= 2198 then
         return go(2198, "keep")
     else

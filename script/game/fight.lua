@@ -5,9 +5,7 @@ trigger.add("fight_idle", "fight_idle()", "fight", {Enable=false}, nil, "^\\S+�
 trigger.add("fight_lost_weapon", "fight_lost_weapon(get_matches(1) or get_matches(2))", "fight", {Enable=false}, 99, "^你只觉得手中(\\S+)把持不定，脱手飞出！$|^只听见「啪」地一声，你手中的(\\S+)已经断为两截！$|^「铮」地一声轻响，你手中的(\\S+)已被\\S+削成两截。$")
 
 function unwield()
-    message_l("info", dbg_src(2), function()
-        return "函数［ unwield ］"
-    end)
+    message("info",dbg_src(2), "函数［ unwield ］")
     if wait_line("unwield all;set 卸除武器", 30, {Gag=true}, nil, "^你目前还没有任何为 卸除武器 的变量设定。$", "^> $") == false then
         return -1
     end
@@ -16,9 +14,9 @@ function unwield()
 end
 
 function wield(weapon)
-    message_l("info", dbg_src(2), function()
-            return "函数［ wield ］参数：weapon = "..table.tostring(weapon)
-            end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ wield ］参数：weapon = "..table.tostring(weapon))
+    end
     var.wield = var.wield or { weapon = weapon, lun_num = 5, personal_weapon = "" }
     if carryon.wield[1] ~= weapon[1] and carryon.wield[1] ~= "" then
         if unwield() < 0  then
@@ -45,9 +43,9 @@ function wield(weapon)
 end
 
 function wield_return(rc)
-    message_l("info", dbg_src(2), function()
-        return "函数［ wield_return ］参数：rc = "..tostring(rc)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ wield_return ］参数：rc = "..tostring(rc))
+    end
     if var.wield == nil then
         return rc
     end
@@ -57,9 +55,9 @@ function wield_return(rc)
 end
 
 function wield_position(pos)
-    message_l("info", dbg_src(2), function()
-        return "函数［ wield_position ］参数：pos = "..tostring(pos)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ wield_position ］参数：pos = "..tostring(pos))
+    end
     if var.wield.weapon[1] == "" then
         return
     end
@@ -152,9 +150,7 @@ function process_killer()
 end
 
 function fight()  -- 0 成功， 1 未知， 2 失败， 3 普攻
-    message_l("info", dbg_src(2), function()
-        return "函数［ fight ］"
-    end)
+    message("info",dbg_src(2), "函数［ fight ］")
     var.fight = var.fight or { idle = 0, refresh = false }
     var.fight.job = var.fight.job or config.jobs[global.jid or 0] or "通用"
     trigger.enable_group("fight")
@@ -239,9 +235,9 @@ function fight()  -- 0 成功， 1 未知， 2 失败， 3 普攻
 end
 
 function fight_return(rc)
-    message_l("info", dbg_src(2), function()
-        return "函数［ fight_return ］参数：rc = "..tostring(rc)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ fight_return ］参数：rc = "..tostring(rc))
+    end
     if var.fight == nil then
         return rc
     end

@@ -37,9 +37,7 @@ end
 --===========================================================================
 -- 主任务函数
 function lingjiu_job()
-    message_l("info", dbg_src(2), function()
-        return "函数［ lingjiu_job ］"
-    end)
+    message("info",dbg_src(2), "函数［ lingjiu_job ］")
     automation.idle = false
     var.job = var.job or { name = "灵鹫任务" }
     var.job.statistics = var.job.statistics or { name = "灵鹫任务" }
@@ -68,9 +66,9 @@ function lingjiu_job()
 end
 
 function lingjiu_job_return(rc)
-    message_l("info", dbg_src(2), function()
-        return "函数［ lingjiu_job_return ］参数：rc = "..tostring(rc)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ lingjiu_job_return ］参数：rc = "..tostring(rc))
+    end
     if var.job == nil then return rc end
     trigger.disable_group("lingjiu_job")
     config.jobs["灵鹫任务"].npc_name = nil
@@ -90,9 +88,7 @@ end
 
 -- ============ Phase 1: 任务获取 ============
 function lingjiu_job_p1()
-    message_l("info", dbg_src(2), function()
-        return "函数［ lingjiu_job_p1 ］"
-    end)
+    message("info",dbg_src(2), "函数［ lingjiu_job_p1 ］")
 
     local rc = lingjiu_go_tonglao()
     if rc ~= 0 then return rc end
@@ -165,9 +161,7 @@ end
 
 -- ============ Phase 2: 搜索并收服 NPC ============
 function lingjiu_job_p2()
-    message_l("info", dbg_src(2), function()
-        return "函数［ lingjiu_job_p2 ］"
-    end)
+    message("info",dbg_src(2), "函数［ lingjiu_job_p2 ］")
 
     local dest_core = config.jobs["灵鹫任务"].dest_room_name
     local center_rooms = {}
@@ -310,9 +304,7 @@ end
 
 -- ============ Phase 3: 交付任务 ============
 function lingjiu_job_p3()
-    message_l("info", dbg_src(2), function()
-        return "函数［ lingjiu_job_p3 ］"
-    end)
+    message("info",dbg_src(2), "函数［ lingjiu_job_p3 ］")
 
     local rc = lingjiu_go_tonglao()
     if rc ~= 0 then return rc end
@@ -345,9 +337,7 @@ end
 
 -- ============ Phase 4: 任务失败 ============
 function lingjiu_job_p4()
-    message_l("info", dbg_src(2), function()
-        return "函数［ lingjiu_job_p4 ］"
-    end)
+    message("info",dbg_src(2), "函数［ lingjiu_job_p4 ］")
 
     local rc = lingjiu_go_tonglao()
     if rc ~= 0 then return rc end
@@ -381,9 +371,7 @@ end
 
 -- ============ 辅助函数 ============
 function lingjiu_go_tonglao()
-    message_l("info", dbg_src(2), function()
-        return "函数［ lingjiu_go_tonglao ］"
-    end)
+    message("info",dbg_src(2), "函数［ lingjiu_go_tonglao ］")
     if env.current.id[1] ~= 2171 then
         return go(2171)
     else

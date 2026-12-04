@@ -217,9 +217,9 @@ trigger.add("get_carryon_item_end", "get_carryon_item_end()", "信息采集", {E
 trigger.add("get_container_end", "get_container_end()", "信息采集", {Enable=false}, 7, "^> $")
 
 function get_room_name(name)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_room_name ］参数：name = "..tostring(name)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_room_name ］参数：name = "..tostring(name))
+    end
     trigger.enable("get_room_end")
     trigger.enable("get_room_desc")
     trigger.enable("get_room_objs")
@@ -232,18 +232,18 @@ function get_room_name(name)
 end
 
 function get_room_desc(desc)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_room_desc ］参数：desc = "..tostring(desc)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_room_desc ］参数：desc = "..tostring(desc))
+    end
     desc = string.trim(desc)
     desc = skip_info[desc] or desc
     set.append(env.room.desc, desc)
 end
 
 function get_room_exits(exits)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_room_exits ］参数：exits = "..tostring(exits)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_room_exits ］参数：exits = "..tostring(exits))
+    end
     trigger.disable("get_room_desc")
     if exits == "" or exits == false then
         exits = {}
@@ -252,26 +252,24 @@ function get_room_exits(exits)
 end
 
 function get_room_objs(obj)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_room_objs ］参数：obj = "..tostring(obj)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_room_objs ］参数：obj = "..tostring(obj))
+    end
     trigger.disable("get_room_desc")
     set.append(env.room.objs, obj)
 end
 
 function get_room_end()
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_room_end ］"
-    end)
+    message("trace",dbg_src(2), "函数［ get_room_end ］")
     trigger.disable("get_room_end")
     trigger.disable("get_room_desc")
     trigger.disable("get_room_objs")
 end
 
 function get_room_abst(name, exits)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_room_abst ］参数：name = "..tostring(name)..", exits = "..tostring(exits)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_room_abst ］参数：name = "..tostring(name)..", exits = "..tostring(exits))
+    end
     trigger.enable("get_room_end")
     trigger.enable("get_room_objs")
     env.room.name = name
@@ -443,9 +441,9 @@ state = {
 }
 
 function get_state_l1(js, js_max, js_pct, jl, jl_max, energy)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_state_l1 ］参数：js = "..tostring(js)..", js_max = "..tostring(js_max)..", js_pct = "..tostring(js_pct)..", jl = "..tostring(jl)..", jl_max = "..tostring(jl_max)..", energy = "..tostring(energy)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_state_l1 ］参数：js = "..tostring(js)..", js_max = "..tostring(js_max)..", js_pct = "..tostring(js_pct)..", jl = "..tostring(jl)..", jl_max = "..tostring(jl_max)..", energy = "..tostring(energy))
+    end
     state.js = tonumber(js)
     state.js_max = tonumber(js_max)
     state.js_pct = tonumber(js_pct)
@@ -458,9 +456,9 @@ function get_state_l1(js, js_max, js_pct, jl, jl_max, energy)
 end
 
 function get_state_l2(qx, qx_max, qx_pct, nl, nl_max, power)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_state_l2 ］参数：qx = "..tostring(qx)..", qx_max = "..tostring(qx_max)..", qx_pct = "..tostring(qx_pct)..", nl = "..tostring(nl)..", nl_max = "..tostring(nl_max)..", power = "..tostring(power)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_state_l2 ］参数：qx = "..tostring(qx)..", qx_max = "..tostring(qx_max)..", qx_pct = "..tostring(qx_pct)..", nl = "..tostring(nl)..", nl_max = "..tostring(nl_max)..", power = "..tostring(power))
+    end
     state.qx = tonumber(qx)
     state.qx_max = tonumber(qx_max)
     state.qx_pct = tonumber(qx_pct)
@@ -473,9 +471,9 @@ function get_state_l2(qx, qx_max, qx_pct, nl, nl_max, power)
 end
 
 function get_state_l3(food, food_max, pot, pot_max)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_state_l3 ］参数：food = "..tostring(food)..", food_max = "..tostring(food_max)..", pot = "..tostring(pot)..", pot_max = "..tostring(pot_max)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_state_l3 ］参数：food = "..tostring(food)..", food_max = "..tostring(food_max)..", pot = "..tostring(pot)..", pot_max = "..tostring(pot_max))
+    end
     state.food = tonumber(food)
     state.food_max = tonumber(food_max)
     state.pot = tonumber(pot)
@@ -483,18 +481,18 @@ function get_state_l3(food, food_max, pot, pot_max)
 end
 
 function get_state_l4(drink, drink_max, exp)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_state_l4 ］参数：drink = "..tostring(drink)..", drink_max = "..tostring(drink_max)..", exp = "..tostring(exp)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_state_l4 ］参数：drink = "..tostring(drink)..", drink_max = "..tostring(drink_max)..", exp = "..tostring(exp))
+    end
     state.drink = tonumber(drink)
     state.drink_max = tonumber(drink_max)
     state.exp = tonumber(exp)
 end
 
 function get_profile_l1(name, str, str_in, int, int_in)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_profile_l1 ］参数：name = "..tostring(name)..", str = "..tostring(str)..", str_in = "..tostring(str_in)..", int = "..tostring(int)..", int_in = "..tostring(int_in)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_profile_l1 ］参数：name = "..tostring(name)..", str = "..tostring(str)..", str_in = "..tostring(str_in)..", int = "..tostring(int)..", int_in = "..tostring(int_in))
+    end
     profile.name = name
     profile.talent.str = tonumber(str)
     profile.talent.str_in = tonumber(str_in)
@@ -508,9 +506,9 @@ function get_profile_l1(name, str, str_in, int, int_in)
 end
 
 function get_profile_l2(id, con, con_in, dex, dex_in)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_profile_l2 ］参数：id = "..tostring(id)..", con = "..tostring(con)..", con_in = "..tostring(con_in)..", dex = "..tostring(dex)..", dex_in = "..tostring(dex_in)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_profile_l2 ］参数：id = "..tostring(id)..", con = "..tostring(con)..", con_in = "..tostring(con_in)..", dex = "..tostring(dex)..", dex_in = "..tostring(dex_in))
+    end
     profile.id = id
     profile.talent.con = tonumber(con)
     profile.talent.con_in = tonumber(con_in)
@@ -519,9 +517,9 @@ function get_profile_l2(id, con, con_in, dex, dex_in)
 end
 
 function get_profile_l3(sex, app, app_in, luc, luc_in)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_profile_l3 ］参数：sex = "..tostring(sex)..", app = "..tostring(app)..", app_in = "..tostring(app_in)..", luc = "..tostring(luc)..", luc_in = "..tostring(luc_in)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_profile_l3 ］参数：sex = "..tostring(sex)..", app = "..tostring(app)..", app_in = "..tostring(app_in)..", luc = "..tostring(luc)..", luc_in = "..tostring(luc_in))
+    end
     profile.sex = sex
     profile.talent.app = tonumber(app)
     profile.talent.app_in = tonumber(app_in)
@@ -531,9 +529,9 @@ function get_profile_l3(sex, app, app_in, luc, luc_in)
 end
 
 function get_profile_l4(year, month, food)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_profile_l4 ］参数：year = "..tostring(year)..", month = "..tostring(month)..", food = "..tostring(food)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_profile_l4 ］参数：year = "..tostring(year)..", month = "..tostring(month)..", food = "..tostring(food))
+    end
     profile.year = chs2num(year)
     profile.month = chs2num(month)
     state.food = tonumber(food)
@@ -545,17 +543,17 @@ function get_profile_l4(year, month, food)
 end
 
 function get_profile_l5(title, drink)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_profile_l5 ］参数：title = "..tostring(title)..", drink = "..tostring(drink)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_profile_l5 ］参数：title = "..tostring(title)..", drink = "..tostring(drink))
+    end
     profile.title = title
     state.drink = tonumber(drink)
 end
 
 function get_profile_l6(weight, balance, change)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_profile_l6 ］参数：weight = "..tostring(weight)..", balance = "..tostring(balance)..", change = "..tostring(change)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_profile_l6 ］参数：weight = "..tostring(weight)..", balance = "..tostring(balance)..", change = "..tostring(change))
+    end
     profile.weight = chs2num(weight)
     if change == "很少" then
         if profile.balance == 0 or profile.balance >= 10000 then
@@ -572,16 +570,16 @@ function get_profile_l6(weight, balance, change)
 end
 
 function get_profile_l7(online)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_profile_l7 ］参数：online = "..tostring(online)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_profile_l7 ］参数：online = "..tostring(online))
+    end
     profile.online = online
 end
 
 function get_profile_l8(mole_type, mole, expadd)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_profile_l8 ］参数：mole_type = "..tostring(mole_type)..", mole = "..tostring(mole)..", expadd = "..tostring(expadd)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_profile_l8 ］参数：mole_type = "..tostring(mole_type)..", mole = "..tostring(mole)..", expadd = "..tostring(expadd))
+    end
     profile.mole = tonumber(mole)
     profile.expadd = tonumber(expadd) or 0
     if mole_type == "妖魔孽气" then
@@ -590,35 +588,35 @@ function get_profile_l8(mole_type, mole, expadd)
 end
 
 function get_profile_l9(exp, level, expgap)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_profile_l9 ］参数：exp = "..tostring(exp)..", level = "..tostring(level)..", expgap = "..tostring(expgap)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_profile_l9 ］参数：exp = "..tostring(exp)..", level = "..tostring(level)..", expgap = "..tostring(expgap))
+    end
     state.exp = tonumber((string.gsub(exp, ",", "")))
     profile.level = tonumber(level)
     profile.expgap = tonumber(expgap)
 end
 
 function get_profile_l10(contribute, pot, spot)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_profile_l10 ］参数：contribute = "..tostring(contribute)..", pot = "..tostring(pot)..", spot = "..tostring(spot)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_profile_l10 ］参数：contribute = "..tostring(contribute)..", pot = "..tostring(pot)..", spot = "..tostring(spot))
+    end
     profile.contribute = tonumber(contribute)
     state.pot = tonumber(pot)
     profile.pot = chs2num(spot)
 end
 
 function get_profile_l11(spouse, death)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_profile_l11 ］参数：spouse = "..tostring(spouse)..", death = "..tostring(death)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_profile_l11 ］参数：spouse = "..tostring(spouse)..", death = "..tostring(death))
+    end
     profile.spouse = spouse
     profile.death = tonumber(death)
 end
 
 function get_profile_l12(family, kill)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_profile_l12 ］参数：family = "..tostring(family)..", kill = "..tostring(kill)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_profile_l12 ］参数：family = "..tostring(family)..", kill = "..tostring(kill))
+    end
     profile.family = family
     profile.kill = tonumber(kill)
     if profile.family == "少林派" and not set.has({"小沙弥", "沙　弥", "比　丘", "禅　师", "僧　人", "尊　者", "罗　汉", "长　老", "神　僧", "圣　僧"}, profile.title) then
@@ -629,17 +627,17 @@ function get_profile_l12(family, kill)
 end
 
 function get_profile_l13(master)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_profile_l13 ］参数：master = "..tostring(master)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_profile_l13 ］参数：master = "..tostring(master))
+    end
     profile.master = master
     map_adjust("师父", profile.master)
 end
 
 function get_profile_l14(limitation)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_profile_l14 ］参数：limitation = "..tostring(limitation)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_profile_l14 ］参数：limitation = "..tostring(limitation))
+    end
     profile.limitation = limitation
     if profile.limitation == "无" then
         map_adjust("泉州擂台", "启用")
@@ -649,9 +647,9 @@ function get_profile_l14(limitation)
 end
 
 function get_longxiang_level(level)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_longxiang_level ］参数：level = "..tostring(level)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_longxiang_level ］参数：level = "..tostring(level))
+    end
     profile.longxiang.level = chs2num(level)
     if profile.longxiang.level > 10 then
         if timer.is_exist("longxiang_pozhang_cd") == true then
@@ -664,9 +662,9 @@ function get_longxiang_level(level)
 end
 
 function get_longxiang_status(progress, need)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_longxiang_status ］参数：progress = "..tostring(progress)..", need = "..tostring(need)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_longxiang_status ］参数：progress = "..tostring(progress)..", need = "..tostring(need))
+    end
     profile.longxiang.progress = tonumber(progress)
     profile.longxiang.target = profile.longxiang.progress + tonumber(need)
     if profile.longxiang.level == nil then
@@ -713,9 +711,7 @@ function get_longxiang_status(progress, need)
 end
 
 function get_longxiang_progress()
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_longxiang_progress ］"
-    end)
+    message("trace",dbg_src(2), "函数［ get_longxiang_progress ］")
     profile.longxiang.progress = profile.longxiang.progress + 1
     if config.jobs["龙象破障"].phase ~= nil and config.jobs["龙象破障"].phase >= 2 then
         return
@@ -733,9 +729,7 @@ function get_longxiang_progress()
 end
 
 function get_longxiang_pozhang()
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_longxiang_pozhang ］"
-    end)
+    message("trace",dbg_src(2), "函数［ get_longxiang_pozhang ］")
     profile.longxiang.progress = (profile.longxiang.target or 0)
     trigger.delete("get_longxiang_progress")
     if config.jobs["龙象破障"].phase == nil or config.jobs["龙象破障"].phase < 2 then
@@ -755,9 +749,7 @@ carryon.weapon = {name = "",wield = "0", unwield = "0"}
 carryon.wield = {"", ""}
 
 function get_carryon_empty()
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_carryon_empty ］"
-    end)
+    message("trace",dbg_src(2), "函数［ get_carryon_empty ］")
     carryon.count = 0
     carryon.weight = 0
     carryon.money = 0
@@ -766,9 +758,9 @@ function get_carryon_empty()
 end
 
 function get_carryon_summary(count, weight)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_carryon_summary ］参数：count = "..tostring(count)..", weight = "..tostring(weight)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_carryon_summary ］参数：count = "..tostring(count)..", weight = "..tostring(weight))
+    end
     trigger.enable("get_carryon_item")
     trigger.enable("get_carryon_item_end")
     trigger.enable("get_carryon_wield")
@@ -798,9 +790,9 @@ function carryon_backup_restore()
 end
 
 function get_carryon_item(item)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_carryon_item ］参数：item = "..tostring(item)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_carryon_item ］参数：item = "..tostring(item))
+    end
     local count, name, id
     count,item,name,id = obj_analysis(item)
     carryon.inventory[item] = carryon.inventory[item] or {name = name, id = id, count = 0, seq = {}}
@@ -808,9 +800,7 @@ function get_carryon_item(item)
 end
 
 function get_carryon_item_end()
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_carryon_item_end ］"
-    end)
+    message("trace",dbg_src(2), "函数［ get_carryon_item_end ］")
     trigger.disable("get_carryon_item")
     trigger.disable("get_carryon_item_end")
     trigger.disable("get_carryon_wield")
@@ -836,9 +826,9 @@ function get_carryon_item_end()
 end
 
 function get_carryon_wield(name, id)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_carryon_wield ］参数：name = "..tostring(name)..", id = "..tostring(id)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_carryon_wield ］参数：name = "..tostring(name)..", id = "..tostring(id))
+    end
     local weapon = name..":"..string.lower(id)
     if items[weapon] ~= nil and items[weapon].group == "weapon" then
         set.append(var.wield, weapon)
@@ -846,9 +836,7 @@ function get_carryon_wield(name, id)
 end
 
 function get_carryon_detail()
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_carryon_detail ］"
-    end)
+    message("trace",dbg_src(2), "函数［ get_carryon_detail ］")
     trigger.enable("get_carryon_list")
     trigger.enable("get_carryon_list_end")
     trigger.add("get_carryon_end", "get_carryon_end()", "信息采集", {Enable=true, OneShot=true, Gag=true, StopEval=true}, 6, "^> $")
@@ -856,16 +844,14 @@ function get_carryon_detail()
 end
 
 function get_carryon_list(name, ids)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_carryon_list ］参数：name = "..tostring(name)..", ids = "..tostring(ids)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_carryon_list ］参数：name = "..tostring(name)..", ids = "..tostring(ids))
+    end
     set.append(var.item, {name = name, ids = string.split(string.lower(ids), ", ")})
 end
 
 function get_carryon_list_end()
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_carryon_list_end ］"
-    end)
+    message("trace",dbg_src(2), "函数［ get_carryon_list_end ］")
     trigger.disable("get_carryon_detail")
     trigger.disable("get_carryon_list")
     trigger.disable("get_carryon_list_end")
@@ -891,9 +877,7 @@ function get_carryon_list_end()
 end
 
 function look_container()
-    message_l("trace", dbg_src(2), function()
-        return "函数［ look_container ］"
-    end)
+    message("trace",dbg_src(2), "函数［ look_container ］")
     if #var.container == 0 then
         trigger.disable("get_container_end")
         trigger.disable("get_item_container")
@@ -920,17 +904,15 @@ function look_container()
 end
 
 function get_container_end()
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_container_end ］"
-    end)
+    message("trace",dbg_src(2), "函数［ get_container_end ］")
     set.pop(var.container)
     look_container()
 end
 
 function get_item_container(contents)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_item_container ］参数：contents = "..tostring(contents)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_item_container ］参数：contents = "..tostring(contents))
+    end
     local count,_,name,id = obj_analysis(contents)
     local item = name..":"..id
     carryon.container[set.last(var.container)].water = nil
@@ -954,9 +936,9 @@ function get_item_container(contents)
 end
 
 function get_water_container(stage, solid)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_water_container ］参数：stage = "..tostring(stage)..", solid = "..tostring(solid)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_water_container ］参数：stage = "..tostring(stage)..", solid = "..tostring(solid))
+    end
     local stage_sample = {
         ["满了"] = 10,
         ["了七、八分满的"] = 5,
@@ -972,16 +954,14 @@ function get_water_container(stage, solid)
 end
 
 function get_carryon_end()
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_carryon_end ］"
-    end)
+    message("trace",dbg_src(2), "函数［ get_carryon_end ］")
     trigger.add("get_carryon_end", "", "信息采集", {Enable=true, Gag=true, StopEval=true}, 8, "^> $")
 end
 
 function update_coin(coin)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ update_coin ］参数：coin = "..tostring(coin)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ update_coin ］参数：coin = "..tostring(coin))
+    end
     local money = chs2num(coin)
     carryon.money = carryon.money + money
     carryon.inventory["铜钱:coin"] = carryon.inventory["铜钱:coin"] or {name = "铜钱", id = "coin", count = 0, seq = {"1"}}
@@ -992,9 +972,9 @@ function update_coin(coin)
 end
 
 function update_silver(silver)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ update_silver ］参数：silver = "..tostring(silver)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ update_silver ］参数：silver = "..tostring(silver))
+    end
     local money = chs2num(silver)
     carryon.money = carryon.money + (money * 100)
     carryon.inventory["白银:silver"] = carryon.inventory["白银:silver"] or {name = "白银", id = "silver", count = 0, seq = {"1"}}
@@ -1005,9 +985,9 @@ function update_silver(silver)
 end
 
 function update_gold(gold)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ update_gold ］参数：gold = "..tostring(gold)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ update_gold ］参数：gold = "..tostring(gold))
+    end
     local money = chs2num(gold)
     carryon.money = carryon.money + (money * 10000)
     carryon.inventory["黄金:gold"] = carryon.inventory["黄金:gold"] or {name = "黄金", id = "gold", count = 0, seq = {"1"}}
@@ -1032,9 +1012,9 @@ function convert_currency(src_money, src_currency, dst_money, dst_currency)
 end
 
 function get_personal_weapon_name(name)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_personal_weapon_name ］参数：name = "..tostring(name)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_personal_weapon_name ］参数：name = "..tostring(name))
+    end
     if not items or not automation or not automation.items then
         return
     end
@@ -1071,41 +1051,37 @@ function get_personal_weapon_name(name)
 end
 
 function get_personal_weapon_wield_msg(msg)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_personal_weapon_wield_msg ］参数：msg = "..tostring(msg)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_personal_weapon_wield_msg ］参数：msg = "..tostring(msg))
+    end
     carryon.weapon.wield = string.gsub(string.gsub(string.gsub(msg, "%$%u%u%u%$", ""), "%$N", "你"), "%$n", carryon.weapon.name)
 end
 
 function get_personal_weapon_unwield_msg(msg)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_personal_weapon_unwield_msg ］参数：msg = "..tostring(msg)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_personal_weapon_unwield_msg ］参数：msg = "..tostring(msg))
+    end
     carryon.weapon.unwield = string.gsub(string.gsub(string.gsub(msg, "%$%u%u%u%$", ""), "%$N", "你"), "%$n", carryon.weapon.name)
 end
 
 function get_repository()
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_repository ］"
-    end)
+    message("trace",dbg_src(2), "函数［ get_repository ］")
     trigger.enable("get_repository_list")
     trigger.enable("get_repository_end")
     carryon.repository = {}
 end
 
 function get_repository_list(index, name, count)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_repository_list ］参数：index = "..tostring(index)..", name = "..tostring(name)..", count = "..tostring(count)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_repository_list ］参数：index = "..tostring(index)..", name = "..tostring(name)..", count = "..tostring(count))
+    end
     carryon.repository[name] = carryon.repository[name] or {index = {}, count = 0}
     set.append(carryon.repository[name].index, index)
     carryon.repository[name].count = carryon.repository[name].count + tonumber(count)
 end
 
 function get_repository_end()
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_repository_end ］"
-    end)
+    message("trace",dbg_src(2), "函数［ get_repository_end ］")
     trigger.disable("get_repository_list")
     trigger.disable("get_repository_end")
     if carryon.repository["《玄门内功心法》"] ~= nil then
@@ -1158,9 +1134,7 @@ end
 skills = {theory = {}, knowledge = {}, method = {}, basic = {}, special = {}, enable = {}, prepare = {}, id = {}}
 
 function get_skills()
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_skills ］"
-    end)
+    message("trace",dbg_src(2), "函数［ get_skills ］")
     trigger.enable("get_knowledge")
     trigger.enable("get_theory")
     trigger.enable("get_basic")
@@ -1175,9 +1149,7 @@ function get_skills()
 end
 
 function get_knowledge()
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_knowledge ］"
-    end)
+    message("trace",dbg_src(2), "函数［ get_knowledge ］")
     trigger.enable("get_knowledge_skills")
     trigger.disable("get_theory_skills")
     trigger.disable("get_method_skills")
@@ -1186,9 +1158,7 @@ function get_knowledge()
 end
 
 function get_theory()
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_theory ］"
-    end)
+    message("trace",dbg_src(2), "函数［ get_theory ］")
     trigger.enable("get_theory_skills")
     trigger.disable("get_knowledge_skills")
     trigger.disable("get_method_skills")
@@ -1197,9 +1167,7 @@ function get_theory()
 end
 
 function get_method()
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_method ］"
-    end)
+    message("trace",dbg_src(2), "函数［ get_method ］")
     trigger.enable("get_method_skills")
     trigger.disable("get_theory_skills")
     trigger.disable("get_knowledge_skills")
@@ -1208,9 +1176,7 @@ function get_method()
 end
 
 function get_basic()
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_basic ］"
-    end)
+    message("trace",dbg_src(2), "函数［ get_basic ］")
     trigger.enable("get_basic_skills")
     trigger.disable("get_knowledge_skills")
     trigger.disable("get_method_skills")
@@ -1219,9 +1185,7 @@ function get_basic()
 end
 
 function get_special()
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_special ］"
-    end)
+    message("trace",dbg_src(2), "函数［ get_special ］")
     trigger.enable("get_special_skills")
     trigger.disable("get_knowledge_skills")
     trigger.disable("get_method_skills")
@@ -1230,9 +1194,9 @@ function get_special()
 end
 
 function get_knowledge_skills(name, id, desc, level, prof)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_knowledge_skills ］参数：name = "..tostring(name)..", id = "..tostring(id)..", desc = "..tostring(desc)..", level = "..tostring(level)..", prof = "..tostring(prof)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_knowledge_skills ］参数：name = "..tostring(name)..", id = "..tostring(id)..", desc = "..tostring(desc)..", level = "..tostring(level)..", prof = "..tostring(prof))
+    end
     skills.knowledge[id] = {
         name = name,
         desc = desc,
@@ -1243,9 +1207,9 @@ function get_knowledge_skills(name, id, desc, level, prof)
 end
 
 function get_theory_skills(name, id, desc, level, prof)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_theory_skills ］参数：name = "..tostring(name)..", id = "..tostring(id)..", desc = "..tostring(desc)..", level = "..tostring(level)..", prof = "..tostring(prof)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_theory_skills ］参数：name = "..tostring(name)..", id = "..tostring(id)..", desc = "..tostring(desc)..", level = "..tostring(level)..", prof = "..tostring(prof))
+    end
     skills.theory[id] = {
         name = name,
         desc = desc,
@@ -1261,9 +1225,9 @@ function get_theory_skills(name, id, desc, level, prof)
 end
 
 function get_method_skills(name, id, desc, level, prof)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_method_skills ］参数：name = "..tostring(name)..", id = "..tostring(id)..", desc = "..tostring(desc)..", level = "..tostring(level)..", prof = "..tostring(prof)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_method_skills ］参数：name = "..tostring(name)..", id = "..tostring(id)..", desc = "..tostring(desc)..", level = "..tostring(level)..", prof = "..tostring(prof))
+    end
     skills.method[id] = {
         name = name,
         desc = desc,
@@ -1279,9 +1243,9 @@ function get_method_skills(name, id, desc, level, prof)
 end
 
 function get_basic_skills(name, id, desc, level, prof)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_basic_skills ］参数：name = "..tostring(name)..", id = "..tostring(id)..", desc = "..tostring(desc)..", level = "..tostring(level)..", prof = "..tostring(prof)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_basic_skills ］参数：name = "..tostring(name)..", id = "..tostring(id)..", desc = "..tostring(desc)..", level = "..tostring(level)..", prof = "..tostring(prof))
+    end
     skills.basic[id] = {
         name = name,
         desc = desc,
@@ -1298,9 +1262,9 @@ function get_basic_skills(name, id, desc, level, prof)
 end
 
 function get_special_skills(name, id, desc, level, prof)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_special_skills ］参数：name = "..tostring(name)..", id = "..tostring(id)..", desc = "..tostring(desc)..", level = "..tostring(level)..", prof = "..tostring(prof)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_special_skills ］参数：name = "..tostring(name)..", id = "..tostring(id)..", desc = "..tostring(desc)..", level = "..tostring(level)..", prof = "..tostring(prof))
+    end
     skills.special[id] = {
         name = name,
         desc = desc,
@@ -1326,9 +1290,7 @@ function get_special_skills(name, id, desc, level, prof)
 end
 
 function get_skills_end()
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_skills_end ］"
-    end)
+    message("trace",dbg_src(2), "函数［ get_skills_end ］")
     trigger.disable("get_knowledge")
     trigger.disable("get_theory")
     trigger.disable("get_method")
@@ -1342,18 +1304,16 @@ function get_skills_end()
 end
 
 function get_enables()
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_enables ］"
-    end)
+    message("trace",dbg_src(2), "函数［ get_enables ］")
     trigger.enable("get_enable_skills")
     trigger.add(nil, "trigger.disable('get_enable_skills')", "信息采集", {Enable=true, OneShot=true}, 6, "^> $")
     skills.enable = {}
 end
 
 function get_enable_skills(id, name, level)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_enable_skills ］参数：id = "..tostring(id)..", name = "..tostring(name)..", level = "..tostring(level)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_enable_skills ］参数：id = "..tostring(id)..", name = "..tostring(name)..", level = "..tostring(level))
+    end
     skills.enable[id] = {
         name = name,
         level = tonumber(level)
@@ -1381,25 +1341,23 @@ function get_enable_skills(id, name, level)
 end
 
 function get_prepares()
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_prepares ］"
-    end)
+    message("trace",dbg_src(2), "函数［ get_prepares ］")
     trigger.enable("get_prepare_skills")
     trigger.add(nil, "trigger.disable('get_prepare_skills')", "信息采集", {Enable=true, OneShot=true}, 6, "^> $")
     skills.prepare = {}
 end
 
 function get_prepare_skills(basic, special)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_prepare_skills ］参数：basic = "..tostring(basic)..", special = "..tostring(special)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_prepare_skills ］参数：basic = "..tostring(basic)..", special = "..tostring(special))
+    end
     skills.prepare[basic] = special
 end
 
 function change_enable(special, basic)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ change_enable ］参数：special = "..tostring(special)..", basic = "..tostring(basic)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ change_enable ］参数：special = "..tostring(special)..", basic = "..tostring(basic))
+    end
     basic = skills.id["基本"..basic]
     local special_id = skills.id[special]
     if basic ~= nil and special_id ~= nil then
@@ -1421,9 +1379,9 @@ function change_enable(special, basic)
 end
 
 function skill_upgrade(skill)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ skill_upgrade ］参数：skill = "..tostring(skill)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ skill_upgrade ］参数：skill = "..tostring(skill))
+    end
     if string.match(skill, "基本") then
         local skill_id = skills.id[skill]
         if skill_id ~= nil and skills.basic[skill_id] ~= nil then

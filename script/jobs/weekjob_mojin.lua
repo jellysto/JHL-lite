@@ -149,9 +149,7 @@ else
 end
 
 function mojin_job()
-    message_l("info", dbg_src(2), function()
-        return "函数［ mojin_job ］"
-    end)
+    message("info",dbg_src(2), "函数［ mojin_job ］")
     automation.idle = false
     var.job = var.job or { name = "摸金任务" }
     var.job.statistics = var.job.statistics or { name = "摸金任务" }
@@ -184,9 +182,9 @@ function mojin_job()
 end
 
 function mojin_job_return(rc)
-    message_l("info", dbg_src(2), function()
-        return "函数［ mojin_job_return ］参数：rc = "..tostring(rc)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ mojin_job_return ］参数：rc = "..tostring(rc))
+    end
     if var.job == nil then return rc end
     trigger.disable_group("mojin_job")
     statistics_append("摸金任务")
@@ -195,9 +193,7 @@ function mojin_job_return(rc)
 end
 
 function mojin_job_p1()
-    message_l("info", dbg_src(2), function()
-        return "函数［ mojin_job_p1 ］"
-    end)
+    message("info",dbg_src(2), "函数［ mojin_job_p1 ］")
 
     local rc = go(2830, "flyto")
     if rc ~= 0 then return rc end   
@@ -251,9 +247,7 @@ function mojin_job_p1()
 end
 
 function mojin_job_p2()
-    message_l("info", dbg_src(2), function()
-        return "函数［ mojin_job_p2 ］"
-    end)
+    message("info",dbg_src(2), "函数［ mojin_job_p2 ］")
 
     local rc = go(config.jobs["摸金任务"].dest, "flyto")
     if rc ~= 0 then return rc end
@@ -302,9 +296,7 @@ function mojin_job_p2()
 end
 
 function mojin_job_p3()
-    message_l("info", dbg_src(2), function()
-        return "函数［ mojin_job_p3 ］"
-    end)
+    message("info",dbg_src(2), "函数［ mojin_job_p3 ］")
 
     local dest = parse(config.jobs["摸金任务"].dest)
     dest = get_room_id_by_tag("nojob", dest, "exclude")
@@ -339,9 +331,7 @@ function mojin_job_p3()
 end
 
 function mojin_job_p4()
-    message_l("info", dbg_src(2), function()
-        return "函数［ mojin_job_p4 ］"
-    end)
+    message("info",dbg_src(2), "函数［ mojin_job_p4 ］")
 
     local rc = go(2830, "flyto")
     if rc ~= 0 then return rc end    
@@ -362,9 +352,7 @@ function mojin_job_p4()
 end
 
 function mojin_job_p5()
-    message_l("info", dbg_src(2), function()
-        return "函数［ mojin_job_p5 ］"
-    end)
+    message("info",dbg_src(2), "函数［ mojin_job_p5 ］")
     run("unset number")
     local rc = go(2830, "flyto")
     if rc ~= 0 then return rc end       

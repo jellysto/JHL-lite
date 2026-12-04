@@ -1,7 +1,7 @@
 function yun_regenerate(layer)
-    message_l("info", dbg_src(2), function()
-        return "函数［ yun_regenerate ］参数：layer = "..tostring(layer)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ yun_regenerate ］参数：layer = "..tostring(layer))
+    end
     if (layer or 0) > 50 then
         return yun_regenerate_return(-1)
     end
@@ -71,9 +71,9 @@ function yun_regenerate(layer)
 end
 
 function yun_regenerate_return(rc, msg)
-    message_l("info", dbg_src(2), function()
-        return "函数［ yun_regenerate_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ yun_regenerate_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg))
+    end
     if var.yun_regenerate == nil then
         return rc,msg
     end
@@ -82,9 +82,9 @@ function yun_regenerate_return(rc, msg)
 end
 
 function yun_recover(layer)
-    message_l("info", dbg_src(2), function()
-        return "函数［ yun_recover ］参数：layer = "..tostring(layer)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ yun_recover ］参数：layer = "..tostring(layer))
+    end
     if var.yun_recover == nil then
         var.yun_recover = { layer = 0 }
     else
@@ -156,9 +156,9 @@ function yun_recover(layer)
 end
 
 function yun_recover_return(rc, msg)
-    message_l("info", dbg_src(2), function()
-        return "函数［ yun_recover_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ yun_recover_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg))
+    end
     if var.yun_recover == nil then
         return rc,msg
     end
@@ -167,9 +167,9 @@ function yun_recover_return(rc, msg)
 end
 
 function yun_refresh(layer)
-    message_l("info", dbg_src(2), function()
-        return "函数［ yun_refresh ］参数：layer = "..tostring(layer)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ yun_refresh ］参数：layer = "..tostring(layer))
+    end
     if var.yun_refresh == nil then
         var.yun_refresh = { layer = 0 }
     else
@@ -238,9 +238,9 @@ function yun_refresh(layer)
 end
 
 function yun_refresh_return(rc, msg)
-    message_l("info", dbg_src(2), function()
-        return "函数［ yun_refresh_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ yun_refresh_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg))
+    end
     if var.yun_refresh == nil then
         return rc,msg
     end
@@ -249,9 +249,7 @@ function yun_refresh_return(rc, msg)
 end
 
 function wait_recover(layer)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ wait_recover ］参数："
-    end)
+    message("trace",dbg_src(2), "函数［ wait_recover ］参数：")
     layer = layer or 0
     var.wait_recover = var.wait_recover or { layer = layer }
     if layer > 50 then
@@ -287,9 +285,9 @@ function wait_recover(layer)
 end
 
 function wait_recover_return(rc, msg)
-    message_l("info", dbg_src(2), function()
-        return "函数［ wait_recover_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ wait_recover_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg))
+    end
     if var.wait_recover == nil then
         return rc,msg
     end
@@ -298,9 +296,9 @@ function wait_recover_return(rc, msg)
 end
 
 function yun_jiexue(layer)
-    message_l("info", dbg_src(2), function()
-        return "函数［ yun_jiexue ］参数：layer = "..tostring(layer)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ yun_jiexue ］参数：layer = "..tostring(layer))
+    end
     if var.yun_jiexue == nil then
         var.yun_jiexue = { layer = 0 }
     else
@@ -324,9 +322,9 @@ function yun_jiexue(layer)
 end
 
 function yun_jiexue_return(rc, msg)
-    message_l("info", dbg_src(2), function()
-        return "函数［ yun_jiexue_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ yun_jiexue_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg))
+    end
     if var.yun_jiexue == nil then
         return rc,msg
     end
@@ -335,9 +333,7 @@ function yun_jiexue_return(rc, msg)
 end
 
 function yun_jiexue_exec()
-    message_l("info", dbg_src(2), function()
-        return "函数［ yun_jiexue_exec ］"
-    end)
+    message("info",dbg_src(2), "函数［ yun_jiexue_exec ］")
     local l = wait_line("yun jiexue",
                         300, {StopEval=true}, 10,
                         "^你运功良久，终于解开了所有行气受阻的经脉窍穴。$|"..
@@ -379,9 +375,9 @@ function yun_jiexue_exec()
 end
 
 function yun_bidu(layer)
-    message_l("info", dbg_src(2), function()
-        return "函数［ yun_bidu ］参数：layer = "..tostring(layer)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ yun_bidu ］参数：layer = "..tostring(layer))
+    end
     if var.yun_bidu == nil then
         var.yun_bidu = { layer = 0, base = 50 }
     else
@@ -405,9 +401,9 @@ function yun_bidu(layer)
 end
 
 function yun_bidu_return(rc, msg)
-    message_l("info", dbg_src(2), function()
-        return "函数［ yun_bidu_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ yun_bidu_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg))
+    end
     if var.yun_bidu == nil then
         return rc,msg
     end
@@ -416,9 +412,7 @@ function yun_bidu_return(rc, msg)
 end
 
 function yun_bidu_exec()
-    message_l("info", dbg_src(2), function()
-        return "函数［ yun_bidu_exec ］"
-    end)
+    message("info",dbg_src(2), "函数［ yun_bidu_exec ］")
     if state.nl < var.yun_bidu.base then
         local rc,msg = dazuo()
         if rc ~= 0 then
@@ -468,9 +462,9 @@ function yun_bidu_exec()
 end
 
 function yun_forceheal(layer)
-    message_l("info", dbg_src(2), function()
-        return "函数［ yun_forceheal ］参数：layer = "..tostring(layer)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ yun_forceheal ］参数：layer = "..tostring(layer))
+    end
     if var.yun_forceheal == nil then
         var.yun_forceheal = { layer = 0 }
     else
@@ -494,9 +488,9 @@ function yun_forceheal(layer)
 end
 
 function yun_forceheal_return(rc, msg)
-    message_l("info", dbg_src(2), function()
-        return "函数［ yun_forceheal_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ yun_forceheal_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg))
+    end
     if var.yun_forceheal == nil then
         return rc,msg
     end
@@ -505,9 +499,7 @@ function yun_forceheal_return(rc, msg)
 end
 
 function yun_forceheal_exec()
-    message_l("info", dbg_src(2), function()
-        return "函数［ yun_forceheal_exec ］"
-    end)
+    message("info",dbg_src(2), "函数［ yun_forceheal_exec ］")
     local rc,msg
     if state.qx_pct < 50 then
         rc,msg = heal_recover(50)
@@ -629,9 +621,9 @@ function yun_forceheal_exec()
 end
 
 function yun_heal(layer)
-    message_l("info", dbg_src(2), function()
-        return "函数［ yun_heal ］参数：layer = "..tostring(layer)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ yun_heal ］参数：layer = "..tostring(layer))
+    end
     if var.yun_heal == nil then
         var.yun_heal = { layer = 0 }
     else
@@ -655,9 +647,9 @@ function yun_heal(layer)
 end
 
 function yun_heal_return(rc, msg)
-    message_l("info", dbg_src(2), function()
-        return "函数［ yun_heal_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ yun_heal_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg))
+    end
     if var.yun_heal == nil then
         return rc,msg
     end
@@ -666,9 +658,7 @@ function yun_heal_return(rc, msg)
 end
 
 function yun_heal_exec()
-    message_l("info", dbg_src(2), function()
-        return "函数［ yun_heal_exec ］"
-    end)
+    message("info",dbg_src(2), "函数［ yun_heal_exec ］")
     local rc,msg
     if state.qx_pct < 50 then
         return 1,"治疗失败"
@@ -778,9 +768,9 @@ function yun_heal_exec()
 end
 
 function take_drugs(drugs, layer)
-    message_l("info", dbg_src(2), function()
-            return "函数［ take_drugs ］参数：drugs = "..table.tostring(drugs)..", layer = "..tostring(layer)
-            end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ take_drugs ］参数：drugs = "..table.tostring(drugs)..", layer = "..tostring(layer))
+    end
     if var.take_drugs == nil then
         var.take_drugs = { layer = 0 }
     else
@@ -801,9 +791,9 @@ function take_drugs(drugs, layer)
 end
 
 function take_drugs_return(rc, msg)
-    message_l("info", dbg_src(2), function()
-        return "函数［ take_drugs_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ take_drugs_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg))
+    end
     if var.take_drugs == nil then
         return rc,msg
     end
@@ -812,9 +802,9 @@ function take_drugs_return(rc, msg)
 end
 
 function take_drugs_exec(drug)
-    message_l("info", dbg_src(2), function()
-        return "函数［ take_drugs_exec ］参数：drug = "..tostring(drug)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ take_drugs_exec ］参数：drug = "..tostring(drug))
+    end
     local msg = is_own(drug)
     local rc
     if msg == true then
@@ -874,9 +864,7 @@ function take_drugs_exec(drug)
 end
 
 function ask_ping()
-    message_l("info", dbg_src(2), function()
-        return "函数［ ask_ping ］"
-    end)
+    message("info",dbg_src(2), "函数［ ask_ping ］")
     if var.ask_ping == nil then
         var.ask_ping = { layer = 0 }
     else
@@ -925,9 +913,9 @@ function ask_ping()
 end
 
 function ask_ping_return(rc, msg)
-    message_l("info", dbg_src(2), function()
-        return "函数［ ask_ping_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ ask_ping_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg))
+    end
     if var.ask_ping == nil then
         return rc,msg
     end
@@ -936,9 +924,7 @@ function ask_ping_return(rc, msg)
 end
 
 function force_recover()
-    message_l("info", dbg_src(2), function()
-        return "函数［ force_recover ］"
-    end)
+    message("info",dbg_src(2), "函数［ force_recover ］")
     if var.force_recover == nil then
         var.force_recover = { layer = 0 }
     else
@@ -985,9 +971,9 @@ function force_recover()
 end
 
 function force_recover_return(rc, msg)
-    message_l("info", dbg_src(2), function()
-        return "函数［ force_recover_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ force_recover_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg))
+    end
     if var.force_recover == nil then
         return rc,msg
     end
@@ -996,9 +982,7 @@ function force_recover_return(rc, msg)
 end
 
 function force_regenerate()
-    message_l("info", dbg_src(2), function()
-        return "函数［ force_regenerate ］"
-    end)
+    message("info",dbg_src(2), "函数［ force_regenerate ］")
     if var.force_regenerate == nil then
         var.force_regenerate = { layer = 0 }
     else
@@ -1035,9 +1019,9 @@ function force_regenerate()
 end
 
 function force_regenerate_return(rc, msg)
-    message_l("info", dbg_src(2), function()
-        return "函数［ force_regenerate_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ force_regenerate_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg))
+    end
     if var.force_regenerate == nil then
         return rc,msg
     end
@@ -1046,9 +1030,7 @@ function force_regenerate_return(rc, msg)
 end
 
 function linjizhuang_yun_daxiao()
-    message_l("info", dbg_src(2), function()
-        return "函数［ linjizhuang_yun_daxiao ］"
-    end)
+    message("info",dbg_src(2), "函数［ linjizhuang_yun_daxiao ］")
     if state.buff["linji-zhuang_daxiao"] ~= nil then
         return 1,"治疗失败"
     end
@@ -1107,9 +1089,7 @@ function linjizhuang_yun_daxiao()
 end
 
 function dulong_yun_powerup()
-    message_l("info", dbg_src(2), function()
-        return "函数［ dulong_yun_powerup ］"
-    end)
+    message("info",dbg_src(2), "函数［ dulong_yun_powerup ］")
     if profile.family ~= "神龙教" then 
         return 1,"治疗失败"
     end
@@ -1170,9 +1150,7 @@ function dulong_yun_powerup()
 end
 
 function dulong_yun_cure(layer)
-    message_l("info", dbg_src(2), function()
-        return "函数［ dulong_yun_cure ］"
-    end)
+    message("info",dbg_src(2), "函数［ dulong_yun_cure ］")
     if (layer or 0) > 50 then
         return -1
     end
@@ -1232,9 +1210,7 @@ function dulong_yun_cure(layer)
 end
 
 function wuji_yun_wuji()
-    message_l("info", dbg_src(2), function()
-        return "函数［ wuji_yun_wuji ］"
-    end)
+    message("info",dbg_src(2), "函数［ wuji_yun_wuji ］")
     if state.buff["xuantian-wuji_wuji"] ~= nil then
         return 1,"治疗失败"
     end
@@ -1288,9 +1264,9 @@ function wuji_yun_wuji()
 end
 
 function heal_regenerate(pct, layer)
-    message_l("info", dbg_src(2), function()
-        return "函数［ heal_regenerate ］参数：pct = "..tostring(pct)..", layer = "..tostring(layer)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ heal_regenerate ］参数：pct = "..tostring(pct)..", layer = "..tostring(layer))
+    end
     if var.heal_regenerate == nil then
         var.heal_regenerate = { layer = 0 }
     else
@@ -1324,9 +1300,9 @@ function heal_regenerate(pct, layer)
 end
 
 function heal_regenerate_return(rc, msg)
-    message_l("info", dbg_src(2), function()
-        return "函数［ heal_regenerate_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ heal_regenerate_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg))
+    end
     if var.heal_regenerate == nil then
         return rc,msg
     end
@@ -1335,9 +1311,9 @@ function heal_regenerate_return(rc, msg)
 end
 
 function heal_recover(pct, layer)
-    message_l("info", dbg_src(2), function()
-        return "函数［ heal_recover ］参数：pct = "..tostring(pct)..", layer = "..tostring(layer)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ heal_recover ］参数：pct = "..tostring(pct)..", layer = "..tostring(layer))
+    end
     if var.heal_recover == nil then
         var.heal_recover = { layer = 0 }
     else
@@ -1391,9 +1367,9 @@ function heal_recover(pct, layer)
 end
 
 function heal_recover_return(rc, msg)
-    message_l("info", dbg_src(2), function()
-        return "函数［ heal_recover_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ heal_recover_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg))
+    end
     if var.heal_recover == nil then
         return rc,msg
     end
@@ -1407,9 +1383,7 @@ local dazuo_forbiden = {
 }
 
 function dazuo(target, mode)
-    message_l("info", dbg_src(2), function()
-        return "函数［ dazuo ］"
-    end)
+    message("info",dbg_src(2), "函数［ dazuo ］")
     if var.dazuo == nil then
         var.dazuo = { layer = 0, mode = mode }
     else
@@ -1437,9 +1411,9 @@ function dazuo(target, mode)
 end
 
 function dazuo_return(rc, msg)
-    message_l("info", dbg_src(2), function()
-        return "函数［ dazuo_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ dazuo_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg))
+    end
     if var.dazuo == nil then
         return rc,msg
     end
@@ -1448,9 +1422,9 @@ function dazuo_return(rc, msg)
 end
 
 function dazuo_exec(target)
-    message_l("info", dbg_src(2), function()
-        return "函数［ dazuo_exec ］参数：target = "..tostring(target)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ dazuo_exec ］参数：target = "..tostring(target))
+    end
     if var.dazuo.param[1] == 0 then
         return 0
     end
@@ -1608,9 +1582,9 @@ function dazuo_exec(target)
 end
 
 function dazuo_analysis(target, mode)
-    message_l("info", dbg_src(2), function()
-        return "函数［ dazuo_analysis ］参数：target = "..tostring(target)..", mode = "..tostring(mode)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ dazuo_analysis ］参数：target = "..tostring(target)..", mode = "..tostring(mode))
+    end
     local base,income,outcome = profile.dazuo,nil,nil
     if env.room.name == "观潮台" and (env.weather_time == "傍晚" or env.weather_time == "凌晨") then
         base = math.modf(base * 1.5)
@@ -1656,9 +1630,7 @@ function dazuo_analysis(target, mode)
 end
 
 function recover_go()
-    message_l("info", dbg_src(2), function()
-        return "函数［ recover_go ］"
-    end)
+    message("info",dbg_src(2), "函数［ recover_go ］")
     if state.qx * state.js > 0 and 
        state.jl >= state.jl_max / 10 then
         return 0
@@ -1680,9 +1652,9 @@ function recover_go()
 end
 
 function recover(nl)
-    message_l("info", dbg_src(2), function()
-        return "函数［ recover ］参数：nl = "..tostring(nl)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ recover ］参数：nl = "..tostring(nl))
+    end
     local rc,msg = yun_jiexue()
     if rc < 0 then
         return -1
@@ -1725,9 +1697,9 @@ function recover(nl)
 end
 
 function recover_dazuo(nl)
-    message_l("info", dbg_src(2), function()
-        return "函数［ recover_dazuo ］参数：nl = "..tostring(nl)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ recover_dazuo ］参数：nl = "..tostring(nl))
+    end
     local rc,msg = dazuo(nl or "double", "normal")
     if rc ~= 0 then
         return rc,msg

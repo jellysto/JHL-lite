@@ -220,8 +220,11 @@ local function map_index_get()
     if map_index ~= nil and map_index.version == version then
         return map_index
     end
-    map_index = { version = version, name = {}, desc = {}, npc = {}, item = {}, tag = {}, zone = {} }
-    for _,i in ipairs(table.index(map)) do
+    local all_rooms = table.index(map)
+    map_index = { version = version, name = {}, desc = {}, npc = {}, item = {}, tag = {}, zone = {},
+                  room_list = all_rooms, room_key = {} }
+    for _,i in ipairs(all_rooms) do
+        map_index.room_key[i] = true
         local room = map[i]
         if room.name ~= nil then
             map_index.name[room.name] = map_index.name[room.name] or {}
@@ -279,9 +282,9 @@ function regular_dir(dir)
 end
 
 function locate(ids, depth)
-    message_l("trace", dbg_src(2), function()
-            return "函数［ locate ］参数：ids = "..table.tostring(ids)
-            end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ locate ］参数：ids = "..table.tostring(ids))
+    end
     depth = depth or 0
     if depth > 3 then
         return locate_return(-1)
@@ -364,9 +367,9 @@ function locate(ids, depth)
 end
 
 function locate_return(rc)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ locate_return ］参数：rc = "..tostring(rc)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ locate_return ］参数：rc = "..tostring(rc))
+    end
     if rc == 0 then
         env.current.zone = {map[env.current.id[1]].zone}
         if (var.go or {}).thread == nil then
@@ -398,9 +401,7 @@ local locate_port = {
 }
 
 function locate_navigation()
-    message_l("trace", dbg_src(2), function()
-        return "函数［ locate_navigation ］"
-    end)
+    message("trace",dbg_src(2), "函数［ locate_navigation ］")
     local l = wait_line("locate",
                         30, nil, nil,
                         "^你现在在((?:舟山|塘沽口|永宁港|安海港))\\S*。$|"..
@@ -423,9 +424,7 @@ function locate_navigation()
 end
 
 function locate_nextto()
-    message_l("trace", dbg_src(2), function()
-        return "函数［ locate_nextto ］"
-    end)
+    message("trace",dbg_src(2), "函数［ locate_nextto ］")
     if env.nextto.name ~= "" then
         env.nextto.id = get_room_id_by_name(env.nextto.name)
         if #env.nextto.id > 1 then
@@ -464,23 +463,23 @@ function locate_nextto()
 end
 
 function get_room_id_by_name(name, rooms)
-    message_l("trace", dbg_src(2), function()
-            return "函数［ get_room_id_by_name ］参数：name = "..tostring(name)..", rooms = "..table.tostring(rooms)
-            end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_room_id_by_name ］参数：name = "..tostring(name)..", rooms = "..table.tostring(rooms))
+    end
     return filter_indexed_rooms(map_index_get().name[name] or {}, rooms)
 end
 
 function get_room_id_by_desc(desc, rooms)
-    message_l("trace", dbg_src(2), function()
-            return "函数［ get_room_id_by_desc ］参数：desc = "..tostring(desc)..", rooms = "..table.tostring(rooms)
-            end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_room_id_by_desc ］参数：desc = "..tostring(desc)..", rooms = "..table.tostring(rooms))
+    end
     return filter_indexed_rooms(map_index_get().desc[desc] or {}, rooms)
 end
 
 function get_room_id_by_zones(zones, rooms)
-    message_l("trace", dbg_src(2), function()
-            return "函数［ get_room_id_by_zones ］参数：zones = "..table.tostring(zones)..", rooms = "..table.tostring(rooms)
-            end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_room_id_by_zones ］参数：zones = "..table.tostring(zones)..", rooms = "..table.tostring(rooms))
+    end
     local index = map_index_get().zone
     local candidates = {}
     for _,z in ipairs(zones) do
@@ -492,9 +491,9 @@ function get_room_id_by_zones(zones, rooms)
 end
 
 function get_room_id_by_exits(exits, rooms)
-    message_l("trace", dbg_src(2), function()
-            return "函数［ get_room_id_by_exits ］参数：exits = "..table.tostring(exits)..", rooms = "..table.tostring(rooms)
-            end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_room_id_by_exits ］参数：exits = "..table.tostring(exits)..", rooms = "..table.tostring(rooms))
+    end
     local room_ids = {}
     for _,v in ipairs(rooms) do
         for _,i in ipairs((map[v].exits or {})) do
@@ -508,35 +507,37 @@ function get_room_id_by_exits(exits, rooms)
 end
 
 function get_room_id_by_npc(npc, rooms)
-    message_l("trace", dbg_src(2), function()
-            return "函数［ get_room_id_by_npc ］参数：npc = "..tostring(npc)..", rooms = "..table.tostring(rooms)
-            end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_room_id_by_npc ］参数：npc = "..tostring(npc)..", rooms = "..table.tostring(rooms))
+    end
     return filter_indexed_rooms(map_index_get().npc[npc] or {}, rooms)
 end
 
 function get_room_id_by_item(item, rooms)
-    message_l("trace", dbg_src(2), function()
-            return "函数［ get_room_id_by_item ］参数：item = "..tostring(item)..", rooms = "..table.tostring(rooms)
-            end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_room_id_by_item ］参数：item = "..tostring(item)..", rooms = "..table.tostring(rooms))
+    end
     return filter_indexed_rooms(map_index_get().item[item] or {}, rooms)
 end
 
 function get_room_id_by_tag(tag, rooms, mode)
-    message_l("trace", dbg_src(2), function()
-            return "函数［ get_room_id_by_tag ］参数：tag = "..tostring(tag)..", rooms = "..table.tostring(rooms)..", mode = "..tostring(mode)
-            end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_room_id_by_tag ］参数：tag = "..tostring(tag)..", rooms = "..table.tostring(rooms)..", mode = "..tostring(mode))
+    end
     return filter_indexed_rooms(map_index_get().tag[tag] or {}, rooms, mode == "exclude")
 end
 
 function get_room_id_by_roomsfrom(roomsfrom, rooms, dir)
-    message_l("trace", dbg_src(2), function()
-            return "函数［ get_room_id_by_roomsfrom ］参数：roomsfrom = "..table.tostring(roomsfrom)..", rooms = "..table.tostring(rooms)..", dir = "..tostring(dir)
-            end)
-    local room_ids = {}
-    if rooms == nil then
-        rooms = table.index(map)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_room_id_by_roomsfrom ］参数：roomsfrom = "..table.tostring(roomsfrom)..", rooms = "..table.tostring(rooms)..", dir = "..tostring(dir))
     end
-    local rooms_key = set.tokey(rooms)
+    local room_ids = {}
+    local rooms_key
+    if rooms == nil then
+        rooms_key = map_index_get().room_key
+    else
+        rooms_key = set.tokey(rooms)
+    end
     for _,v in ipairs(roomsfrom) do
         for i,j in pairs(map[v].links) do
             if rooms_key[j] == true then
@@ -552,13 +553,20 @@ function get_room_id_by_roomsfrom(roomsfrom, rooms, dir)
             end
         end
     end
-    return set.inter(rooms, room_ids)
+    local result,seen = {},{}
+    for _,j in ipairs(room_ids) do
+        if rooms_key[j] == true and seen[j] ~= true then
+            seen[j] = true
+            set.append(result, j)
+        end
+    end
+    return result
 end
 
 function get_room_id_by_roomsto(roomsto, rooms, dir)
-    message_l("trace", dbg_src(2), function()
-            return "函数［ get_room_id_by_roomsto ］参数：roomsto = "..table.tostring(roomsto)..", rooms = "..table.tostring(rooms)..", dir = "..tostring(dir)
-            end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_room_id_by_roomsto ］参数：roomsto = "..table.tostring(roomsto)..", rooms = "..table.tostring(rooms)..", dir = "..tostring(dir))
+    end
     local room_ids = {}
     if rooms == nil then
         rooms = table.index(map)
@@ -581,9 +589,9 @@ function get_room_id_by_roomsto(roomsto, rooms, dir)
 end
 
 function get_room_id_by_around(around, rooms)
-    message_l("trace", dbg_src(2), function()
-            return "函数［ get_room_id_by_around ］参数：around = "..table.tostring(around)..", rooms = "..table.tostring(rooms)
-            end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_room_id_by_around ］参数：around = "..table.tostring(around)..", rooms = "..table.tostring(rooms))
+    end
     local room_ids = {}
     if rooms == nil then
         rooms = table.index(map)
@@ -603,9 +611,9 @@ function get_room_id_by_around(around, rooms)
 end
 
 function get_room_id_by_range(range, origin)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_room_id_by_range ］参数：range = "..tostring(range)..", origin = "..tostring(origin)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ get_room_id_by_range ］参数：range = "..tostring(range)..", origin = "..tostring(origin))
+    end
     if origin == nil then
         return {}
     end
@@ -676,9 +684,7 @@ function get_room_id_by_range(range, origin)
 end
 
 function get_room_id_around()
-    message_l("trace", dbg_src(2), function()
-        return "函数［ get_room_id_around ］"
-    end)
+    message("trace",dbg_src(2), "函数［ get_room_id_around ］")
     local room_ids = {}
     if #env.current.id ~= 1 then
         return room_ids

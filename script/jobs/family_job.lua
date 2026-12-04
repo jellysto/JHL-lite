@@ -96,9 +96,7 @@ function disable_family_job()
 end
 
 function family_job()
-    message_l("info", dbg_src(2), function()
-        return "函数［ family_job ］"
-    end)
+    message("info",dbg_src(2), "函数［ family_job ］")
     automation.idle = false
     if var.job ~= nil and var.job.name ~= "门派任务" then
         show("门派任务状态冲突：var.job = "..tostring(var.job.name), "red")
@@ -140,9 +138,9 @@ function family_job()
 end
 
 function family_job_return(rc)
-    message_l("info", dbg_src(2), function()
-        return "函数［ family_job_return ］参数：rc = "..tostring(rc)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ family_job_return ］参数：rc = "..tostring(rc))
+    end
     if var.job == nil then
         return rc
     end
@@ -158,9 +156,7 @@ function family_job_return(rc)
 end
 
 function family_job_p1()
-    message_l("info", dbg_src(2), function()
-        return "函数［ family_job_p1 ］"
-    end)
+    message("info",dbg_src(2), "函数［ family_job_p1 ］")
     local rc = family_job_go_master()
     if rc ~= nil then
         return rc
@@ -197,9 +193,7 @@ function family_job_p1()
 end
 
 function family_job_p2()
-    message_l("info", dbg_src(2), function()
-        return "函数［ family_job_p2 ］"
-    end)
+    message("info",dbg_src(2), "函数［ family_job_p2 ］")
     timer.delete("family_job_inactive")
     if config.jobs["门派任务"].phase == phase["任务执行"] then
         jia_min()
@@ -219,9 +213,7 @@ function family_job_p2()
 end
 
 function family_job_p3()
-    message_l("info", dbg_src(2), function()
-        return "函数［ family_job_p3 ］"
-    end)
+    message("info",dbg_src(2), "函数［ family_job_p3 ］")
     local rc = family_job_go_master()
     if rc ~= nil then
         return rc
@@ -248,9 +240,7 @@ function family_job_p3()
 end
 
 function family_job_p4()
-    message_l("info", dbg_src(2), function()
-        return "函数［ family_job_p4 ］"
-    end)
+    message("info",dbg_src(2), "函数［ family_job_p4 ］")
     if config.jobs["门派任务"].contribution ~= nil then
         local rc = family_job_go_master()
         if rc ~= nil then
@@ -342,9 +332,9 @@ end
 
 function family_job_p5(retry)
     retry = retry or 0
-    message_l("info", dbg_src(2), function()
-        return "函数［ family_job_p5 ］参数：retry = "..tostring(retry)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ family_job_p5 ］参数：retry = "..tostring(retry))
+    end
     if var.job == nil then
         var.job = { name = "门派任务", statistics = {} }
     end
@@ -390,9 +380,7 @@ function family_job_p5(retry)
 end
 
 function family_job_go_master()
-    message_l("info", dbg_src(2), function()
-        return "函数［ family_job_go_master ］"
-    end)
+    message("info",dbg_src(2), "函数［ family_job_go_master ］")
     if env.current.id[1] ~= family_info[profile.family].master_place then
         var.job.statistics.begin_time = var.job.statistics.begin_time or time.epoch()
         local rc = go(family_info[profile.family].master_place)
@@ -408,9 +396,7 @@ function family_job_go_master()
 end
 
 function family_job_close_job()
-    message_l("info", dbg_src(2), function()
-        return "函数［ family_job_close_job ］"
-    end)
+    message("info",dbg_src(2), "函数［ family_job_close_job ］")
     local l = wait_line("ask "..family_info[profile.family].master_id.." about 要事在身",
                         30, nil, nil,
                         "^\\S+对你说道：你不已经对我讲过此事吗？$|"..
@@ -439,9 +425,7 @@ function family_job_close_job()
 end
 
 function family_job_open_job()
-    message_l("info", dbg_src(2), function()
-        return "函数［ family_job_open_job ］"
-    end)
+    message("info",dbg_src(2), "函数［ family_job_open_job ］")
     local l = wait_line("ask "..family_info[profile.family].master_id.." about 门派任务",
                         30, nil, nil,
                         "^\\S+对你点了点头，说道：好，望你能为振兴我\\S+多做贡献，我有任务时自然会派人去通知你。$|"..
@@ -464,9 +448,7 @@ function family_job_open_job()
 end
 
 function family_job_wait_info()
-    message_l("info", dbg_src(2), function()
-        return "函数［ family_job_wait_info ］"
-    end)
+    message("info",dbg_src(2), "函数［ family_job_wait_info ］")
     automation.skill = true
     local rc = zuanyan()
     if rc < 0 then
@@ -506,9 +488,9 @@ function family_job_wait_info()
 end
 
 function family_job_wait_enemy(timeout, fstate)
-    message_l("info", dbg_src(2), function()
-        return "函数［ family_job_wait_enemy ］参数：timeout = "..tostring(timeout)..", fstate = "..tostring(fstate)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ family_job_wait_enemy ］参数：timeout = "..tostring(timeout)..", fstate = "..tostring(fstate))
+    end
     timer.add("family_job_wait_enemy", timeout, "", "family_job", {Enable=true, OneShot=true})
     while (var.job.fight == nil or var.job.fight == fstate) and timer.is_exist("family_job_wait_enemy") ~= false do
         if config.jobs["门派任务"].phase > phase["任务执行"] then
@@ -526,9 +508,7 @@ function family_job_wait_enemy(timeout, fstate)
 end
 
 function family_job_go_dest()
-    message_l("info", dbg_src(2), function()
-        return "函数［ family_job_go_dest ］"
-    end)
+    message("info",dbg_src(2), "函数［ family_job_go_dest ］")
     if #config.jobs["门派任务"].dest > 0 then
         local current = set.pop(config.jobs["门派任务"].dest)
         if env.current.id[1] ~= current then
@@ -563,9 +543,7 @@ function family_job_go_dest()
 end
 
 function family_job_select_enemy()
-    message_l("info", dbg_src(2), function()
-        return "函数［ family_job_select_enemy ］"
-    end)
+    message("info",dbg_src(2), "函数［ family_job_select_enemy ］")
     if enemy_choose["全杀"] == true then
         return family_job_confirm_enemy()
     end
@@ -603,9 +581,7 @@ function family_job_select_enemy()
 end
 
 function family_job_confirm_enemy()
-    message_l("info", dbg_src(2), function()
-        return "函数［ family_job_confirm_enemy ］"
-    end)
+    message("info",dbg_src(2), "函数［ family_job_confirm_enemy ］")
     local l = wait_line("halt;kill "..family_info[profile.family].enemy_id,
                         30, nil, nil,
                         "^你对著"..family_info[profile.family].enemy_name.."喝道：「.*」$|"..
@@ -654,9 +630,7 @@ function family_job_confirm_enemy()
 end
 
 function family_job_one_step()
-    message_l("info", dbg_src(2), function()
-        return "函数［ family_job_one_step ］"
-    end)
+    message("info",dbg_src(2), "函数［ family_job_one_step ］")
     run("halt")
     local rc,ldir = one_step()
     if rc ~= 0 then
@@ -714,9 +688,9 @@ function family_job_one_step()
 end
 
 function family_job_get_dir(ldir)
-    message_l("info", dbg_src(2), function()
-        return "函数［ family_job_get_dir ］参数：ldir = "..tostring(ldir)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ family_job_get_dir ］参数：ldir = "..tostring(ldir))
+    end
     local dir
     if config.jobs["门派任务"].dest[1] == 1433 then
         if type(env.current.exits) == "string" then
@@ -766,9 +740,9 @@ function family_job_get_dir(ldir)
 end
 
 function family_job_reset_enemy(dir)
-    message_l("info", dbg_src(2), function()
-        return "函数［ family_job_reset_enemy ］参数：dir = "..tostring(dir)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ family_job_reset_enemy ］参数：dir = "..tostring(dir))
+    end
     if dir == nil then
         wait(3)
         return family_job()
@@ -812,9 +786,7 @@ function family_job_reset_enemy(dir)
 end
 
 function family_job_confirm_kill()
-    message_l("info", dbg_src(2), function()
-        return "函数［ family_job_confirm_kill ］"
-    end)
+    message("info",dbg_src(2), "函数［ family_job_confirm_kill ］")
     local rc = is_fighting()
     if rc < 0 then
         return -1
@@ -875,9 +847,7 @@ function family_job_confirm_kill()
 end
 
 function family_job_post_kill()
-    message_l("info", dbg_src(2), function()
-        return "函数［ family_job_post_kill ］"
-    end)
+    message("info",dbg_src(2), "函数［ family_job_post_kill ］")
     jia_min()
     if wait_no_fight() < 0 then
         return -1
@@ -914,9 +884,7 @@ function family_job_post_kill()
 end
 
 function family_job_kill_enemy()
-    message_l("info", dbg_src(2), function()
-        return "函数［ family_job_kill_enemy ］"
-    end)
+    message("info",dbg_src(2), "函数［ family_job_kill_enemy ］")
     if enemy_choose["全杀"] == false then
         trigger.add("family_job_enemy_change", "family_job_enemy_change()", "family_job_active", {Enable=true, OneShot=true, StopEval=true}, 100, "^"..family_info[profile.family].enemy_name.."只觉得手中\\S+把持不定，脱手飞出！$")
     end
@@ -958,9 +926,7 @@ function family_job_kill_enemy()
 end
 
 function family_job_exec()
-    message_l("info", dbg_src(2), function()
-        return "函数［ family_job_exec ］"
-    end)
+    message("info",dbg_src(2), "函数［ family_job_exec ］")
     automation.idle = false
     local rc = family_job_go_dest()
     if rc ~= nil then
@@ -994,9 +960,7 @@ function family_job_exec()
 end
 
 function family_job_post_recover()
-    message_l("info", dbg_src(2), function()
-        return "函数［ family_job_post_recover ］"
-    end)
+    message("info",dbg_src(2), "函数［ family_job_post_recover ］")
     var.move = false
     if heal_regenerate(70) < 0  then
         return -1
@@ -1009,9 +973,7 @@ function family_job_post_recover()
 end
 
 function family_job_wait_settle()
-    message_l("info", dbg_src(2), function()
-        return "函数［ family_job_wait_settle ］"
-    end)
+    message("info",dbg_src(2), "函数［ family_job_wait_settle ］")
     automation.skill = true
     local rc = zuanyan()
     if rc < 0 then
@@ -1039,9 +1001,7 @@ function family_job_wait_settle()
 end
 
 function family_job_query_contribution()
-    message_l("info", dbg_src(2), function()
-        return "函数［ family_job_query_contribution ］"
-    end)
+    message("info",dbg_src(2), "函数［ family_job_query_contribution ］")
     if global.flood > config.flood then
         wait(1)
     end
@@ -1066,9 +1026,7 @@ function family_job_query_contribution()
 end
 
 function family_job_clear_contribution()
-    message_l("info", dbg_src(2), function()
-        return "函数［ family_job_clear_contribution ］"
-    end)
+    message("info",dbg_src(2), "函数［ family_job_clear_contribution ］")
     local rc,contribution = family_job_query_contribution()
     if rc < 0 then
         return -1

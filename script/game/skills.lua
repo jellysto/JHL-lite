@@ -1,7 +1,5 @@
 function skills_dazuo()
-    message_l("info", dbg_src(2), function()
-        return "函数［ skills_dazuo ］"
-    end)
+    message("info",dbg_src(2), "函数［ skills_dazuo ］")
     local skills_dazuo
     if var.zuanyan ~= nil then
         skills_dazuo = var.zuanyan
@@ -46,9 +44,9 @@ function skills_dazuo()
 end
 
 function zuanyan(times)
-    message_l("info", dbg_src(2), function()
-        return "函数［ zuanyan ］参数：times = "..tostring(times)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ zuanyan ］参数：times = "..tostring(times))
+    end
     if config.job_zuanyan == false and var.job ~= nil then
         return zuanyan_return(0)
     end
@@ -58,18 +56,18 @@ function zuanyan(times)
 end
 
 function zuanyan_return(rc)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ zuanyan_return ］参数：rc = "..tostring(rc)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ zuanyan_return ］参数：rc = "..tostring(rc))
+    end
     var.zuanyan = nil
     _ = nil
     return rc
 end
 
 function zuanyan_refresh_hp(rc)
-    message_l("info", dbg_src(2), function()
-        return "函数［ zuanyan_refresh_hp ］参数：rc = "..tostring(rc)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ zuanyan_refresh_hp ］参数：rc = "..tostring(rc))
+    end
     if var.zuanyan == nil then
         return rc
     end
@@ -82,9 +80,9 @@ function zuanyan_refresh_hp(rc)
 end
 
 function zuanyan_num_i(i)
-    message_l("info", dbg_src(2), function()
-        return "函数［ zuanyan_num_i ］参数：i = "..tostring(i)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ zuanyan_num_i ］参数：i = "..tostring(i))
+    end
     if config.zuanyan[i] == nil then
         return zuanyan_refresh_hp(0)
     end
@@ -163,9 +161,9 @@ function zuanyan_num_i(i)
 end
 
 function zuanyan_go_place(place)
-    message_l("info", dbg_src(2), function()
-        return "函数［ zuanyan_go_place ］参数：place = "..tostring(place)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ zuanyan_go_place ］参数：place = "..tostring(place))
+    end
     if env.current.id[1] ~= place then
         local rc = go(place)
         if rc ~= 0 then
@@ -180,9 +178,9 @@ function zuanyan_go_place(place)
 end
 
 function zuanyan_prepare_state(js, qx)
-    message_l("info", dbg_src(2), function()
-        return "函数［ zuanyan_prepare_state ］参数：js = "..tostring(js)..", qx = "..tostring(qx)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ zuanyan_prepare_state ］参数：js = "..tostring(js)..", qx = "..tostring(qx))
+    end
     if state.js / (state.js_max * 100 / state.js_pct) < 0.8 then
         if yun_regenerate() < 0 then
             return -1
@@ -199,9 +197,9 @@ function zuanyan_prepare_state(js, qx)
 end
 
 function zuanyan_exec(i)
-    message_l("info", dbg_src(2), function()
-        return "函数［ zuanyan_exec ］参数：i = "..tostring(i)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ zuanyan_exec ］参数：i = "..tostring(i))
+    end
     local l = wait_line("zuanyan "..config.zuanyan[i].." "..tostring(var.zuanyan.times),
                         30, nil, 30,
                         "^你现在精神不够，无法进行钻研。$|"..
@@ -266,18 +264,16 @@ function xue()
 end
 
 function lian(times)
-    message_l("info", dbg_src(2), function()
-        return "函数［ lian ］"
-    end)
+    message("info",dbg_src(2), "函数［ lian ］")
     var.lian = var.lian or { times = math.max(30, times or 50) }
     _,var.lian.income = dazuo_analysis()
     return lian_return(lian_num_i(1))
 end
 
 function lian_return(rc)
-    message_l("trace", dbg_src(2), function()
-        return "函数［ lian_return ］参数：rc = "..tostring(rc)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",dbg_src(2), "函数［ lian_return ］参数：rc = "..tostring(rc))
+    end
     if var.lian == nil then
         return rc
     end
@@ -292,9 +288,9 @@ function lian_return(rc)
 end
 
 function lian_refresh_hp(rc)
-    message_l("info", dbg_src(2), function()
-        return "函数［ lian_refresh_hp ］参数：rc = "..tostring(rc)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ lian_refresh_hp ］参数：rc = "..tostring(rc))
+    end
     if var.lian == nil then
         return rc
     end
@@ -307,9 +303,9 @@ function lian_refresh_hp(rc)
 end
 
 function lian_num_i(i, j)
-    message_l("info", dbg_src(2), function()
-        return "函数［ lian_num_i ］参数：i = "..tostring(i)..",参数：j = "..tostring(j)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ lian_num_i ］参数：i = "..tostring(i)..",参数：j = "..tostring(j))
+    end
     if config.lian[i] == nil then
         if var.lian.limit == nil then
             var.lian.limit = true
@@ -338,9 +334,9 @@ function lian_num_i(i, j)
 end
 
 function lian_num_ij(i, j)
-    message_l("info", dbg_src(2), function()
-        return "函数［ lian_num_ij ］参数：i = "..tostring(i)..",参数：j = "..tostring(j)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ lian_num_ij ］参数：i = "..tostring(i)..",参数：j = "..tostring(j))
+    end
     if config.lian[config.lian[i]][j] == nil then
         return
     end
@@ -411,9 +407,9 @@ function lian_num_ij(i, j)
 end
 
 function lian_prepare_state(jl, qx)
-    message_l("info", dbg_src(2), function()
-        return "函数［ lian_prepare_state ］参数：jl = "..tostring(jl)..",参数：qx = "..tostring(qx)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ lian_prepare_state ］参数：jl = "..tostring(jl)..",参数：qx = "..tostring(qx))
+    end
     if state.jl / state.jl_max  < 0.6 then                          --if state.jl / state.jl_max  < jl then
         if yun_refresh() < 0  then
             return -1
@@ -428,9 +424,9 @@ function lian_prepare_state(jl, qx)
 end
 
 function lian_exec(i, j)
-    message_l("info", dbg_src(2), function()
-        return "函数［ lian_exec ］参数：i = "..tostring(i)..",参数：j = "..tostring(j)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ lian_exec ］参数：i = "..tostring(i)..",参数：j = "..tostring(j))
+    end
     local l = wait_line("lian "..config.lian[i].." "..tostring(var.lian.times),
                         30, nil, 30,
                         "^你\\S+，开始(?:练|修)习\\S+。$|"..

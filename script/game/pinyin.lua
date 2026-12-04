@@ -425,9 +425,7 @@ multi_pinyin = {
 
 -- 生成名字的所有可能拼音组合（用于 search 命令）
 function get_pinyin_combinations(name)
-    message_l("info", dbg_src(2), function()
-        return "函数［ get_pinyin_combinations ］"
-    end)
+    message("info",dbg_src(2), "函数［ get_pinyin_combinations ］")
     if not name or name == "" then return {""} end
 
     -- 将名字拆分为单个汉字（UTF-8）

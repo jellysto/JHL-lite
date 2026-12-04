@@ -171,16 +171,12 @@ automation.statistics.processing = automation.statistics.processing or {}
 collectgarbage("collect")
 
 function keepalive()
-    message_l("info", dbg_src(2), function()
-        return "函数［ keepalive ］"
-    end)
+    message("info",dbg_src(2), "函数［ keepalive ］")
     timer.add("keepalive", 30, "disconnect('keepalive') disconnect()", "automation", {Enable=true, OneShot=true})
 end
 
 function init()
-    message_l("trace", dbg_src(2), function()
-        return "函数［ init ］"
-    end)
+    message("trace",dbg_src(2), "函数［ init ］")
     trigger.add("init_hide_ga", "", nil, {Enable=true, Gag=true, StopEval=true}, 40, "^> $|^设定完毕。$|^从现在起你用\\S+点内力伤敌。$")
     for attempt = 1, 20 do
         if wait_line("unset brief;jiali max;jiajin max;look;score;hp;skills;enable;prepare;set;jiajin 1;jiali none", 30, nil, 10, "^从现在起你用零点内力伤敌。$", "^> $") ~= false then

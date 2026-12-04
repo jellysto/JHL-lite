@@ -48,18 +48,18 @@ function trigger_regex(name)
     else
         capture = { regex.match(get_lines(-1)[1], "("..triggers[name].pattern..")") }
     end
-    message_l("trace", name, "匹配 "..tostring(triggers[name].pattern), function()
-        return table.tostring(capture)
-    end)
+    if global.debug.level >= 2 then
+        message("trace",name,"匹配 "..tostring(triggers[name].pattern), table.tostring(capture))
+    end
     if #capture == 0 then
         return false
     end
     capture[0] = capture[1]
     set.remove(capture, 1)
     global.regex = capture
-    message_l("trace", "触发详情", name, function()
-        return table.tostring(triggers[name])
-    end)
+    if global.debug.level >= 2 then
+        message("trace","触发详情",name, table.tostring(triggers[name]))
+    end
     return true
 end
 

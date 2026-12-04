@@ -101,9 +101,7 @@ function disable_visit_job()
 end
 
 function visit_job()
-    message_l("info", dbg_src(2), function()
-        return "函数［ visit_job ］"
-    end)
+    message("info",dbg_src(2), "函数［ visit_job ］")
     automation.idle = false
     var.job = var.job or { name = "寻访任务" }
     var.job.statistics = var.job.statistics or { name = "寻访任务" }
@@ -132,9 +130,9 @@ function visit_job()
 end
 
 function visit_job_return(rc)
-    message_l("info", dbg_src(2), function()
-        return "函数［ visit_job_return ］参数：rc = "..tostring(rc)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ visit_job_return ］参数：rc = "..tostring(rc))
+    end
     if var.job == nil then return rc end
     disable_visit_job()
     visit_clear_state()
@@ -154,9 +152,7 @@ function visit_job_return(rc)
 end
 
 function visit_job_p1()
-    message_l("info", dbg_src(2), function()
-        return "函数［ visit_job_p1 ］"
-    end)
+    message("info",dbg_src(2), "函数［ visit_job_p1 ］")
 
     local rc = visit_go_tongtianxiao()
     if rc ~= 0 then return rc end
@@ -258,9 +254,7 @@ function visit_job_p1()
 end
 
 function visit_job_p2()
-    message_l("info", dbg_src(2), function()
-        return "函数［ visit_job_p2 ］"
-    end)
+    message("info",dbg_src(2), "函数［ visit_job_p2 ］")
 
     local npc_name = config.jobs["寻访任务"].npc_name
     local area_rooms = config.jobs["寻访任务"].area_rooms
@@ -439,9 +433,7 @@ function visit_job_p2()
 end
 
 function visit_job_p3()
-    message_l("info", dbg_src(2), function()
-        return "函数［ visit_job_p3 ］"
-    end)
+    message("info",dbg_src(2), "函数［ visit_job_p3 ］")
     if recover(config.job_nl) < 0 then return -1 end
     if run_score() < 0 then return -1 end
     jia_min()
@@ -453,9 +445,7 @@ function visit_job_p3()
 end
 
 function visit_job_p4()
-    message_l("info", dbg_src(2), function()
-        return "函数［ visit_job_p4 ］"
-    end)
+    message("info",dbg_src(2), "函数［ visit_job_p4 ］")
     jia_min()
     config.jobs["寻访任务"].phase = phase["任务获取"]
     visit_clear_state()
@@ -466,9 +456,7 @@ function visit_job_p4()
 end
 
 function visit_go_tongtianxiao()
-    message_l("info", dbg_src(2), function()
-        return "函数［ visit_go_tongtianxiao ］"
-    end)
+    message("info",dbg_src(2), "函数［ visit_go_tongtianxiao ］")
     local tongtianxiao_room = 983
     if env.current.id[1] == tongtianxiao_room then
         return 0

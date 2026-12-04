@@ -39,9 +39,7 @@ if config.jobs["恒山任务"].phase == phase["任务执行"] then
 end
 
 function hengshan_job()
-    message_l("info", dbg_src(2), function()
-        return "函数［ hengshan_job ］"
-    end)
+    message("info",dbg_src(2), "函数［ hengshan_job ］")
     automation.idle = false
     var.job = var.job or {name = "恒山任务"}
     var.job.enemy_name = "蒙面人"
@@ -72,9 +70,9 @@ function hengshan_job()
 end
 
 function hengshan_job_return(rc)
-    message_l("info", dbg_src(2), function()
-        return "函数［ hengshan_job_return ］参数：rc = "..tostring(rc)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ hengshan_job_return ］参数：rc = "..tostring(rc))
+    end
     if var.job == nil then
         return rc
     end
@@ -101,9 +99,7 @@ function hengshan_job_return(rc)
 end
 
 function hengshan_job_p1()
-    message_l("info", dbg_src(2), function()
-        return "函数［ hengshan_job_p1 ］"
-    end)
+    message("info",dbg_src(2), "函数［ hengshan_job_p1 ］")
     if profile.mole < 0 and profile.family ~= "恒山派" then
         local rc = zero_mole()
         if rc ~= 0 then
@@ -121,9 +117,7 @@ function hengshan_job_p1()
 end
 
 function hengshan_job_p2()
-    message_l("info", dbg_src(2), function()
-        return "函数［ hengshan_job_p2 ］"
-    end)
+    message("info",dbg_src(2), "函数［ hengshan_job_p2 ］")
     if config.jobs["恒山任务"].area == nil then
         config.jobs["恒山任务"].area = hengshan_job_area
     end
@@ -178,9 +172,7 @@ function hengshan_job_p2()
 end
 
 function hengshan_job_p3()
-    message_l("info", dbg_src(2), function()
-        return "函数［ hengshan_job_p3 ］"
-    end)
+    message("info",dbg_src(2), "函数［ hengshan_job_p3 ］")
     automation.idle = false
     local rc = hengshan_job_go_dingxian("walk")
     if rc ~= nil then
@@ -190,9 +182,7 @@ function hengshan_job_p3()
 end
 
 function hengshan_job_p4()
-    message_l("info", dbg_src(2), function()
-        return "函数［ hengshan_job_p4 ］"
-    end)
+    message("info",dbg_src(2), "函数［ hengshan_job_p4 ］")
     if recover(config.job_nl) < 0 then
         return -1
     end
@@ -205,9 +195,7 @@ function hengshan_job_p4()
 end
 
 function hengshan_job_p5()
-    message_l("info", dbg_src(2), function()
-        return "函数［ hengshan_job_p5 ］"
-    end)
+    message("info",dbg_src(2), "函数［ hengshan_job_p5 ］")
     local rc = hengshan_job_go_dingxian()
     if rc ~= nil then
         return rc
@@ -232,9 +220,9 @@ function hengshan_job_p5()
 end
 
 function hengshan_job_go_dingxian(mode)
-    message_l("info", dbg_src(2), function()
-        return "函数［ hengshan_job_go_dingxian ］参数：mode = "..tostring(mode)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ hengshan_job_go_dingxian ］参数：mode = "..tostring(mode))
+    end
     if env.current.id[1] ~= 2449 then
         local rc = go(2449, mode)
         if rc ~= 0 then
@@ -245,9 +233,7 @@ function hengshan_job_go_dingxian(mode)
 end
 
 function hengshan_job_refresh()
-    message_l("info", dbg_src(2), function()
-        return "函数［ hengshan_job_refresh ］"
-    end)
+    message("info",dbg_src(2), "函数［ hengshan_job_refresh ］")
     local l = wait_line("ask dingxian shitai about job",
                         30, nil, nil,
                         "^你向定闲师太打听有关「job」的消息。$|"..
@@ -305,9 +291,7 @@ end
 
 
 function hengshan_job_search()
-    message_l("info", dbg_src(2), function()
-        return "函数［ hengshan_job_search ］"
-    end)
+    message("info",dbg_src(2), "函数［ hengshan_job_search ］")
     local rc
     if var.job.pattern == nil then
         rc, var.job.npc, config.jobs["恒山任务"].area = search("^\\s+(?:\\S+位|)恒山派第十四代弟子 ("..set.concat(var.job.search, '|')..")\\((\\w+ \\w+)\\)$", config.jobs["恒山任务"].area)
@@ -335,9 +319,9 @@ function hengshan_job_search()
 end
 
 function hengshan_job_ask_npc(room, npc)
-    message_l("info", dbg_src(2), function()
-            return "函数［ hengshan_job_ask_npc ］参数：room = "..tostring(room)..", npc = "..table.tostring(npc)
-            end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ hengshan_job_ask_npc ］参数：room = "..tostring(room)..", npc = "..table.tostring(npc))
+    end
     if table.is_empty(npc) then
         return
     end
@@ -383,9 +367,9 @@ function hengshan_job_ask_npc(room, npc)
 end
 
 function hengshan_job_rescue_npc(room, npc)
-    message_l("info", dbg_src(2), function()
-            return "函数［ hengshan_job_rescue_npc ］参数：room = "..tostring(room)..", npc = "..table.tostring(npc)
-            end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ hengshan_job_rescue_npc ］参数：room = "..tostring(room)..", npc = "..table.tostring(npc))
+    end
     if var.job.num[npc[1]] == 0 then
         if wait_line("look", 30, nil, nil, "^> $") == false then
             return -1
@@ -432,9 +416,9 @@ function hengshan_job_rescue_npc(room, npc)
 end
 
 function hengshan_job_order_npc(room, npc)
-    message_l("info", dbg_src(2), function()
-            return "函数［ hengshan_job_order_npc ］参数：room = "..tostring(room)..", npc = "..table.tostring(npc)
-            end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ hengshan_job_order_npc ］参数：room = "..tostring(room)..", npc = "..table.tostring(npc))
+    end
     if var.job.num[npc[1]] == 0 then
         if var.job.retry == nil then
             var.job.retry = true
@@ -490,9 +474,9 @@ function hengshan_job_order_npc(room, npc)
 end
 
 function hengshan_job_next_info(room, npc)
-    message_l("info", dbg_src(2), function()
-        return "函数［ hengshan_job_next_info ］参数：room = "..tostring(room)..", npc = "..table.tostring(npc)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ hengshan_job_next_info ］参数：room = "..tostring(room)..", npc = "..table.tostring(npc))
+    end
     if var.job.num[npc[1]] == 0 then
         if var.job.retry == nil then
             var.job.retry = true
@@ -529,15 +513,13 @@ function hengshan_job_next_info(room, npc)
 end
 
 function hengshan_job_separate_npc(room, npc)
-    message_l("info", dbg_src(2), function()
-        return "函数［ hengshan_job_separate_npc ］参数：room = "..tostring(room)..", npc = "..table.tostring(npc)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ hengshan_job_separate_npc ］参数：room = "..tostring(room)..", npc = "..table.tostring(npc))
+    end
 end
 
 function hengshan_job_one_step()
-    message_l("info", dbg_src(2), function()
-        return "函数［ hengshan_job_one_step ］"
-    end)
+    message("info",dbg_src(2), "函数［ hengshan_job_one_step ］")
     local rc = one_step()
     if rc ~= 0 then
         return -1

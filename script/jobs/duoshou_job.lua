@@ -48,9 +48,7 @@ end
 --===========================================================================
 -- 主任务函数
 function duoshou_job()
-    message_l("info", dbg_src(2), function()
-        return "函数［ duoshou_job ］"
-    end)
+    message("info",dbg_src(2), "函数［ duoshou_job ］")
     automation.idle = false
     var.job = var.job or { name = "夺兽任务" }
     var.job.statistics = var.job.statistics or { name = "夺兽任务" }
@@ -79,9 +77,9 @@ function duoshou_job()
 end
 
 function duoshou_job_return(rc)
-    message_l("info", dbg_src(2), function()
-        return "函数［ duoshou_job_return ］参数：rc = "..tostring(rc)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ duoshou_job_return ］参数：rc = "..tostring(rc))
+    end
     if var.job == nil then return rc end
     trigger.disable_group("duoshou_job")
     config.jobs["夺兽任务"].dest_room_name = nil
@@ -104,9 +102,7 @@ end
 
 -- ============ Phase 1: 任务获取 ============
 function duoshou_job_p1()
-    message_l("info", dbg_src(2), function()
-        return "函数［ duoshou_job_p1 ］"
-    end)
+    message("info",dbg_src(2), "函数［ duoshou_job_p1 ］")
 
     local rc = duoshou_go_tanzi()
     if rc ~= 0 then return rc end
@@ -160,9 +156,7 @@ end
 
 -- ============ Phase 2: 搜索偷猎者并战斗（修改部分） ============
 function duoshou_job_p2()
-    message_l("info", dbg_src(2), function()
-        return "函数［ duoshou_job_p2 ］"
-    end)
+    message("info",dbg_src(2), "函数［ duoshou_job_p2 ］")
 
     local dest_core = config.jobs["夺兽任务"].dest_room_name
     local center_rooms = {}
@@ -339,9 +333,7 @@ end
 
 -- ============ Phase 3: 交付任务 ============
 function duoshou_job_p3()
-    message_l("info", dbg_src(2), function()
-        return "函数［ duoshou_job_p3 ］"
-    end)
+    message("info",dbg_src(2), "函数［ duoshou_job_p3 ］")
 
     if env.current.id[1] ~= 2734 then
         local rc = go(2734)
@@ -377,9 +369,7 @@ end
 
 -- ============ Phase 4: 任务失败 ============
 function duoshou_job_p4()
-    message_l("info", dbg_src(2), function()
-        return "函数［ duoshou_job_p4 ］"
-    end)
+    message("info",dbg_src(2), "函数［ duoshou_job_p4 ］")
 
     local rc = duoshou_go_tanzi()
     if rc ~= 0 then return rc end
@@ -412,9 +402,7 @@ end
 
 -- ============ 辅助函数 ============
 function duoshou_go_tanzi()
-    message_l("info", dbg_src(2), function()
-        return "函数［ duoshou_go_tanzi ］"
-    end)
+    message("info",dbg_src(2), "函数［ duoshou_go_tanzi ］")
     if env.current.id[1] ~= 2713 then
         return go(2713)
     else

@@ -108,6 +108,7 @@ local maze = {
 local path_cache = {}
 local path_cache_keys = {}
 local PATH_CACHE_MAX = 512
+local path_cache_version = nil
 
 local zone_keys_sorted_cache = nil
 
@@ -130,7 +131,13 @@ local function path_cache_put(key, path)
 end
 
 function get_path(src, dst)
-    local cache_key = tostring(src).."_"..tostring(dst).."_"..tostring(map_version or 0)
+    local version = map_version or 0
+    if path_cache_version ~= version then
+        path_cache = {}
+        path_cache_keys = {}
+        path_cache_version = version
+    end
+    local cache_key = tostring(src).."_"..tostring(dst).."_"..tostring(version)
     local cached = path_cache[cache_key]
     if cached ~= nil then
         return table.deepcopy(cached)
@@ -256,9 +263,9 @@ function get_multipath(src, dst)
 end
 
 function gonext(mode)
-    message_l("info", dbg_src(2), function()
-        return "函数［ gonext ］参数："..tostring(mode)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ gonext ］参数："..tostring(mode))
+    end
     if var.go == nil then
         show("未知目的地", "red")
         return -1
@@ -296,9 +303,9 @@ function gonext(mode)
 end
 
 function go(dst, mode)
-    message_l("info", dbg_src(2), function()
-        return "函数［ go ］参数：dst = "..tostring(dst)..", mode = "..tostring(mode)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ go ］参数：dst = "..tostring(dst)..", mode = "..tostring(mode))
+    end
     var.go = var.go or {}
     if var.go.thread ~= nil and coroutine.status(var.go.thread) == "dead" then
         trigger.delete_group("go")
@@ -345,9 +352,9 @@ function go(dst, mode)
 end
 
 function go_return(rc, msg)
-    message_l("info", dbg_src(2), function()
-        return "函数［ go_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ go_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg))
+    end
     if var.go == nil then
         return rc,msg
     end
@@ -375,9 +382,7 @@ function go_return(rc, msg)
 end
 
 function go_relocate(retry)
-    message_l("info", dbg_src(2), function()
-        return "函数［ go_relocate ］"
-    end)
+    message("info",dbg_src(2), "函数［ go_relocate ］")
     retry = retry or (var.go ~= nil and var.go.relocate_retry or 0)
     if var.go ~= nil then
         var.go.relocate_retry = retry
@@ -439,9 +444,7 @@ function go_relocate(retry)
 end
 
 function go_move()
-    message_l("info", dbg_src(2), function()
-        return "函数［ go_move ］"
-    end)
+    message("info",dbg_src(2), "函数［ go_move ］")
     local rc
     while var.go.pause ~= nil do
         if var.go.pause() ~= 0 then
@@ -539,9 +542,7 @@ function go_move()
 end
 
 function go_exec(current_id)
-    message_l("info", dbg_src(2), function()
-        return "函数［ go_exec ］"
-    end)
+    message("info",dbg_src(2), "函数［ go_exec ］")
     if current_id == nil or var.go.path[current_id] == nil then
         return go_move()
     end
@@ -681,9 +682,9 @@ function go_exec(current_id)
 end
 
 function parse(dst)
-    message_l("info", dbg_src(2), function()
-        return "函数［ parse ］参数：dst = "..tostring(dst)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ parse ］参数：dst = "..tostring(dst))
+    end
     if type(dst) == "table" then
         return table.deepcopy(dst)
     elseif type(dst) == "number" or string.find(dst, "^%d+$") then

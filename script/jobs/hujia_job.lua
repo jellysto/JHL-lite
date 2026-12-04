@@ -55,9 +55,7 @@ function hujia_enemy_esc()
 end
 
 function hujia_job()
-    message_l("info", dbg_src(2), function()
-        return "函数［ hujia_job ］"
-    end)
+    message("info",dbg_src(2), "函数［ hujia_job ］")
     automation.idle = false
     var.job = var.job or { name = "胡家任务" }
     var.job.statistics = var.job.statistics or { name = "胡家任务" }
@@ -86,9 +84,9 @@ function hujia_job()
 end
 
 function hujia_job_return(rc)
-    message_l("info", dbg_src(2), function()
-        return "函数［ hujia_job_return ］参数：rc = "..tostring(rc)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ hujia_job_return ］参数：rc = "..tostring(rc))
+    end
     if var.job == nil then return rc end
     trigger.disable_group("hujia_job")
     config.jobs["胡家任务"].rank = nil
@@ -108,9 +106,7 @@ function hujia_job_return(rc)
 end
 
 function hujia_job_p1()
-    message_l("info", dbg_src(2), function()
-        return "函数［ hujia_job_p1 ］"
-    end)
+    message("info",dbg_src(2), "函数［ hujia_job_p1 ］")
 
     local rc = hujia_go_pingsi()
     if rc == 2 then
@@ -180,9 +176,7 @@ function hujia_job_p1()
 end
 
 function hujia_job_p2()
-    message_l("info", dbg_src(2), function()
-        return "函数［ hujia_job_p2 ］"
-    end)
+    message("info",dbg_src(2), "函数［ hujia_job_p2 ］")
     local job = config.jobs["胡家任务"]
 
     if job.rank == 1 then
@@ -437,9 +431,7 @@ function hujia_chase_kill(id, npc_name)
 end
 
 function hujia_job_p3()
-    message_l("info", dbg_src(2), function()
-        return "函数［ hujia_job_p3 ］"
-    end)
+    message("info",dbg_src(2), "函数［ hujia_job_p3 ］")
     trigger.disable("hujia_enemy_esc")
     local rc = hujia_go_pingsi()
     if rc == 2 then
@@ -485,9 +477,7 @@ function hujia_job_p3()
 end
 
 function hujia_job_p4()
-    message_l("info", dbg_src(2), function()
-        return "函数［ hujia_job_p4 ］"
-    end)
+    message("info",dbg_src(2), "函数［ hujia_job_p4 ］")
     trigger.disable("hujia_enemy_esc")
     config.jobs["胡家任务"].pingsi_not_found_count = 0
     config.jobs["胡家任务"].search_retry_count = 0

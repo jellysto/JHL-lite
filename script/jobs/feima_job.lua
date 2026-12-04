@@ -48,9 +48,7 @@ function disable_feima_job()
 end
 
 function feima_job()
-    message_l("info", dbg_src(2), function()
-        return "函数［ feima_job ］"
-    end)
+    message("info",dbg_src(2), "函数［ feima_job ］")
     automation.idle = false
     var.job = var.job or { name = "飞马镖局" }
     var.job.statistics = var.job.statistics or { name = "飞马镖局" }
@@ -83,9 +81,9 @@ function feima_job()
 end
 
 function feima_job_return(rc)
-    message_l("info", dbg_src(2), function()
-        return "函数［ feima_job_return ］参数："..tostring(rc)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ feima_job_return ］参数："..tostring(rc))
+    end
     if var.job == nil then
         return rc
     end
@@ -106,9 +104,7 @@ function feima_job_return(rc)
 end
 
 function feima_job_p1()
-    message_l("info", dbg_src(2), function()
-        return "函数［ feima_job_p1 ］"
-    end)
+    message("info",dbg_src(2), "函数［ feima_job_p1 ］")
     local rc = feima_job_go_maxingkong()
     if rc ~= nil then
         return rc
@@ -117,9 +113,7 @@ function feima_job_p1()
 end
 
 function feima_job_p2()
-    message_l("info", dbg_src(2), function()
-        return "函数［ feima_job_p2 ］"
-    end)
+    message("info",dbg_src(2), "函数［ feima_job_p2 ］")
     local rc,msg = feima_job_go_biaoche()
     if rc ~= nil then
         return rc
@@ -188,9 +182,7 @@ function feima_job_p2()
 end
 
 function feima_job_p3()
-    message_l("info", dbg_src(2), function()
-        return "函数［ feima_job_p3 ］"
-    end)
+    message("info",dbg_src(2), "函数［ feima_job_p3 ］")
     local rc = feima_job_go_maxingkong()
     if rc == nil then
         return feima_job_settle()
@@ -225,9 +217,7 @@ local function feima_wait_thread_suspend(timeout)
 end
 
 function feima_job_p4()
-    message_l("info", dbg_src(2), function()
-        return "函数［ feima_job_p4 ］"
-    end)
+    message("info",dbg_src(2), "函数［ feima_job_p4 ］")
     if var.job ~= nil then
         if var.job.thread_suspend == false and automation.skill ~= nil then
             run("set 中断事件")
@@ -261,9 +251,7 @@ function feima_job_wait_sub_thread_break()
 end
 
 function feima_job_go_maxingkong()
-    message_l("info", dbg_src(2), function()
-        return "函数［ feima_job_go_maxingkong ］"
-    end)
+    message("info",dbg_src(2), "函数［ feima_job_go_maxingkong ］")
     if env.current.id[1] ~= 2921 then
         var.job.statistics.begin_time = var.job.statistics.begin_time or time.epoch()
         local rc = go(2921)
@@ -275,9 +263,7 @@ function feima_job_go_maxingkong()
 end
 
 function feima_job_aquire()
-    message_l("info", dbg_src(2), function()
-        return "函数［ feima_job_aquire ］"
-    end)
+    message("info",dbg_src(2), "函数［ feima_job_aquire ］")
     local l = wait_line("ask ma xingkong about 押镖",
                         30, nil, nil,
                         "^你向马行空打听有关「押镖」的消息。$|"..
@@ -310,9 +296,7 @@ function feima_job_aquire()
 end
 
 function feima_job_go_biaoche()
-    message_l("info", dbg_src(2), function()
-        return "函数［ feima_job_go_biaoche ］"
-    end)
+    message("info",dbg_src(2), "函数［ feima_job_go_biaoche ］")
     if config.jobs["飞马镖局"].biaoche == nil then
         config.jobs["飞马镖局"].phase = phase["任务放弃"]
         return feima_job_p4()
@@ -329,9 +313,7 @@ function feima_job_go_biaoche()
 end
 
 function feima_job_check_biaoche()
-    message_l("info", dbg_src(2), function()
-        return "函数［ feima_job_check_biaoche ］"
-    end)
+    message("info",dbg_src(2), "函数［ feima_job_check_biaoche ］")
     if config.jobs["飞马镖局"].dest == nil then
         local l = wait_line("check",
                             30, nil, nil,
@@ -353,9 +335,7 @@ function feima_job_check_biaoche()
 end
 
 function feima_job_ganche()
-    message_l("info", dbg_src(2), function()
-        return "函数［ feima_job_ganche ］"
-    end)
+    message("info",dbg_src(2), "函数［ feima_job_ganche ］")
     if config.jobs["飞马镖局"].path[config.jobs["飞马镖局"].biaoche].next == nil then
         return
     end
@@ -469,9 +449,7 @@ function feima_job_ganche()
 end
 
 function feima_job_get_dir()
-    message_l("info", dbg_src(2), function()
-        return "函数［ feima_job_get_dir ］"
-    end)
+    message("info",dbg_src(2), "函数［ feima_job_get_dir ］")
     local dir = config.jobs["飞马镖局"].path[config.jobs["飞马镖局"].path[config.jobs["飞马镖局"].biaoche].next].step
     local l
     if dir == "yell boat;enter" then
@@ -537,9 +515,7 @@ function feima_job_get_dir()
 end
 
 function feima_job_post_ganche()
-    message_l("info", dbg_src(2), function()
-        return "函数［ feima_job_post_ganche ］"
-    end)
+    message("info",dbg_src(2), "函数［ feima_job_post_ganche ］")
     local rc
     if config.jobs["飞马镖局"].phase == phase["任务结算"] then
         if var.job.enemy.count > 0 or var.job.addenemy.count > 0 then
@@ -573,9 +549,7 @@ function feima_job_post_ganche()
 end
 
 function feima_job_kill_enemy()
-    message_l("info", dbg_src(2), function()
-        return "函数［ feima_job_kill_enemy ］"
-    end)
+    message("info",dbg_src(2), "函数［ feima_job_kill_enemy ］")
     if var.job.enemy.count > 0 or var.job.addenemy.count > 0 then
         local rc = fight()
         if rc < 0 then
@@ -610,9 +584,7 @@ function feima_job_kill_enemy()
 end
 
 function feima_job_arrive()
-    message_l("info", dbg_src(2), function()
-        return "函数［ feima_job_arrive ］"
-    end)
+    message("info",dbg_src(2), "函数［ feima_job_arrive ］")
     jia_min()
     timer.add("feima_job_wait_timeout", 10, "config.jobs['飞马镖局'].phase = "..tostring(phase["任务放弃"]), "feima_job", {Enable=true, OneShot=true})
     local deadline = time.epoch() + 10 * 1000
@@ -644,9 +616,7 @@ function feima_job_arrive()
 end
 
 function feima_job_settle()
-    message_l("info", dbg_src(2), function()
-        return "函数［ feima_job_settle ］"
-    end)
+    message("info",dbg_src(2), "函数［ feima_job_settle ］")
     local l = wait_line("ask ma xingkong about 完成",
                         30, nil, nil,
                         "^你向马行空打听有关「完成」的消息。$|"..
@@ -691,9 +661,7 @@ function feima_job_settle()
 end
 
 function feima_job_abandon_job()
-    message_l("info", dbg_src(2), function()
-        return "函数［ feima_job_abandon_job ］"
-    end)
+    message("info",dbg_src(2), "函数［ feima_job_abandon_job ］")
     local l = wait_line("ask ma xingkong about 放弃",
                         30, nil, nil,
                         "^你向马行空打听有关「放弃」的消息。$|"..
@@ -740,9 +708,7 @@ function feima_job_abandon_job()
 end
 
 function feima_job_start_sub_thread()
-    message_l("info", dbg_src(2), function()
-        return "函数［ feima_job_start_sub_thread ］"
-    end)
+    message("info",dbg_src(2), "函数［ feima_job_start_sub_thread ］")
     var.job.thread = var.job.thread or coroutine.running()
     if config.jobs["飞马镖局"].phase >= phase["任务结算"] then
         if var.job ~= nil then
@@ -799,9 +765,7 @@ function feima_job_start_sub_thread()
 end
 
 function feima_job_pause_sub_thread()
-    message_l("info", dbg_src(2), function()
-        return "函数［ feima_job_pause_sub_thread ］"
-    end)
+    message("info",dbg_src(2), "函数［ feima_job_pause_sub_thread ］")
     var.move = true
     var.job.thread_suspend = true
     coroutine.yield()
@@ -809,9 +773,7 @@ function feima_job_pause_sub_thread()
 end
 
 function feima_job_dazuo()
-    message_l("info", dbg_src(2), function()
-        return "函数［ feima_job_dazuo ］"
-    end)
+    message("info",dbg_src(2), "函数［ feima_job_dazuo ］")
     local target = state.nl_max * 2 - 1
     local _,_,base = dazuo_analysis(target)
     local dismiss
@@ -864,9 +826,7 @@ function feima_job_dazuo()
 end
 
 function feima_job_full_skill()
-    message_l("info", dbg_src(2), function()
-        return "函数［ feima_job_full_skill ］"
-    end)
+    message("info",dbg_src(2), "函数［ feima_job_full_skill ］")
     if var.job.skill == false then
         return 0
     end

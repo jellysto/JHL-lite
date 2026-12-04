@@ -413,9 +413,7 @@ local function yapu_clear_target()
 end
 
 function yapu_job_p1()
-    message_l("info", dbg_src(2), function()
-        return "函数［ yapu_job_p1 ］"
-    end)
+    message("info",dbg_src(2), "函数［ yapu_job_p1 ］")
     local job = config.jobs["哑仆任务"]
     if env.current.id[1] ~= YAPU_ROOM then
         local mode = (jiading_present() == true or job.real_name ~= nil) and "walk" or nil
@@ -495,9 +493,7 @@ function yapu_job_p1()
 end
 
 function yapu_job_p2()
-    message_l("info", dbg_src(2), function()
-        return "函数［ yapu_job_p2 ］"
-    end)
+    message("info",dbg_src(2), "函数［ yapu_job_p2 ］")
     local job = config.jobs["哑仆任务"]
     if job.begin_time == nil then
         job.begin_time = time.epoch()
@@ -576,9 +572,7 @@ function yapu_job_p2()
 end
 
 function yapu_job_p3()
-    message_l("info", dbg_src(2), function()
-        return "函数［ yapu_job_p3 ］"
-    end)
+    message("info",dbg_src(2), "函数［ yapu_job_p3 ］")
     if env.current.id[1] ~= YAPU_ROOM then
         local rc = go(YAPU_ROOM)
         if rc ~= 0 then return rc end
@@ -618,9 +612,7 @@ function yapu_job_p3()
 end
 
 function yapu_job_p4()
-    message_l("info", dbg_src(2), function()
-        return "函数［ yapu_job_p4 ］"
-    end)
+    message("info",dbg_src(2), "函数［ yapu_job_p4 ］")
     if env.current.id[1] ~= YAPU_ROOM then
         local rc = go(YAPU_ROOM, "walk")
         if rc ~= 0 then return rc end
@@ -665,9 +657,7 @@ function yapu_job_p4()
 end
 
 function yapu_job()
-    message_l("info", dbg_src(2), function()
-        return "函数［ yapu_job ］"
-    end)
+    message("info",dbg_src(2), "函数［ yapu_job ］")
     automation.idle = false
     var.job = var.job or { name = "哑仆任务" }
     var.job.statistics = var.job.statistics or { name = "哑仆任务" }
@@ -696,9 +686,9 @@ function yapu_job()
 end
 
 function yapu_job_return(rc)
-    message_l("info", dbg_src(2), function()
-        return "函数［ yapu_job_return ］参数：rc = " .. tostring(rc)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ yapu_job_return ］参数：rc = " .. tostring(rc))
+    end
     if var.job == nil then return rc end
     trigger.delete_group("yapu_fight")
     yapu_reset_fields()

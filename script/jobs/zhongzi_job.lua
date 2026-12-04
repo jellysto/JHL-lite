@@ -39,9 +39,7 @@ end
 --===========================================================================
 -- 主任务函数
 function zhongzi_job()
-    message_l("info", dbg_src(2), function()
-        return "函数［ zhongzi_job ］"
-    end)
+    message("info",dbg_src(2), "函数［ zhongzi_job ］")
     automation.idle = false
     var.job = var.job or { name = "种子任务" }
     var.job.statistics = var.job.statistics or { name = "种子任务" }
@@ -70,9 +68,9 @@ function zhongzi_job()
 end
 
 function zhongzi_job_return(rc)
-    message_l("info", dbg_src(2), function()
-        return "函数［ zhongzi_job_return ］参数：rc = "..tostring(rc)
-    end)
+    if global.debug.level >= 1 then
+        message("info",dbg_src(2), "函数［ zhongzi_job_return ］参数：rc = "..tostring(rc))
+    end
     if var.job == nil then return rc end
     trigger.disable_group("zhongzi_job")
     config.jobs["种子任务"].dest            = nil
@@ -95,9 +93,7 @@ end
 
 -- ============ Phase 1: 任务获取 ============
 function zhongzi_job_p1()
-    message_l("info", dbg_src(2), function()
-        return "函数［ zhongzi_job_p1 ］"
-    end)
+    message("info",dbg_src(2), "函数［ zhongzi_job_p1 ］")
 
     local rc = zhongzi_go_ban()
     if rc ~= 0 then return rc end
@@ -188,9 +184,7 @@ end
 
 -- ============ Phase 2: 搜索并战斗 NPC ============
 function zhongzi_job_p2()
-    message_l("info", dbg_src(2), function()
-        return "函数［ zhongzi_job_p2 ］"
-    end)
+    message("info",dbg_src(2), "函数［ zhongzi_job_p2 ］")
 
     local dest_core = config.jobs["种子任务"].dest_room_name
     if not dest_core then
@@ -368,9 +362,7 @@ end
 
 -- ============ Phase 3: 交付任务 ============
 function zhongzi_job_p3()
-    message_l("info", dbg_src(2), function()
-        return "函数［ zhongzi_job_p3 ］"
-    end)
+    message("info",dbg_src(2), "函数［ zhongzi_job_p3 ］")
 
     local rc = zhongzi_go_ban()
     if rc ~= 0 then return rc end
@@ -406,9 +398,7 @@ end
 
 -- ============ Phase 4: 任务失败 ============
 function zhongzi_job_p4()
-    message_l("info", dbg_src(2), function()
-        return "函数［ zhongzi_job_p4 ］"
-    end)
+    message("info",dbg_src(2), "函数［ zhongzi_job_p4 ］")
 
     local rc = zhongzi_go_ban()
     if rc ~= 0 then return rc end
@@ -445,9 +435,7 @@ end
 
 -- ============ 辅助函数 ============
 function zhongzi_go_ban()
-    message_l("info", dbg_src(2), function()
-        return "函数［ zhongzi_go_ban ］"
-    end)
+    message("info",dbg_src(2), "函数［ zhongzi_go_ban ］")
     if env.current.id[1] ~= 2893 then
         return go(2893)
     else
