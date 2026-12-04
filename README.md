@@ -284,7 +284,9 @@ tar xf Mudlet-<version>-linux-x64.AppImage.tar
 
 下载清单（每个版本均保留下载链接，下载后文件名即版本号）：
 
-- [v2.0](https://github.com/jellysto/JHL/archive/refs/tags/v2.0.zip) — 当前版本（CPU 优化版），文件名 `v2.0.zip`
+- [v2.1](https://github.com/jellysto/JHL/archive/refs/tags/v2.1.zip) — 当前版本（CPU 优化版，控制台缓冲下调），文件名 `v2.1.zip`
+
+- [v2.0](https://github.com/jellysto/JHL/archive/refs/tags/v2.0.zip) — CPU 优化版，文件名 `v2.0.zip`
 
 - [v1.5](https://github.com/jellysto/JHL/archive/refs/tags/v1.5.zip) — CPU 优化前基线，文件名 `v1.5.zip`
 
@@ -481,7 +483,9 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具。
 
 ## 近期修复记录
 
-> 2026-12-04：控制台缓冲区上限下调以节省内存。
+> 2026-12-04：新增版本标签 v2.1、控制台缓冲区上限下调以节省内存。
+
+- **新增版本标签 v2.1**：当前版本（含控制台缓冲区下调）定义为 v2.1，两仓库均在最新提交上打 annotated tag 并推送远端；下载清单顶部追加 v2.1 行，v2.0 行的"当前版本"表述随之移除。此后旧版本 v2.0 / v1.5 下载链接继续保留。
 
 - **控制台缓冲区上限下调**：`client.lua` 的 `minimal_resources()` 中 `setConsoleBufferSize(5000, 500)` 改为 `(3000, 300)`，降低每个账号控制台的滚动缓冲上限（batch 仍为 10% 比例）。按 Mudlet 4.15.1 `TBuffer` 结构（每字符一个约 48 字节的 `TChar`）估算，单 console 由约 14 MB 降至约 9 MB；3 开 × 每开 3 账号共 9 个 console 合计省约 35~50 MB。脚本仅用 `get_lines(-1)` / `get_lines(-3)`，3000 行仍远够用，无功能影响。
 
