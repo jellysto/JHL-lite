@@ -63,11 +63,11 @@ function ljw(s, n)
 end
 
 function stat_row(cols)
-    local s = ""
-    for _,c in ipairs(cols) do
-        s = s..ljw(c[1], c[2])
+    local parts = {}
+    for i,c in ipairs(cols) do
+        parts[i] = ljw(c[1], c[2])
     end
-    return trim_tail(s)
+    return trim_tail(table.concat(parts))
 end
 
 function statistics_summary(list)

@@ -232,7 +232,7 @@ function set.eq(a, b)
             return false
         end
     end
-    if #table.keys(s) + #s > 0 then
+    if next(s) ~= nil then
         return false
     else
         return true
@@ -252,7 +252,7 @@ function set.lt(a, b)
             return false
         end
     end
-    if #table.keys(s) + #s > 0 then
+    if next(s) ~= nil then
         return true
     else
         return false

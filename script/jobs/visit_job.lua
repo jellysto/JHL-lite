@@ -478,8 +478,7 @@ end
 
 function get_room_ids_by_area(area_name)
     local zone = map_attr.zone[area_name] or area_name
-    local all_rooms = table.index(map)
-    return get_room_id_by_zones({zone}, all_rooms)
+    return table.copy(map_index_get().zone[zone] or {})
 end
 
 config.jobs["寻访任务"].func = visit_job

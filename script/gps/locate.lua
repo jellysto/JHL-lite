@@ -536,9 +536,10 @@ function get_room_id_by_roomsfrom(roomsfrom, rooms, dir)
     if rooms == nil then
         rooms = table.index(map)
     end
+    local rooms_key = set.tokey(rooms)
     for _,v in ipairs(roomsfrom) do
         for i,j in pairs(map[v].links) do
-            if set.has(rooms, j) == true then
+            if rooms_key[j] == true then
                 i = regular_dir(i)
                 if i ~= false then
                     if dir == nil then
@@ -562,9 +563,10 @@ function get_room_id_by_roomsto(roomsto, rooms, dir)
     if rooms == nil then
         rooms = table.index(map)
     end
+    local roomsto_key = set.tokey(roomsto)
     for _,v in ipairs(rooms) do
         for i,j in pairs(map[v].links) do
-            if set.has(roomsto, j) == true then
+            if roomsto_key[j] == true then
                 i = regular_dir(i)
                 if i ~= false then
                     if dir == nil or dir == i then

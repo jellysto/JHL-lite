@@ -15,6 +15,29 @@ if #triggers.fire == 0 then
     end
 end
 
+local names_pool = {}
+
+local function acquire_names(order)
+    local bucket = names_pool[order]
+    local names = bucket ~= nil and table.remove(bucket) or nil
+    if names == nil then
+        return {}
+    end
+    for i = #names, 1, -1 do
+        names[i] = nil
+    end
+    return names
+end
+
+local function release_names(order, names)
+    local bucket = names_pool[order]
+    if bucket == nil then
+        bucket = {}
+        names_pool[order] = bucket
+    end
+    bucket[#bucket + 1] = names
+end
+
 local function seq_rebuild()
     triggers.seq = {}
     triggers.dead = {}
@@ -134,12 +157,12 @@ function trigger_process(text)
     for order=1,100 do
         local seq = triggers.seq[order]
         if seq ~= nil then
-            local names = {}
+            local names = acquire_names(order)
             for i=1,#seq do
                 local name = seq[i]
                 local t = name ~= false and triggers[name] or nil
                 if t ~= nil and t.options.Enable == true then
-                    set.append(names, name)
+                    names[#names + 1] = name
                 end
             end
             for i=1,#names do
@@ -147,12 +170,14 @@ function trigger_process(text)
                 triggers.update = false
                 if trigger_process_exec(name, text, cache) == true then
                     triggers.update = true
+                    release_names(order, names)
                     trigger_process_pending()
                     return true
                 end
                 triggers.update = true
                 trigger_process_pending()
             end
+            release_names(order, names)
         end
     end
     return true
