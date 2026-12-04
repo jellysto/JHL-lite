@@ -282,9 +282,11 @@ tar xf Mudlet-<version>-linux-x64.AppImage.tar
 
 #### 机器人配置
 
-下载清单（每个版本均保留 tag 归档链接；GitHub 实际文件名由服务端生成，通常为 `JHL-<版本号>.zip`，如 `JHL-3.1.zip`，并非固定的 `v3.1.zip`，需要固定名称可在下载后重命名）：
+下载清单（每个版本均保留 tag 归档链接；GitHub 实际文件名由服务端生成，通常为 `JHL-<版本号>.zip`，如 `JHL-3.2.zip`，并非固定的 `v3.2.zip`，需要固定名称可在下载后重命名）：
 
-- [v3.1](https://github.com/jellysto/JHL/archive/refs/tags/v3.1.zip) — 当前版本（等待路径加固、状态清理与统计口径修正），tag `v3.1`
+- [v3.2](https://github.com/jellysto/JHL/archive/refs/tags/v3.2.zip) — 当前版本（低风险 CPU/内存优化，保持 v3.1 的 GPS 行为），tag `v3.2`
+
+- [v3.1](https://github.com/jellysto/JHL/archive/refs/tags/v3.1.zip) — 上一版本（等待路径加固、状态清理与统计口径修正），tag `v3.1`
 
 - [v3.0](https://github.com/jellysto/JHL/archive/refs/tags/v3.0.zip) — 上一版本（触发器顺序修正与热路径优化），tag `v3.0`
 
@@ -487,9 +489,11 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具。
 
 ## 近期修复记录
 
-> 2026-12-04：v3.1 发布（等待路径加固、状态清理与统计口径修正）、v3.0 发布（触发器同优先级顺序修正与热路径优化）、v2.1 发布（控制台缓冲区上限下调以节省内存）。
+> 2026-12-04：v3.2 发布（低风险 CPU/内存优化，保持 v3.1 的 GPS 行为）、v3.1 发布（等待路径加固、状态清理与统计口径修正）、v3.0 发布（触发器同优先级顺序修正与热路径优化）、v2.1 发布（控制台缓冲区上限下调以节省内存）。
 
-- **v3.1 发布**：当前版本定义为 v3.1，annotated tag 已推送；下载清单新增 v3.1 链接。修复灵鹫任务 `wait_line` 布尔索引、飞马三处无超时等待、`wait_line_resume` 定时器堆积、龙象破障 `var.job` 占用与清理、`string.split` / `set.combine` 边界死循环、藏经阁/摸金触发器回调缺陷，并统一统计清空与淘汰口径。
+- **v3.2 发布**：当前版本定义为 v3.2，annotated tag 已推送；下载清单新增 v3.2 链接。本版仅包含低风险 CPU/内存优化：将全部剩余 `message()` 调用改为 `message_l()` 惰性输出、`unique_id()` 改为固定槽位数值计数器、`reset()` 仅在行缓冲签名变化时重写 `global.tmp`、缓存 `map_attr.zone` 区域键的降序排序结果。明确保持 v3.1 的路径与地图定位语义，不包含路径缓存只读化、地图邻边索引或统计 `index.all` 等改动。
+
+- **v3.1 发布**：上一版本，定义为 v3.1，annotated tag 已推送；下载清单新增 v3.1 链接。修复灵鹫任务 `wait_line` 布尔索引、飞马三处无超时等待、`wait_line_resume` 定时器堆积、龙象破障 `var.job` 占用与清理、`string.split` / `set.combine` 边界死循环、藏经阁/摸金触发器回调缺陷，并统一统计清空与淘汰口径。
 - **v3.0 发布**：上一版本，包含触发器同优先级顺序修正、日志参数惰性化、路径缓存 FIFO 淘汰、地图倒排索引、统计次数索引与 `char.cfg` 保护收尾。
 - **v2.1 发布**：控制台缓冲区下调版本定义为 v2.1，annotated tag 已推送；下载清单新增 v2.1 链接。
 

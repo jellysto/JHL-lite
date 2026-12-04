@@ -99,7 +99,9 @@ end
 --===========================================================
 
 function zhian_job()
-    message("info", dbg_src(2), "函数［ zhian_job ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ zhian_job ］"
+    end)
     automation.idle = false
     var.job = var.job or { name = "大理治安" }
     var.job.statistics = var.job.statistics or { name = "大理治安" }
@@ -132,7 +134,9 @@ function zhian_job()
 end
 
 function zhian_job_return(rc)
-    message("info", dbg_src(2), "函数［ zhian_job_return ］参数：rc = "..tostring(rc))
+    message_l("info", dbg_src(2), function()
+        return "函数［ zhian_job_return ］参数：rc = "..tostring(rc)
+    end)
     if var.job == nil then return rc end
     trigger.disable_group("dl_zhian_job")
     statistics_append("大理治安")
@@ -141,7 +145,9 @@ function zhian_job_return(rc)
 end
 
 function zhian_job_p1()
-    message("info", dbg_src(2), "函数［ zhian_job_p1 ］参数：rc = "..tostring(rc))
+    message_l("info", dbg_src(2), function()
+        return "函数［ zhian_job_p1 ］参数：rc = "..tostring(rc)
+    end)
     automation.idle = false
     config.jobs["大理治安"].ask_dest = config.jobs["大理治安"].ask_dest or 182
     if env.current.id[1] ~= config.jobs["大理治安"].ask_dest then
@@ -219,7 +225,9 @@ function zhian_job_p1()
 end
 
 function zhian_job_p2()
-    message("info", dbg_src(2), "函数［ zhian_job_p2 ］参数：rc = "..tostring(rc))
+    message_l("info", dbg_src(2), function()
+        return "函数［ zhian_job_p2 ］参数：rc = "..tostring(rc)
+    end)
     if env.current.id[1] ~= 177 then
         local rc = go(177, "flyto")
         if rc ~= 0 then return rc end
@@ -299,7 +307,9 @@ local function try_room_target(room, on_fail)
 end
 
 function zhian_job_p3()
-    message("info", dbg_src(2), "函数［ zhian_job_p3 ］参数：rc = "..tostring(rc))
+    message_l("info", dbg_src(2), function()
+        return "函数［ zhian_job_p3 ］参数：rc = "..tostring(rc)
+    end)
 
     config.jobs["大理治安"].search_times = config.jobs["大理治安"].search_times or 0
     local rc = go(config.jobs["大理治安"].point, "flyto")
@@ -328,7 +338,9 @@ function zhian_job_p3()
 end
 
 function lost_search(id)
-    message("info", dbg_src(2), "函数［ lost_search ］参数：rc = "..tostring(rc))
+    message_l("info", dbg_src(2), function()
+        return "函数［ lost_search ］参数：rc = "..tostring(rc)
+    end)
 
     local lost_room = id
     local rooms = get_room_id_by_range(2, lost_room)
@@ -345,7 +357,9 @@ function lost_search(id)
 end
 
 function follow_target()
-    message("info", dbg_src(2), "函数［ follow_target ］参数：rc = "..tostring(rc))
+    message_l("info", dbg_src(2), function()
+        return "函数［ follow_target ］参数：rc = "..tostring(rc)
+    end)
 
     local l = wait_line("arrest " .. config.jobs["大理治安"].target_npc, 40, nil, nil, "^[> ]*人家没在惹事生非，你锁捕不了！$|".."^[> ]*你(?:喝道|高喊一声)：.+！$|".."^[> ]*这里并无此人！$|"..
                                                                                        "^[> ]*此人已经交给其他官员处理，请不要妨碍同僚执行公务！$")
@@ -396,7 +410,9 @@ function get_fail()
 end
 
 function zhian_job_p4()
-    message("info", dbg_src(2), "函数［ zhian_job_p4 ］参数：rc = "..tostring(rc))
+    message_l("info", dbg_src(2), function()
+        return "函数［ zhian_job_p4 ］参数：rc = "..tostring(rc)
+    end)
 
     if env.current.id[1] ~= 292 then
         local rc = go(292, "flyto")
@@ -420,7 +436,9 @@ function zhian_job_p4()
 end
 
 function zhian_job_p5()
-    message("info", dbg_src(2), "函数［ zhian_job_p5 ］参数：rc = "..tostring(rc))
+    message_l("info", dbg_src(2), function()
+        return "函数［ zhian_job_p5 ］参数：rc = "..tostring(rc)
+    end)
     if env.current.id[1] ~= 292 then
         local rc = go(292, "flyto")
         if rc ~= 0 then return rc end

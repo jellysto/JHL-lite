@@ -180,9 +180,18 @@ local function yapu_arm_triggers(real_name)
         "^" .. real_name .. "倒在地上，挣扎了几下就死了。$")
 end
 
+local yapu_zone_keys_cache = nil
+
+local function yapu_zone_keys()
+    if yapu_zone_keys_cache == nil then
+        yapu_zone_keys_cache = table.keys(map_attr.zone)
+        table.sort(yapu_zone_keys_cache, function(a, b) return #a > #b end)
+    end
+    return yapu_zone_keys_cache
+end
+
 local function yapu_split_region(where)
-    local keys = table.keys(map_attr.zone)
-    table.sort(keys, function(a, b) return #a > #b end)
+    local keys = yapu_zone_keys()
     for _, key in ipairs(keys) do
         local s, e = string.find(where, key, 1, true)
         if s == 1 then
@@ -404,8 +413,9 @@ local function yapu_clear_target()
 end
 
 function yapu_job_p1()
-    message("info", dbg_src(2),
-            "函数［ yapu_job_p1 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ yapu_job_p1 ］"
+    end)
     local job = config.jobs["哑仆任务"]
     if env.current.id[1] ~= YAPU_ROOM then
         local mode = (jiading_present() == true or job.real_name ~= nil) and "walk" or nil
@@ -485,8 +495,9 @@ function yapu_job_p1()
 end
 
 function yapu_job_p2()
-    message("info", dbg_src(2),
-            "函数［ yapu_job_p2 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ yapu_job_p2 ］"
+    end)
     local job = config.jobs["哑仆任务"]
     if job.begin_time == nil then
         job.begin_time = time.epoch()
@@ -565,8 +576,9 @@ function yapu_job_p2()
 end
 
 function yapu_job_p3()
-    message("info", dbg_src(2),
-            "函数［ yapu_job_p3 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ yapu_job_p3 ］"
+    end)
     if env.current.id[1] ~= YAPU_ROOM then
         local rc = go(YAPU_ROOM)
         if rc ~= 0 then return rc end
@@ -606,8 +618,9 @@ function yapu_job_p3()
 end
 
 function yapu_job_p4()
-    message("info", dbg_src(2),
-            "函数［ yapu_job_p4 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ yapu_job_p4 ］"
+    end)
     if env.current.id[1] ~= YAPU_ROOM then
         local rc = go(YAPU_ROOM, "walk")
         if rc ~= 0 then return rc end
@@ -652,8 +665,9 @@ function yapu_job_p4()
 end
 
 function yapu_job()
-    message("info", dbg_src(2),
-            "函数［ yapu_job ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ yapu_job ］"
+    end)
     automation.idle = false
     var.job = var.job or { name = "哑仆任务" }
     var.job.statistics = var.job.statistics or { name = "哑仆任务" }
@@ -682,8 +696,9 @@ function yapu_job()
 end
 
 function yapu_job_return(rc)
-    message("info", dbg_src(2),
-            "函数［ yapu_job_return ］参数：rc = " .. tostring(rc))
+    message_l("info", dbg_src(2), function()
+        return "函数［ yapu_job_return ］参数：rc = " .. tostring(rc)
+    end)
     if var.job == nil then return rc end
     trigger.delete_group("yapu_fight")
     yapu_reset_fields()

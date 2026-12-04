@@ -34,8 +34,9 @@ else
 end
 
 function songshan_job()
-    message("info", dbg_src(2),
-            "函数［ songshan_job ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ songshan_job ］"
+    end)
     automation.idle = false
     var.job = var.job or {name = "嵩山任务"}
     var.job.statistics = var.job.statistics or {name = "嵩山任务"}
@@ -63,8 +64,9 @@ function songshan_job()
 end
 
 function songshan_job_return(rc)
-    message("info", dbg_src(2),
-            "函数［ songshan_job_return ］参数：rc = "..tostring(rc))
+    message_l("info", dbg_src(2), function()
+        return "函数［ songshan_job_return ］参数：rc = "..tostring(rc)
+    end)
     if var.job == nil then
         return rc
     end
@@ -102,8 +104,9 @@ function songshan_job_return(rc)
 end
 
 function songshan_job_p1()
-    message("info", dbg_src(2),
-            "函数［ songshan_job_p1 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ songshan_job_p1 ］"
+    end)
     if profile.mole > 0 and profile.family ~= "嵩山派" then
         local rc = zero_mole()
         if rc ~= 0 then
@@ -125,8 +128,9 @@ function songshan_job_p1()
 end
 
 function songshan_job_p2()
-    message("info", dbg_src(2),
-            "函数［ songshan_job_p2 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ songshan_job_p2 ］"
+    end)
     if config.jobs["嵩山任务"].area == nil then
         config.jobs["嵩山任务"].area = songshan_job_area
     end
@@ -143,8 +147,9 @@ function songshan_job_p2()
 end
 
 function songshan_job_p3()
-    message("info", dbg_src(2),
-            "函数［ songshan_job_p3 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ songshan_job_p3 ］"
+    end)
     automation.idle = false
     map_adjust("丐帮密道", "关闭")
     local rc = songshan_job_go_zuolengchan("walk")
@@ -155,8 +160,9 @@ function songshan_job_p3()
 end
 
 function songshan_job_p4()
-    message("info", dbg_src(2),
-            "函数［ songshan_job_p4 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ songshan_job_p4 ］"
+    end)
     if recover(config.job_nl) < 0 then
         return -1
     end
@@ -179,8 +185,9 @@ function songshan_job_p4()
 end
 
 function songshan_job_p5()
-    message("info", dbg_src(2),
-            "函数［ songshan_job_p5 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ songshan_job_p5 ］"
+    end)
     local rc = songshan_job_go_zuolengchan()
     if rc ~= nil then
         return rc
@@ -196,8 +203,9 @@ function songshan_job_p5()
 end
 
 function songshan_job_go_zuolengchan(mode)
-    message("info", dbg_src(2),
-            "函数［ songshan_job_go_zuolengchan ］参数：mode = "..tostring(mode))
+    message_l("info", dbg_src(2), function()
+        return "函数［ songshan_job_go_zuolengchan ］参数：mode = "..tostring(mode)
+    end)
     if env.current.id[1] ~= 2478 then
         local rc = go(2478, mode)
         if rc ~= 0 then
@@ -208,8 +216,9 @@ function songshan_job_go_zuolengchan(mode)
 end
 
 function songshan_job_refresh()
-    message("info", dbg_src(2),
-            "函数［ songshan_job_refresh ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ songshan_job_refresh ］"
+    end)
     local l = wait_line("ask zuo lengchan about job",
                         30, nil, nil,
                         "^你向左冷禅打听有关「job」的消息。$|"..
@@ -266,8 +275,9 @@ function songshan_job_refresh()
 end
 
 function songshan_job_exec()
-    message("info", dbg_src(2),
-            "函数［ songshan_job_exec ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ songshan_job_exec ］"
+    end)
     jia_min()
     if wield(config.fight["嵩山任务"].weapon or config.fight["通用"].weapon) < 0 then
         return -1
@@ -318,8 +328,9 @@ function songshan_job_exec()
 end
 
 function songshan_job_search()
-    message("info", dbg_src(2),
-            "函数［ songshan_job_search ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ songshan_job_search ］"
+    end)
     local rc
     rc,var.job.npc,config.jobs["嵩山任务"].area = search("^\\s+(?:\\S+位|)恒山派第十四代弟子 (\\S+)\\((\\w+ \\w+)\\)$", config.jobs["嵩山任务"].area)
     if rc == -1 then
@@ -526,8 +537,9 @@ function songshan_job_arrest(room, npc)
 end
 
 function songshan_job_one_step()
-    message("info", dbg_src(2),
-            "函数［ songshan_job_one_step ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ songshan_job_one_step ］"
+    end)
     local rc = one_step()
     if rc ~= 0 then
         return -1

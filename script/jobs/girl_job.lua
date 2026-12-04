@@ -41,7 +41,9 @@ end
 
 --===========================================================================
 function girl_job()
-    message("info", dbg_src(2), "函数［ girl_job ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ girl_job ］"
+    end)
     automation.idle = false
     var.job = var.job or { name = "美女任务" }
     var.job.statistics = var.job.statistics or { name = "美女任务" }
@@ -70,7 +72,9 @@ function girl_job()
 end
 
 function girl_job_return(rc)
-    message("info", dbg_src(2), "函数［ girl_job_return ］参数：rc = "..tostring(rc))
+    message_l("info", dbg_src(2), function()
+        return "函数［ girl_job_return ］参数：rc = "..tostring(rc)
+    end)
     if var.job == nil then return rc end
     trigger.disable_group("girl_job")
     trigger.disable_group("girl_fight")
@@ -93,7 +97,9 @@ end
 
 -- ============ Phase 1: 任务获取（精简匹配） ============
 function girl_job_p1()
-    message("info", dbg_src(2), "函数［ girl_job_p1 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ girl_job_p1 ］"
+    end)
 
     local rc = girl_go_ma()
     if rc ~= 0 then return rc end
@@ -202,7 +208,9 @@ end
 
 -- ============ Phase 2: 搜索并捕获（通过 id here 获取英文 ID） ============
 function girl_job_p2()
-    message("info", dbg_src(2), "函数［ girl_job_p2 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ girl_job_p2 ］"
+    end)
     local npc_name = config.jobs["美女任务"].npc_name
     if not npc_name then return girl_job_p4() end
     map_adjust("门派接引", "禁用", "过河", "大圣", "丐帮密道", "禁用")
@@ -352,7 +360,9 @@ end
 
 -- ============ Phase 3: 交付（增加马不在和上次美女检测） ============
 function girl_job_p3()
-    message("info", dbg_src(2), "函数［ girl_job_p3 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ girl_job_p3 ］"
+    end)
     if not config.jobs["美女任务"].carry then
         show("\n未背着美女，却进入交付阶段，重新获取", "yellow")
         config.jobs["美女任务"].phase = phase["任务获取"]
@@ -398,7 +408,9 @@ end
 
 -- ============ Phase 4: 失败（按灵鹫任务模式） ============
 function girl_job_p4()
-    message("info", dbg_src(2), "函数［ girl_job_p4 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ girl_job_p4 ］"
+    end)
 
     local rc = girl_go_ma()
     if rc ~= 0 then return rc end
@@ -435,7 +447,9 @@ end
 
 -- ============ 辅助 ============
 function girl_go_ma()
-    message("info", dbg_src(2), "函数［ girl_go_ma ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ girl_go_ma ］"
+    end)
     if env.current.id[1] ~= 925 then
         return go(925)
     else

@@ -30,8 +30,9 @@ else
 end
 
 function longxiang_pozhang()
-    message("info", dbg_src(2),
-            "函数［ longxiang_pozhang ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ longxiang_pozhang ］"
+    end)
     automation.idle = false
     if var.job ~= nil and var.job.name ~= "龙象破障" then
         return -1
@@ -59,8 +60,9 @@ function longxiang_pozhang()
 end
 
 function longxiang_pozhang_return(rc)
-    message("info", dbg_src(2),
-            "函数［ longxiang_pozhang_return ］参数：rc = "..tostring(rc))
+    message_l("info", dbg_src(2), function()
+        return "函数［ longxiang_pozhang_return ］参数：rc = "..tostring(rc)
+    end)
     if var.job == nil then
         return rc
     end
@@ -72,8 +74,9 @@ function longxiang_pozhang_return(rc)
 end
 
 function longxiang_pozhang_p1()
-    message("info", dbg_src(2),
-            "函数［ longxiang_pozhang_p1 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ longxiang_pozhang_p1 ］"
+    end)
     local rc = longxiang_pozhang_go_fawang()
     if rc ~= nil then
         return rc
@@ -85,8 +88,9 @@ function longxiang_pozhang_p1()
 end
 
 function longxiang_pozhang_p2()
-    message("info", dbg_src(2),
-            "函数［ longxiang_pozhang_p2 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ longxiang_pozhang_p2 ］"
+    end)
     local rc = longxiang_pozhang_search_nenghai()
     if rc ~= nil then
         return rc
@@ -98,8 +102,9 @@ function longxiang_pozhang_p2()
 end
 
 function longxiang_pozhang_p3()
-    message("info", dbg_src(2),
-            "函数［ longxiang_pozhang_p3 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ longxiang_pozhang_p3 ］"
+    end)
     automation.idle = false
     if recover(config.job_nl) < 0 then
         return -1
@@ -108,8 +113,9 @@ function longxiang_pozhang_p3()
 end
 
 function longxiang_pozhang_go_fawang()
-    message("info", dbg_src(2),
-            "函数［ longxiang_pozhang_go_fawang ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ longxiang_pozhang_go_fawang ］"
+    end)
     if env.current.id[1] ~= 1787 then
         local rc = go(1787)
         if rc ~= 0 then
@@ -120,8 +126,9 @@ function longxiang_pozhang_go_fawang()
 end
 
 function longxiang_pozhang_refresh()
-    message("info", dbg_src(2),
-            "函数［ longxiang_pozhang_refresh ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ longxiang_pozhang_refresh ］"
+    end)
     local l = wait_line("ask jinlun fawang about 破障",
                         30, nil, nil,
                         "^你向金轮法王打听有关「破障」的消息。$|"..
@@ -192,8 +199,9 @@ function longxiang_pozhang_refresh()
 end
 
 function longxiang_pozhang_search_nenghai()
-    message("info", dbg_src(2),
-            "函数［ longxiang_pozhang_search_nenghai ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ longxiang_pozhang_search_nenghai ］"
+    end)
     local rc, npc = search("^\\s+(?:\\S+位|)苦行僧「密宗上师」能海\\(Neng hai\\)$", longxiang_pozhang_nenghai_area)
     if rc == -1 then
         return -1
@@ -241,8 +249,9 @@ function longxiang_pozhang_search_nenghai()
 end
 
 function longxiang_pozhang_kneel_nenghai()
-    message("info", dbg_src(2),
-            "函数［ longxiang_pozhang_kneel_nenghai ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ longxiang_pozhang_kneel_nenghai ］"
+    end)
     local l = wait_line("kneel",
                         30, nil, nil,
                         "^能海默默的回头看了看你，一言不发，转身离去。$|"..
@@ -294,8 +303,9 @@ function longxiang_pozhang_kneel_nenghai()
 end
 
 function longxiang_pozhang_poguan()
-    message("info", dbg_src(2),
-            "函数［ longxiang_pozhang_poguan ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ longxiang_pozhang_poguan ］"
+    end)
     local l = wait_line("xiuxing",
                         30, nil, nil,
                         "^你跪在大雪中高声朗读\\S+$|"..

@@ -73,8 +73,9 @@ end
 -- 主流程
 --============================================================
 function xuncheng_job()
-    message("info", dbg_src(2),
-            "函数［ xuncheng_job ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ xuncheng_job ］"
+    end)
     automation.idle = false
     if var.job == nil or var.job.name ~= "巡城任务" then
         var.job = { name = "巡城任务" }
@@ -105,8 +106,9 @@ function xuncheng_job()
 end
 
 function xuncheng_job_return(rc)
-    message("info", dbg_src(2),
-            "函数［ xuncheng_job_return ］参数：rc = "..tostring(rc))
+    message_l("info", dbg_src(2), function()
+        return "函数［ xuncheng_job_return ］参数：rc = "..tostring(rc)
+    end)
     xuncheng_cleanup()
     timer.delete("xuncheng_cd")
     if var.job == nil or var.job.name ~= "巡城任务" then

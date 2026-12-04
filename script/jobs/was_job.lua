@@ -96,8 +96,9 @@ end
 
 --===========================================================================
 function was_job()
-    message("info", dbg_src(2),
-            "函数［ was_job ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ was_job ］"
+    end)
     automation.idle = false
     var.job = var.job or { name = "万安寺任务" }
     var.job.statistics = var.job.statistics or { name = "万安寺任务" }
@@ -130,8 +131,9 @@ function was_job()
 end
 
 function was_job_return(rc)
-    message("info", dbg_src(2),
-            "函数［ was_job_return ］参数：rc = "..tostring(rc))
+    message_l("info", dbg_src(2), function()
+        return "函数［ was_job_return ］参数：rc = "..tostring(rc)
+    end)
     if var.job == nil then return rc end
     trigger.disable_group("was_job")
     config.jobs["万安寺任务"].faction = nil
@@ -152,8 +154,9 @@ end
 
 -- ============ Phase 1: 任务获取 ============
 function was_job_p1() 
-    message("info", dbg_src(2),
-            "函数［ was_job_p1 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ was_job_p1 ］"
+    end)
 
     local rc = was_go_yuanzhang()
     if rc ~= 0 then return rc end
@@ -261,8 +264,9 @@ end
 
 -- ============ Phase 2: 找人 ============
 function was_job_p2()
-    message("info", dbg_src(2),
-            "函数［ was_job_p2 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ was_job_p2 ］"
+    end)
     var.job.npc_name = config.jobs["万安寺任务"].npc
     var.job.npc_faction = config.jobs["万安寺任务"].faction
     var.job.npc_id = nil
@@ -381,7 +385,9 @@ end
 
 -- ============ Phase 3: 护送 + 战斗 ============
 function was_job_p3()
-    message("info", dbg_src(2), "函数［ was_job_p3 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ was_job_p3 ］"
+    end)
 
     local home = nil
     var.job.got_enemy = false
@@ -505,8 +511,9 @@ end
 
 -- ============ Phase 4: 任务完成 ============
 function was_job_p4()
-    message("info", dbg_src(2),
-            "函数［ was_job_p4 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ was_job_p4 ］"
+    end)
     if profile.mole > 0 then
         -- 修改：判断 rc ~= 0
         local rc = was_go_yuanzhang()
@@ -529,7 +536,9 @@ end
 
 -- ============ Phase 5: 任务失败 ============
 function was_job_p5()
-    message("info", dbg_src(2), "函数［ was_job_p5 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ was_job_p5 ］"
+    end)
     -- 修改：判断 rc ~= 0
     local rc = was_go_yuanzhang()
     if rc ~= 0 then return rc end
@@ -556,8 +565,9 @@ end
 -- ============ 辅助函数 ============
 -- 修改：返回 0 表示成功，非0表示失败，与 go 保持一致
 function was_go_yuanzhang()
-    message("info", dbg_src(2),
-            "函数［ was_go_yuanzhang ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ was_go_yuanzhang ］"
+    end)
     local dst
     if profile.mole > 0 then
         dst = 2582   -- 朱元璋
@@ -572,8 +582,9 @@ function was_go_yuanzhang()
 end
 
 function was_go(dst)
-    message("info", dbg_src(2),
-            "函数［ was_go ］参数：dst = "..tostring(dst))
+    message_l("info", dbg_src(2), function()
+        return "函数［ was_go ］参数：dst = "..tostring(dst)
+    end)
     if env.current.id[1] ~= dst then
         return go(dst, "walk")   -- 直接返回 go 的返回值（0成功，负数失败，1特殊状态）
     else

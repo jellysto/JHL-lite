@@ -244,15 +244,13 @@ function trigger_process_exec(name, text, cache)
 end
 
 function unique_id()
-    local id = time.epoch()
-    if global.uid[1] ~= id then
-        global.uid = { id }
-        id = tostring(id)
-    else
-        id = tostring(id)..tostring(#global.uid)
-        set.append(global.uid, 0)
+    local epoch = time.epoch()
+    if global.uid[1] ~= epoch then
+        global.uid = { epoch, 1 }
+        return tostring(epoch)
     end
-    return id
+    global.uid[2] = (global.uid[2] or 1) + 1
+    return tostring(epoch)..tostring(global.uid[2])
 end
 
 function trigger.add(name, send, group, options, order, pattern)

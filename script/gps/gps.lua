@@ -109,6 +109,16 @@ local path_cache = {}
 local path_cache_keys = {}
 local PATH_CACHE_MAX = 512
 
+local zone_keys_sorted_cache = nil
+
+local function get_zone_keys_sorted()
+    if zone_keys_sorted_cache == nil then
+        zone_keys_sorted_cache = table.keys(map_attr.zone)
+        table.sort(zone_keys_sorted_cache, function(a, b) return #a > #b end)
+    end
+    return zone_keys_sorted_cache
+end
+
 local function path_cache_put(key, path)
     if path_cache[key] == nil then
         set.append(path_cache_keys, key)
@@ -246,8 +256,9 @@ function get_multipath(src, dst)
 end
 
 function gonext(mode)
-    message("info", dbg_src(2),
-            "函数［ gonext ］参数："..tostring(mode))
+    message_l("info", dbg_src(2), function()
+        return "函数［ gonext ］参数："..tostring(mode)
+    end)
     if var.go == nil then
         show("未知目的地", "red")
         return -1
@@ -285,8 +296,9 @@ function gonext(mode)
 end
 
 function go(dst, mode)
-    message("info", dbg_src(2),
-            "函数［ go ］参数：dst = "..tostring(dst)..", mode = "..tostring(mode))
+    message_l("info", dbg_src(2), function()
+        return "函数［ go ］参数：dst = "..tostring(dst)..", mode = "..tostring(mode)
+    end)
     var.go = var.go or {}
     if var.go.thread ~= nil and coroutine.status(var.go.thread) == "dead" then
         trigger.delete_group("go")
@@ -333,8 +345,9 @@ function go(dst, mode)
 end
 
 function go_return(rc, msg)
-    message("info", dbg_src(2),
-            "函数［ go_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg))
+    message_l("info", dbg_src(2), function()
+        return "函数［ go_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg)
+    end)
     if var.go == nil then
         return rc,msg
     end
@@ -362,8 +375,9 @@ function go_return(rc, msg)
 end
 
 function go_relocate(retry)
-    message("info", dbg_src(2),
-            "函数［ go_relocate ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ go_relocate ］"
+    end)
     retry = retry or (var.go ~= nil and var.go.relocate_retry or 0)
     if var.go ~= nil then
         var.go.relocate_retry = retry
@@ -425,8 +439,9 @@ function go_relocate(retry)
 end
 
 function go_move()
-    message("info", dbg_src(2),
-            "函数［ go_move ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ go_move ］"
+    end)
     local rc
     while var.go.pause ~= nil do
         if var.go.pause() ~= 0 then
@@ -524,8 +539,9 @@ function go_move()
 end
 
 function go_exec(current_id)
-    message("info", dbg_src(2),
-            "函数［ go_exec ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ go_exec ］"
+    end)
     if current_id == nil or var.go.path[current_id] == nil then
         return go_move()
     end
@@ -665,8 +681,9 @@ function go_exec(current_id)
 end
 
 function parse(dst)
-    message("info", dbg_src(2),
-            "函数［ parse ］参数：dst = "..tostring(dst))
+    message_l("info", dbg_src(2), function()
+        return "函数［ parse ］参数：dst = "..tostring(dst)
+    end)
     if type(dst) == "table" then
         return table.deepcopy(dst)
     elseif type(dst) == "number" or string.find(dst, "^%d+$") then
@@ -678,8 +695,7 @@ function parse(dst)
         -- 2. 若原名未找到，再尝试区域前缀剥离（此处增加排序）
         if #parse_result == 0 then
             -- 获取区域键并按长度降序排序，确保 "长安城" 优先于 "长安"
-            local zone_keys = table.keys(map_attr.zone)
-            table.sort(zone_keys, function(a, b) return #a > #b end)
+            local zone_keys = get_zone_keys_sorted()
             
             for _, v in ipairs(zone_keys) do
                 if string.match(dst, "^"..v) then

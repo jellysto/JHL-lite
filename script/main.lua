@@ -171,13 +171,16 @@ automation.statistics.processing = automation.statistics.processing or {}
 collectgarbage("collect")
 
 function keepalive()
-    message("info", dbg_src(2),
-            "函数［ keepalive ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ keepalive ］"
+    end)
     timer.add("keepalive", 30, "disconnect('keepalive') disconnect()", "automation", {Enable=true, OneShot=true})
 end
 
 function init()
-    message("trace", dbg_src(2), "函数［ init ］")
+    message_l("trace", dbg_src(2), function()
+        return "函数［ init ］"
+    end)
     trigger.add("init_hide_ga", "", nil, {Enable=true, Gag=true, StopEval=true}, 40, "^> $|^设定完毕。$|^从现在起你用\\S+点内力伤敌。$")
     for attempt = 1, 20 do
         if wait_line("unset brief;jiali max;jiajin max;look;score;hp;skills;enable;prepare;set;jiajin 1;jiali none", 30, nil, 10, "^从现在起你用零点内力伤敌。$", "^> $") ~= false then
@@ -280,11 +283,18 @@ function reset(fresh)
     if automation.statistics ~= nil then
         automation.statistics.index = nil
     end
+    local buffer = global.buffer or { "" }
+    local buffer_sig = #buffer..":"..tostring(buffer[1])..":"..tostring(buffer[#buffer])
+    local buffer_file = get_work_path().."log/global.tmp"
+    local prev_buffer_sig = automation.buffer_sig
+    automation.buffer_sig = buffer_sig
     table.save(get_work_path().."log/automation.tmp", automation)
     if automation.statistics ~= nil and statistics_index ~= nil then
         automation.statistics.index = statistics_index
     end
-    table.save(get_work_path().."log/global.tmp", (global.buffer or { "" }))
+    if not io.exists(buffer_file) or prev_buffer_sig ~= buffer_sig then
+        table.save(buffer_file, buffer)
+    end
     if config.soft_reset == false then
         reset_env()
     else

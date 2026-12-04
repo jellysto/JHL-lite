@@ -69,8 +69,9 @@ end
 -- ============================================================================
 -- 主任务函数（修改：失败时重试，不结束任务）
 function yaofan_job()
-    message("info", dbg_src(2),
-            "函数［ yaofan_job ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ yaofan_job ］"
+    end)
     automation.idle = false
     var.job = var.job or { name = "要犯任务" }
     var.job.statistics = var.job.statistics or { name = "要犯任务" }
@@ -106,8 +107,9 @@ function yaofan_job()
 end
 
 function yaofan_job_return(rc)
-    message("info", dbg_src(2),
-            "函数［ yaofan_job_return ］参数：rc = " .. tostring(rc))
+    message_l("info", dbg_src(2), function()
+        return "函数［ yaofan_job_return ］参数：rc = " .. tostring(rc)
+    end)
     if var.job == nil then return rc end
     -- 重置任务状态（不再重置 attempts）
     config.jobs["要犯任务"].xianren_name = nil
@@ -130,8 +132,9 @@ end
 -- ============================================================================
 -- Phase 1: 任务获取（移除 attempts，无限重试）
 function yaofan_job_p1()
-    message("info", dbg_src(2),
-            "函数［ yaofan_job_p1 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ yaofan_job_p1 ］"
+    end)
 
     if env.current.id[1] ~= 2147 then
         local rc = go(2147)
@@ -226,8 +229,9 @@ end
 -- ============================================================================
 -- Phase 2: 任务执行（找线人 -> 获取犯人信息 -> 击杀犯人）
 function yaofan_job_p2()
-    message("info", dbg_src(2),
-            "函数［ yaofan_job_p2 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ yaofan_job_p2 ］"
+    end)
 
     local xianren_name = config.jobs["要犯任务"].xianren_name
     if not xianren_name then
@@ -412,8 +416,9 @@ end
 -- ============================================================================
 -- Phase 3: 任务完成
 function yaofan_job_p3()
-    message("info", dbg_src(2),
-            "函数［ yaofan_job_p3 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ yaofan_job_p3 ］"
+    end)
     if recover(config.job_nl) < 0 then return -1 end
     if run_score() < 0 then return -1 end
     feed("full")
@@ -425,8 +430,9 @@ end
 -- ============================================================================
 -- Phase 4: 任务失败（无限重试，直接返回 nil）
 function yaofan_job_p4()
-    message("info", dbg_src(2),
-            "函数［ yaofan_job_p4 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ yaofan_job_p4 ］"
+    end)
     if env.current.id[1] ~= 2147 then
         local rc = go(2147)
         if rc ~= 0 then return rc end

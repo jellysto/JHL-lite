@@ -254,7 +254,9 @@ local function baohu_process_fight(protect_name, npc_id, first_kill_optional)
 end
 
 function baohu_job()
-    message("info", dbg_src(2), "函数［ baohu_job ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ baohu_job ］"
+    end)
     automation.idle = false
     var.job = var.job or { name = "保护任务" }
     var.job.statistics = var.job.statistics or { name = "保护任务" }
@@ -283,7 +285,9 @@ function baohu_job()
 end
 
 function baohu_job_return(rc)
-    message("info", dbg_src(2), "函数［ baohu_job_return ］参数：rc = "..tostring(rc))
+    message_l("info", dbg_src(2), function()
+        return "函数［ baohu_job_return ］参数：rc = "..tostring(rc)
+    end)
     if var.job == nil then return rc end
     disable_baohu_fight_trigger()
     baohu_clear_state()
@@ -308,7 +312,9 @@ function baohu_job_return(rc)
 end
 
 function baohu_job_p1()
-    message("info", dbg_src(2), "函数［ baohu_job_p1 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ baohu_job_p1 ］"
+    end)
     local rc = baohu_go_huangshan()
     if rc ~= 0 then return rc end
     local l = baohu_ask_echo("job", "ask huangshan nuzi about job",
@@ -405,7 +411,9 @@ function baohu_job_p1()
 end
 
 function baohu_job_p2()
-    message("info", dbg_src(2), "函数［ baohu_job_p2 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ baohu_job_p2 ］"
+    end)
     var.baohu_officer_down = nil
     local protect_name = config.jobs["保护任务"].protect_name
     local area_rooms   = config.jobs["保护任务"].area_rooms
@@ -576,7 +584,9 @@ function baohu_job_p2()
 end
 
 function baohu_job_p3()
-    message("info", dbg_src(2), "函数［ baohu_job_p3 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ baohu_job_p3 ］"
+    end)
     local rc = baohu_go_huangshan()
     if rc ~= 0 then return rc end
     for _ = 1, MAX_RETRY do
@@ -609,7 +619,9 @@ function baohu_job_p3()
 end
 
 function baohu_job_p4()
-    message("info", dbg_src(2), "函数［ baohu_job_p4 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ baohu_job_p4 ］"
+    end)
     local rc = baohu_go_huangshan()
     if rc ~= 0 then return rc end
     local l = baohu_ask_echo("放弃", "ask huangshan nuzi about 放弃",
@@ -639,7 +651,9 @@ function baohu_job_p4()
 end
 
 function baohu_go_huangshan()
-    message("info", dbg_src(2), "函数［ baohu_go_huangshan ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ baohu_go_huangshan ］"
+    end)
     if env.current.id[1] == 2374 then return 0 end
     return go(2374)
 end

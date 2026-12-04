@@ -364,8 +364,9 @@ function locate(ids, depth)
 end
 
 function locate_return(rc)
-    message("trace", dbg_src(2),
-            "函数［ locate_return ］参数：rc = "..tostring(rc))
+    message_l("trace", dbg_src(2), function()
+        return "函数［ locate_return ］参数：rc = "..tostring(rc)
+    end)
     if rc == 0 then
         env.current.zone = {map[env.current.id[1]].zone}
         if (var.go or {}).thread == nil then
@@ -397,8 +398,9 @@ local locate_port = {
 }
 
 function locate_navigation()
-    message("trace", dbg_src(2),
-            "函数［ locate_navigation ］")
+    message_l("trace", dbg_src(2), function()
+        return "函数［ locate_navigation ］"
+    end)
     local l = wait_line("locate",
                         30, nil, nil,
                         "^你现在在((?:舟山|塘沽口|永宁港|安海港))\\S*。$|"..
@@ -421,8 +423,9 @@ function locate_navigation()
 end
 
 function locate_nextto()
-    message("trace", dbg_src(2),
-            "函数［ locate_nextto ］")
+    message_l("trace", dbg_src(2), function()
+        return "函数［ locate_nextto ］"
+    end)
     if env.nextto.name ~= "" then
         env.nextto.id = get_room_id_by_name(env.nextto.name)
         if #env.nextto.id > 1 then
@@ -598,8 +601,9 @@ function get_room_id_by_around(around, rooms)
 end
 
 function get_room_id_by_range(range, origin)
-    message("trace", dbg_src(2),
-            "函数［ get_room_id_by_range ］参数：range = "..tostring(range)..", origin = "..tostring(origin))
+    message_l("trace", dbg_src(2), function()
+        return "函数［ get_room_id_by_range ］参数：range = "..tostring(range)..", origin = "..tostring(origin)
+    end)
     if origin == nil then
         return {}
     end
@@ -670,8 +674,9 @@ function get_room_id_by_range(range, origin)
 end
 
 function get_room_id_around()
-    message("trace", dbg_src(2),
-            "函数［ get_room_id_around ］")
+    message_l("trace", dbg_src(2), function()
+        return "函数［ get_room_id_around ］"
+    end)
     local room_ids = {}
     if #env.current.id ~= 1 then
         return room_ids

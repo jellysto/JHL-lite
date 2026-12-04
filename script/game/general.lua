@@ -39,8 +39,9 @@ function verbose(level)
 end
 
 function run_i()
-    message("trace", dbg_src(2),
-            "函数［ run_i ］")
+    message_l("trace", dbg_src(2), function()
+        return "函数［ run_i ］"
+    end)
     if wait_line("i", 30, nil, 10, "^你\\(你\\)身上携带物品的别称如下\\(右方\\)：$|^目前你身上没有任何东西。$") == false then
         return -1
     else
@@ -53,8 +54,9 @@ function run_i()
 end
 
 function run_hp()
-    message("trace", dbg_src(2),
-            "函数［ run_hp ］")
+    message_l("trace", dbg_src(2), function()
+        return "函数［ run_hp ］"
+    end)
     if wait_line("hp", 30, nil, 10, "^\\s+饮水：\\s+\\d+/\\s+\\d+\\s+经验：\\s+[-\\d]+$") == false then
         return -1
     else
@@ -67,8 +69,9 @@ function run_hp()
 end
 
 function run_score()
-    message("trace", dbg_src(2),
-            "函数［ run_score ］")
+    message_l("trace", dbg_src(2), function()
+        return "函数［ run_score ］"
+    end)
     if wait_line("score", 30, {Gag=true}, 11, "^└[─]+ Brotherhood ─┘$", "^> $") == false then
         return -1
     else
@@ -77,8 +80,9 @@ function run_score()
 end
 
 function run_skills()
-    message("trace", dbg_src(2),
-            "函数［ run_skills ］")
+    message_l("trace", dbg_src(2), function()
+        return "函数［ run_skills ］"
+    end)
     if wait_line("skills", 30, {Gag=true}, 11, "^你目前所学过的技能：（共\\S+项技能）[　]+$", "^> $") == false then
         return -1
     else
@@ -87,8 +91,9 @@ function run_skills()
 end
 
 function run_enable()
-    message("trace", dbg_src(2),
-            "函数［ run_enable ］")
+    message_l("trace", dbg_src(2), function()
+        return "函数［ run_enable ］"
+    end)
     if wait_line("enable", 30, {Gag=true}, 11, "^以下是你目前使用中的特殊技能。$", "^> $") == false then
         return -1
     else
@@ -97,8 +102,9 @@ function run_enable()
 end
 
 function run_prepare()
-    message("trace", dbg_src(2),
-            "函数［ run_prepare ］")
+    message_l("trace", dbg_src(2), function()
+        return "函数［ run_prepare ］"
+    end)
     if wait_line("prepare", 30, nil, 10, "^以下是你目前组合中的特殊拳术技能。$|^你现在没有组合任何特殊拳术技能。$") == false then
         return -1
     else
@@ -111,8 +117,9 @@ function run_prepare()
 end
 
 function run_set()
-    message("trace", dbg_src(2),
-            "函数［ run_set ］")
+    message_l("trace", dbg_src(2), function()
+        return "函数［ run_set ］"
+    end)
     if wait_line("set", 30, {Gag=true}, 11, "^你目前设定的环境变量有：$", "^> $") == false then
         return -1
     else
@@ -121,8 +128,9 @@ function run_set()
 end
 
 function run_list()
-    message("trace", dbg_src(2),
-            "函数［ run_list ］")
+    message_l("trace", dbg_src(2), function()
+        return "函数［ run_list ］"
+    end)
     if wait_line("list", 30, {Gag=true}, 11, "^你保存的物品如下:$", "^> $") == false then
         return -1
     else
@@ -131,8 +139,9 @@ function run_list()
 end
 
 function jia_min()
-    message("trace", dbg_src(2),
-            "函数［ jia_min ］")
+    message_l("trace", dbg_src(2), function()
+        return "函数［ jia_min ］"
+    end)
     local action = {}
     if state.power >= 0 then
         set.append(action, "jiali none")
@@ -146,8 +155,9 @@ function jia_min()
 end
 
 function jia_max()
-    message("trace", dbg_src(2),
-            "函数［ jia_max ］")
+    message_l("trace", dbg_src(2), function()
+        return "函数［ jia_max ］"
+    end)
     local action = {}
     if state.power == 0 then
         set.append(action, "jiali max")
@@ -159,8 +169,9 @@ function jia_max()
 end
 
 function obj_analysis(obj)
-    message("trace", dbg_src(2),
-            "函数［ obj_analysis ］参数：obj = "..tostring(obj))
+    message_l("trace", dbg_src(2), function()
+        return "函数［ obj_analysis ］参数：obj = "..tostring(obj)
+    end)
     local count,name,id
     local unit = {"两", "文", "件", "顶", "柄", "盆", "把", "捆", "杯", "根", "条", "块", "串", "封", "个", "杆", "对", "包", "副", "位", "名", "团",
                   "本", "部", "钱", "面", "锭", "只", "瓶", "盘", "粒", "碟", "碗", "棵", "颗", "枚", "支", "张", "朵", "双", "册", "页", "辆", "座"}
@@ -197,8 +208,9 @@ function compare_carryon(before, after)
 end
 
 function chs2num(s)
-    message("trace", dbg_src(2),
-            "函数［ chs2num ］参数：s = "..tostring(s))
+    message_l("trace", dbg_src(2), function()
+        return "函数［ chs2num ］参数：s = "..tostring(s)
+    end)
     if type(s) ~= "string" or s == "" then
         return 0
     else
@@ -246,8 +258,9 @@ function chs2num(s)
 end
 
 function chs2time(s)
-    message("trace", dbg_src(2),
-            "函数［ chs2time ］参数：s = "..tostring(s))
+    message_l("trace", dbg_src(2), function()
+        return "函数［ chs2time ］参数：s = "..tostring(s)
+    end)
     local t = {year = 0, month = 0, day = 0, hour = 0, minute = 0, second = 0}
     local m = {["年"] = "year", ["月"] = "month", ["天"] = "day", ["小时"] = "hour", ["分钟"] = "minute", ["秒"] = "second"}
     s = string.gsub(s, "又", "")
@@ -262,8 +275,9 @@ function chs2time(s)
 end
 
 function timec2n(hour, quater)
-    message("trace", dbg_src(2),
-            "函数［ timec2n ］参数：hour = "..tostring(hour)..", quater = "..tostring(quater))
+    message_l("trace", dbg_src(2), function()
+        return "函数［ timec2n ］参数：hour = "..tostring(hour)..", quater = "..tostring(quater)
+    end)
     local ctime_table = {
         ["子"] = 0,
         ["丑"] = 2,
@@ -287,8 +301,9 @@ function timec2n(hour, quater)
 end
 
 function is_own(item)
-    message("trace", dbg_src(2),
-            "函数［ is_own ］参数：item = "..tostring(item))
+    message_l("trace", dbg_src(2), function()
+        return "函数［ is_own ］参数：item = "..tostring(item)
+    end)
     if carryon == nil or carryon.inventory == nil then
         return false
     end
@@ -306,8 +321,9 @@ function is_own(item)
 end
 
 function is_fighting() -- 0: no fight   1: fight
-    message("trace", dbg_src(2),
-            "函数［ is_fighting ］")
+    message_l("trace", dbg_src(2), function()
+        return "函数［ is_fighting ］"
+    end)
     trigger.add("fighting_hide_ga", "", nil, {Enable=true, StopEval=true, Gag=true}, 1, "^> $")
     repeat
         local l = wait_line("yun lifeheal",

@@ -3,8 +3,9 @@ require "recover"
 require "fight"
 
 function wait_no_busy(action)
-    message("info", dbg_src(2),
-            "函数［ wait_no_busy ］参数：action = "..tostring(action))
+    message_l("info", dbg_src(2), function()
+        return "函数［ wait_no_busy ］参数：action = "..tostring(action)
+    end)
     var.wait_no_busy = var.wait_no_busy or {}
     if var.wait_no_busy.stop == true then
         return wait_no_busy_return(1)
@@ -25,15 +26,17 @@ function wait_no_busy(action)
 end
 
 function wait_no_busy_return(rc)
-    message("info", dbg_src(2),
-            "函数［ wait_no_busy_return ］参数：rc = "..tostring(rc))
+    message_l("info", dbg_src(2), function()
+        return "函数［ wait_no_busy_return ］参数：rc = "..tostring(rc)
+    end)
     var.wait_no_busy = nil
     return rc
 end
 
 function wait_no_fight()
-    message("info", dbg_src(2),
-            "函数［ wait_no_fight ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ wait_no_fight ］"
+    end)
     var.wait_no_fight = var.wait_no_fight or {}
     if var.wait_no_fight.stop == true then
         return wait_no_fight_return(1)
@@ -50,15 +53,17 @@ function wait_no_fight()
 end
 
 function wait_no_fight_return(rc)
-    message("info", dbg_src(2),
-            "函数［ wait_no_fight_return ］参数：rc = "..tostring(rc))
+    message_l("info", dbg_src(2), function()
+        return "函数［ wait_no_fight_return ］参数：rc = "..tostring(rc)
+    end)
     var.wait_no_fight = nil
     return rc
 end
 
 function look_dir(dir)
-    message("info", dbg_src(2),
-            "函数［ look_dir ］参数：dir = "..tostring(dir))
+    message_l("info", dbg_src(2), function()
+        return "函数［ look_dir ］参数：dir = "..tostring(dir)
+    end)
     var.look_dir = var.look_dir or {}
     var.look_dir.dir = dir
     env.room = env.nextto
@@ -81,8 +86,9 @@ function look_dir(dir)
 end
 
 function look_dir_return(rc, msg)
-    message("info", dbg_src(2),
-            "函数［ look_dir_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg))
+    message_l("info", dbg_src(2), function()
+        return "函数［ look_dir_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg)
+    end)
     if var.look_dir == nil then
         return rc,msg
     end
@@ -93,8 +99,9 @@ function look_dir_return(rc, msg)
 end
 
 function one_step(layer)
-    message("info", dbg_src(2),
-            "函数［ one_step ］参数：layer = "..tostring(layer))
+    message_l("info", dbg_src(2), function()
+        return "函数［ one_step ］参数：layer = "..tostring(layer)
+    end)
     if var.move == false then
         return one_step_return(1, "移动失败")
     end
@@ -125,8 +132,9 @@ function one_step(layer)
 end
 
 function one_step_return(rc, msg)
-    message("info", dbg_src(2),
-            "函数［ one_step_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg))
+    message_l("info", dbg_src(2), function()
+        return "函数［ one_step_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg)
+    end)
     if var.one_step == nil then
         return rc,msg
     end
@@ -135,8 +143,9 @@ function one_step_return(rc, msg)
 end
 
 function one_step_get_dir()
-    message("info", dbg_src(2),
-            "函数［ one_step_get_dir ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ one_step_get_dir ］"
+    end)
     local dir,next_id
     if #env.current.id ~= 1 and type(env.current.desc) == "table" then
         if locate() < 0 then
@@ -215,8 +224,9 @@ function one_step_get_dir()
 end
 
 function one_step_exec(dir)
-    message("info", dbg_src(2),
-            "函数［ one_step_exec ］参数：dir = "..tostring(dir))
+    message_l("info", dbg_src(2), function()
+        return "函数［ one_step_exec ］参数：dir = "..tostring(dir)
+    end)
     if state.jl < state.jl_max / 10 then
         local rc,msg = yun_refresh()
         if rc ~= 0 then
@@ -260,8 +270,9 @@ function one_step_exec(dir)
 end
 
 function eat(food)
-    message("info", dbg_src(2),
-            "函数［ eat ］参数："..tostring(food))
+    message_l("info", dbg_src(2), function()
+        return "函数［ eat ］参数："..tostring(food)
+    end)
     var.eat = var.eat or { halt = false }
     local l = wait_line("eat "..food,
                         30, nil, 10,
@@ -298,8 +309,9 @@ function eat(food)
 end
 
 function eat_return(rc, msg)
-    message("info", dbg_src(2),
-            "函数［ eat_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg))
+    message_l("info", dbg_src(2), function()
+        return "函数［ eat_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg)
+    end)
     if var.eat == nil then
         return rc,msg
     end
@@ -308,8 +320,9 @@ function eat_return(rc, msg)
 end
 
 function drink(water)
-    message("info", dbg_src(2),
-            "函数［ drink ］参数："..tostring(water))
+    message_l("info", dbg_src(2), function()
+        return "函数［ drink ］参数："..tostring(water)
+    end)
     var.drink = var.drink or { halt = false }
     local l = wait_line("drink "..water,
                         30, nil, 10,
@@ -371,8 +384,9 @@ function drink(water)
 end
 
 function drink_return(rc, msg)
-    message("info", dbg_src(2),
-            "函数［ drink_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg))
+    message_l("info", dbg_src(2), function()
+        return "函数［ drink_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg)
+    end)
     if var.drink == nil then
         return rc,msg
     end
@@ -381,8 +395,9 @@ function drink_return(rc, msg)
 end
 
 function take(drug)
-    message("info", dbg_src(2),
-            "函数［ take ］参数：drug = "..tostring(drug))
+    message_l("info", dbg_src(2), function()
+        return "函数［ take ］参数：drug = "..tostring(drug)
+    end)
     var.take = var.take or { halt = false }
     while true do
         local l = wait_line("fu "..drug,
@@ -415,8 +430,9 @@ function take(drug)
 end
 
 function take_return(rc, msg)
-    message("info", dbg_src(2),
-            "函数［ take_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg))
+    message_l("info", dbg_src(2), function()
+        return "函数［ take_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg)
+    end)
     if var.take == nil then
         return rc,msg
     end
@@ -447,8 +463,9 @@ function buy(list)
 end
 
 function buy_return(rc, msg)
-    message("info", dbg_src(2),
-            "函数［ buy_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg))
+    message_l("info", dbg_src(2), function()
+        return "函数［ buy_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg)
+    end)
     if var.buy == nil then
         return rc,msg
     end
@@ -457,8 +474,9 @@ function buy_return(rc, msg)
 end
 
 function buy_exec(item, count)
-    message("info", dbg_src(2),
-            "函数［ buy_exec ]参数：item = "..tostring(item)..", count = "..tostring(count))
+    message_l("info", dbg_src(2), function()
+        return "函数［ buy_exec ]参数：item = "..tostring(item)..", count = "..tostring(count)
+    end)
     if count == 0 then
         return
     end
@@ -533,8 +551,9 @@ function qu(list)
 end
 
 function qu_return(rc, msg)
-    message("info", dbg_src(2),
-            "函数［ qu_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg))
+    message_l("info", dbg_src(2), function()
+        return "函数［ qu_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg)
+    end)
     if var.qu == nil then
         return rc,msg
     end
@@ -603,8 +622,9 @@ function drop(list)
 end
 
 function drop_return(rc)
-    message("info", dbg_src(2),
-            "函数［ drop_return ］参数：rc = "..tostring(rc))
+    message_l("info", dbg_src(2), function()
+        return "函数［ drop_return ］参数：rc = "..tostring(rc)
+    end)
     if var.drop == nil then
         return rc
     end
@@ -613,8 +633,9 @@ function drop_return(rc)
 end
 
 function drop_exec(item, count)
-    message("info", dbg_src(2),
-            "函数［ drop_exec ］参数：item = "..tostring(item)..", count = "..tostring(count))
+    message_l("info", dbg_src(2), function()
+        return "函数［ drop_exec ］参数：item = "..tostring(item)..", count = "..tostring(count)
+    end)
     if carryon.inventory[item] == nil or 
        count == 0 then
         return
@@ -702,8 +723,9 @@ function drop_stack(carry)
 end
 
 function draw(money)
-    message("info", dbg_src(2),
-            "函数［ draw ］参数：money = "..tostring(money))
+    message_l("info", dbg_src(2), function()
+        return "函数［ draw ］参数：money = "..tostring(money)
+    end)
     if env.current.name ~= "钱庄" then
         local rc = go(1028)
         if rc ~= 0 then
@@ -736,8 +758,9 @@ function draw(money)
 end
 
 function deposit(money)
-    message("info", dbg_src(2),
-            "函数［ deposit ］参数：money = "..tostring(money))
+    message_l("info", dbg_src(2), function()
+        return "函数［ deposit ］参数：money = "..tostring(money)
+    end)
     if env.current.name ~= "钱庄" then
         local rc = go(1028)
         if rc ~= 0 then
@@ -776,8 +799,9 @@ function deposit(money)
 end
 
 function get_from_container(item, container, count)
-    message("info", dbg_src(2),
-            "函数［ get_from_container ］参数：item = "..tostring(item)..", container = "..tostring(container)..", count = "..tostring(count))
+    message_l("info", dbg_src(2), function()
+        return "函数［ get_from_container ］参数：item = "..tostring(item)..", container = "..tostring(container)..", count = "..tostring(count)
+    end)
     if carryon.container[container] == nil then
         return 1
     end
@@ -847,8 +871,9 @@ function pack(box, list)
 end
 
 function pack_return(rc, msg)
-    message("info", dbg_src(2),
-            "函数［ pack_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg))
+    message_l("info", dbg_src(2), function()
+        return "函数［ pack_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg)
+    end)
     if var.pack == nil then
         return rc,msg
     end
@@ -863,8 +888,9 @@ function pack_return(rc, msg)
 end
 
 function pack_stack(box, item)
-    message("info", dbg_src(2),
-            "函数［ pack_stack ］参数：box = "..tostring(box)..", item = "..tostring(item))
+    message_l("info", dbg_src(2), function()
+        return "函数［ pack_stack ］参数：box = "..tostring(box)..", item = "..tostring(item)
+    end)
     if var.pack.list[item] == 0 then
         var.pack.list[item] = nil
         return
@@ -905,8 +931,9 @@ function pack_stack(box, item)
 end
 
 function pack_nonstack(box, item)
-    message("info", dbg_src(2),
-            "函数［ pack_nonstack ］box = "..tostring(box)..", item = "..tostring(item))
+    message_l("info", dbg_src(2), function()
+        return "函数［ pack_nonstack ］box = "..tostring(box)..", item = "..tostring(item)
+    end)
     if var.pack.list[item] == 0 then
         var.pack.list[item] = nil
         return
@@ -947,8 +974,9 @@ function pack_nonstack(box, item)
 end
 
 function store_all_pots()
-    message("info", dbg_src(2),
-            "函数［ store_all_pots ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ store_all_pots ］"
+    end)
     local rc = go(2399)
     if rc ~= 0 then
         return rc
@@ -965,8 +993,9 @@ function store_all_pots()
 end
 
 function feed(mode)
-    message("info", dbg_src(2),
-            "函数［ feed ］参数：mode = "..tostring(mode))
+    message_l("info", dbg_src(2), function()
+        return "函数［ feed ］参数：mode = "..tostring(mode)
+    end)
     if var.feed == nil then
         var.feed = { layer = 0, target = 1, mode = mode }   -- 移除 num 初始化
     else
@@ -998,8 +1027,9 @@ function feed(mode)
 end
 
 function feed_return(rc, msg)
-    message("info", dbg_src(2),
-            "函数［ feed_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg))
+    message_l("info", dbg_src(2), function()
+        return "函数［ feed_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg)
+    end)
     if var.feed == nil then
         return rc,msg
     end
@@ -1008,8 +1038,9 @@ function feed_return(rc, msg)
 end
 
 function feed_drink()
-    message("info", dbg_src(2),
-            "函数［ feed_drink ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ feed_drink ］"
+    end)
     if state.drink >= var.feed.target then
         if not is_own("饱腹玉:baofu yu") then
             return
@@ -1030,8 +1061,9 @@ function feed_drink()
 end
 
 function feed_drink_exec(num)
-    message("info", dbg_src(2),
-            "函数［ feed_drink_exec ］参数：i = "..tostring(num))
+    message_l("info", dbg_src(2), function()
+        return "函数［ feed_drink_exec ］参数：i = "..tostring(num)
+    end)
     if drinks[num] == nil then
         return 1
     end
@@ -1089,8 +1121,9 @@ function feed_drink_exec(num)
 end
 
 function feed_choose_drink(item)
-    message("info", dbg_src(2),
-            "函数［ feed_choose_drink ］参数：item = "..tostring(item))
+    message_l("info", dbg_src(2), function()
+        return "函数［ feed_choose_drink ］参数：item = "..tostring(item)
+    end)
     if not item then
         return nil
     end
@@ -1119,8 +1152,9 @@ function feed_choose_drink(item)
 end
 
 function feed_eat()
-    message("info", dbg_src(2),
-            "函数［ feed_eat ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ feed_eat ］"
+    end)
     if state.food >= var.feed.target then
         return
     end
@@ -1134,8 +1168,9 @@ function feed_eat()
 end
 
 function feed_eat_exec(num)
-    message("info", dbg_src(2),
-            "函数［ feed_eat_exec ］参数：num = "..tostring(num))
+    message_l("info", dbg_src(2), function()
+        return "函数［ feed_eat_exec ］参数：num = "..tostring(num)
+    end)
     if foods[num] == nil then
         return 1
     end
@@ -1178,8 +1213,9 @@ function feed_eat_exec(num)
 end
 
 function feed_choose_eat(item)
-    message("info", dbg_src(2),
-            "函数［ feed_choose_eat ］参数：item = "..tostring(item))
+    message_l("info", dbg_src(2), function()
+        return "函数［ feed_choose_eat ］参数：item = "..tostring(item)
+    end)
     local eat_item = carryon.inventory[item]
     if set.last(eat_item.seq) ~= "1" then
         return eat_item.id.." "..set.last(eat_item.seq)
@@ -1223,8 +1259,9 @@ function aquire_return(rc, msg)
 end
 
 function aquire_plan(item, count)
-    message("info", dbg_src(2),
-            "函数［ aquire_plan ］参数：item = "..tostring(item)..", count = "..tostring(count))
+    message_l("info", dbg_src(2), function()
+        return "函数［ aquire_plan ］参数：item = "..tostring(item)..", count = "..tostring(count)
+    end)
     if count == 0 then
         var.aquire.list[item] = nil
         return
@@ -1440,8 +1477,9 @@ function aquire_other(method, list)
 end
 
 function zero_mole(target)
-    message("info", dbg_src(2),
-            "函数［ zero_mole ］参数：target = "..tostring(target))
+    message_l("info", dbg_src(2), function()
+        return "函数［ zero_mole ］参数：target = "..tostring(target)
+    end)
     if target == nil then
         target = 0
     end
@@ -1507,8 +1545,9 @@ function search_return(rc, msg1, msg2)
 end
 
 function search_room(obj)
-    message("info", dbg_src(2),
-            "函数［ search_room ］参数：obj = "..tostring(obj))
+    message_l("info", dbg_src(2), function()
+        return "函数［ search_room ］参数：obj = "..tostring(obj)
+    end)
     if #var.search.area == 0 then
         return 1
     end

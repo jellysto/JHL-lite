@@ -118,8 +118,9 @@ local function chujian_ask(keyword, cmd, patterns)
 end
 
 function chujian_job()
-    message("info", dbg_src(2),
-            "函数［ chujian_job ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ chujian_job ］"
+    end)
     automation.idle = false
     var.job = var.job or { name = "锄奸任务" }
     var.job.statistics = var.job.statistics or { name = "锄奸任务" }
@@ -151,8 +152,9 @@ function chujian_job()
 end
 
 function chujian_job_return(rc)
-    message("info", dbg_src(2),
-            "函数［ chujian_job_return ］参数：rc = "..tostring(rc))
+    message_l("info", dbg_src(2), function()
+        return "函数［ chujian_job_return ］参数：rc = "..tostring(rc)
+    end)
     if var.job == nil then return rc end
     trigger.delete_group("chujian_fight")
     trigger.delete_group("chujian_detect")
@@ -186,8 +188,9 @@ function chujian_job_return(rc)
 end
 
 function chujian_job_p1()
-    message("info", dbg_src(2),
-            "函数［ chujian_job_p1 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ chujian_job_p1 ］"
+    end)
 
     local rc = chujian_go_ning()
     if rc ~= 0 then return rc end
@@ -246,8 +249,9 @@ function chujian_job_p1()
 end
 
 function chujian_job_p2()
-    message("info", dbg_src(2),
-            "函数［ chujian_job_p2 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ chujian_job_p2 ］"
+    end)
 
     local area_rooms = CHUJIAN_ROOMS
     if not area_rooms or #area_rooms == 0 then
@@ -479,8 +483,9 @@ function chujian_fight(npc_name, npc_id)
 end
 
 function chujian_job_p3()
-    message("info", dbg_src(2),
-            "函数［ chujian_job_p3 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ chujian_job_p3 ］"
+    end)
 
     local rc = chujian_go_ning()
     if rc ~= 0 then return rc end
@@ -527,8 +532,9 @@ function chujian_job_p3()
 end
 
 function chujian_job_p4()
-    message("info", dbg_src(2),
-            "函数［ chujian_job_p4 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ chujian_job_p4 ］"
+    end)
 
     local rc = chujian_go_ning()
     if rc ~= 0 then return rc end
@@ -565,8 +571,9 @@ function chujian_job_p4()
 end
 
 function chujian_go_ning()
-    message("info", dbg_src(2),
-            "函数［ chujian_go_ning ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ chujian_go_ning ］"
+    end)
     local ning_room = 883
     if env.current.id[1] ~= ning_room then
         return go(ning_room)

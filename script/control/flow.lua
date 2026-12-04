@@ -63,8 +63,9 @@ function reduce_exp(exp)
 end
 
 function automation_reset(func)
-    message("info", dbg_src(2),
-            "函数［ automation_reset ］参数："..tostring(func))
+    message_l("info", dbg_src(2), function()
+        return "函数［ automation_reset ］参数："..tostring(func)
+    end)
     automation.reconnect = func or "automation.reconnect = nil"
     set.append(automation.statistics.reset, time.epoch())
     if var.job ~= nil then
@@ -79,8 +80,9 @@ function automation_reset(func)
 end
 
 function automation_reset_faint()
-    message("info", dbg_src(2),
-            "函数［ automation_reset_faint ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ automation_reset_faint ］"
+    end)
     automation.reconnect = nil
     automation.idle = false
     local l = wait_line(nil,
@@ -100,8 +102,9 @@ function automation_reset_faint()
 end
 
 function automation_reset_die(retry)
-    message("info", dbg_src(2),
-            "函数［ automation_reset_die ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ automation_reset_die ］"
+    end)
     retry = retry or 0
     automation.reset_die_begin = automation.reset_die_begin or time.epoch()
     if retry >= 20 or time.epoch() - automation.reset_die_begin > 180000 then
@@ -140,8 +143,9 @@ function automation_reset_die(retry)
 end
 
 function automation_reset_connect(retry)
-    message("info", dbg_src(2),
-            "函数［ automation_reset_connect ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ automation_reset_connect ］"
+    end)
     retry = retry or 0
     automation.reset_connect_begin = automation.reset_connect_begin or time.epoch()
     if retry >= 20 or time.epoch() - automation.reset_connect_begin > 180000 then
@@ -182,8 +186,9 @@ function automation_reset_connect(retry)
 end
 
 function automation_reset_arm()
-    message("info", dbg_src(2),
-            "函数［ automation_reset_arm ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ automation_reset_arm ］"
+    end)
     automation.reconnect = nil
     automation.idle = false
     automation.arm_quit_started = nil
@@ -192,8 +197,9 @@ function automation_reset_arm()
 end
 
 function arm_recover()
-    message("info", dbg_src(2),
-            "函数［ arm_recover ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ arm_recover ］"
+    end)
     if automation.recover_running then
         return
     end
@@ -221,8 +227,9 @@ function arm_recover()
 end
 
 function check_arm()
-    message("info", dbg_src(2),
-            "函数［ check_arm ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ check_arm ］"
+    end)
     if automation.arm_quit_started then
         return -1
     end
@@ -231,8 +238,9 @@ function check_arm()
     end
     if profile == nil or profile.talent == nil
        or profile.name == nil or profile.name == "" then
-        message("trace", dbg_src(2),
-                "score 尚未解析完成，跳过本次臂力检查")
+        message_l("trace", dbg_src(2), function()
+            return "score 尚未解析完成，跳过本次臂力检查"
+        end)
         return 0
     end
     local str    = tonumber(profile.talent.str)    or 0
@@ -254,8 +262,9 @@ function check_arm()
 end
 
 function automation_reset_heal()
-    message("info", dbg_src(2),
-            "函数［ automation_reset_heal ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ automation_reset_heal ］"
+    end)
     automation.reconnect = nil
     automation.idle = false
     local l = wait_line(nil,
@@ -273,8 +282,9 @@ function automation_reset_heal()
 end
 
 function automation_reset_killer()
-    message("info", dbg_src(2),
-            "函数［ automation_reset_killer ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ automation_reset_killer ］"
+    end)
     automation.reconnect = nil
     automation.idle = false
     trigger.add("automation_reset_killer_win", "automation_reset_killer_win()", "automation_reset", {Enable=true}, 10, "^日月神教使者突然卖一破绽，跳出战圈，逃了！$|"..
@@ -300,8 +310,9 @@ function automation_reset_killer_win()
 end
 
 function automation_reset_escape()
-    message("info", dbg_src(2),
-            "函数［ automation_reset_escape ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ automation_reset_escape ］"
+    end)
     automation.reconnect = nil
     automation.idle = false
     trigger.add("automation_reset_faint", "automation_reset('automation_reset_faint()')", "automation_reset", {Enable=true}, 30, "^你的眼前一黑，接著什么也不知道了....$")
@@ -316,8 +327,9 @@ function automation_reset_escape()
 end
 
 function automation_idle()
-    message("info", dbg_src(2),
-            "函数［ automation_idle ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ automation_idle ］"
+    end)
     if automation.idle == true then
         set.append(automation.statistics.idle, time.epoch())
         automation_reset()
@@ -326,8 +338,9 @@ function automation_idle()
 end
 
 function start()
-    message("info", dbg_src(2),
-            "函数［ start ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ start ］"
+    end)
     automation.arm_quit_started = nil
     timer.delete("arm_recover")
     if config.jobs["龙象破障"] then
@@ -394,8 +407,9 @@ function start()
 end
 
 function flow()
-    message("info", dbg_src(2),
-            "函数［ flow ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ flow ］"
+    end)
     var.flow = var.flow or { loop = 0 }
     global.jid = automation.jid or 1
     if config.jobs["门派任务"].enable and config.jobs["门派任务"].phase == nil then
@@ -459,8 +473,9 @@ function flow()
 end
 
 function flow_prepare_job()
-    message("info", dbg_src(2),
-            "函数［ flow_prepare_job ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ flow_prepare_job ］"
+    end)
     automation.phase = global.phase["准备"]
     if not automation.last_arm_check or time.epoch() - automation.last_arm_check >= 60000 then
         automation.last_arm_check = time.epoch()
@@ -588,8 +603,9 @@ function flow_prepare_job()
 end
 
 function flow_do_job()
-    message("info", dbg_src(2),
-            "函数［ flow_do_job ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ flow_do_job ］"
+    end)
     automation.phase = global.phase["任务"]
     var.flow = var.flow or { loop = 0 }
     var.flow.iteration = (var.flow.iteration or 0) + 1
@@ -656,8 +672,9 @@ function flow_do_job()
 end
 
 function flow_full_skill()
-    message("info", dbg_src(2),
-            "函数［ flow_full_skill ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ flow_full_skill ］"
+    end)
     automation.phase = global.phase["练功"]
     if break_event() == true then
         flow_full_skill_checkhp()
@@ -685,8 +702,9 @@ function flow_full_skill()
 end
 
 function flow_full_skill_checkhp()
-    message("trace", dbg_src(2),
-            "函数［ flow_full_skill_checkhp ］")
+    message_l("trace", dbg_src(2), function()
+        return "函数［ flow_full_skill_checkhp ］"
+    end)
     if automation.skill ~= true then
         if run_enable() < 0 or run_prepare() < 0 then
             return -1
@@ -697,8 +715,9 @@ function flow_full_skill_checkhp()
 end
 
 function flow_suspend()
-    message("trace", dbg_src(2),
-            "函数［ flow_suspend ］")
+    message_l("trace", dbg_src(2), function()
+        return "函数［ flow_suspend ］"
+    end)
     if timer.is_exist("flow_suspend") == false then
         timer.add("flow_suspend", 90, "automation.phase = global.phase['空闲']", nil, {Enable=true, OneShot=true})
     end
@@ -724,8 +743,9 @@ function flow_suspend()
 end
 
 function plan()
-    message("info", dbg_src(2),
-            "函数［ plan ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ plan ］"
+    end)
     local list = plan_fight_weapon()
     list = plan_lian_weapon(list)
     if items[config.fight.armor] == nil then
@@ -867,8 +887,9 @@ function plan()
 end
 
 function prepare_items()
-    message("info", dbg_src(2),
-            "函数［ prepare_items ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ prepare_items ］"
+    end)
     local rc = prepare_items_obtain()
     if rc ~= nil then
         return rc
@@ -916,8 +937,9 @@ function prepare_items()
 end
 
 function prepare_items_obtain()
-    message("info", dbg_src(2),
-            "函数［ prepare_items_obtain ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ prepare_items_obtain ］"
+    end)
     local obtain, trash, expense = plan()
     if type(obtain) ~= "table" then
         return -1
@@ -978,8 +1000,9 @@ function prepare_items_obtain()
 end
 
 function plan_fight_weapon()
-    message("info", dbg_src(2),
-            "函数［ plan_fight_weapon ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ plan_fight_weapon ］"
+    end)
     local list = {}
     for k,v in pairs(config.fight) do
         if  v.weapon ~= nil and (k == "通用" or (config.jobs[k] or {}).enable == true) then
@@ -1097,8 +1120,9 @@ function plan_lian_weapon(list)
 end
 
 function prepare_skills()
-    message("info", dbg_src(2),
-            "函数［ prepare_skills ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ prepare_skills ］"
+    end)
     local cfg,skill_id = {},{}
     if io.exists(get_work_path().."skills.cfg") then
         cfg = table.load(get_work_path().."skills.cfg") or {}
@@ -1154,8 +1178,9 @@ function prepare_skills()
 end
 
 function sync_skills()
-    message("info", dbg_src(2),
-            "函数［ sync_skills ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ sync_skills ］"
+    end)
     if run_enable() < 0 then
         return -1
     end
@@ -1180,8 +1205,9 @@ function sync_skills()
 end
 
 function privilege_job(job)
-    message("info", dbg_src(2),
-            "函数［ privilege_job ］参数：job = "..tostring(job))
+    message_l("info", dbg_src(2), function()
+        return "函数［ privilege_job ］参数：job = "..tostring(job)
+    end)
     local current_index = set.index_of(config.jobs, job)
     if current_index == nil or current_index == 0 then return false end
     for k, v in ipairs(config.jobs) do
@@ -1198,8 +1224,9 @@ function privilege_job(job)
 end
 
 function break_event()
-    message("info", dbg_src(2),
-            "函数［ break_event ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ break_event ］"
+    end)
     if automation.phase ~= nil then
         if automation.phase == global.phase["练功"] then
             if config.jobs["门派任务"] and config.jobs["门派任务"].active == true then

@@ -1,6 +1,7 @@
 function event_locate()
-    message("info", dbg_src(2),
-            "函数［ event_locate ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ event_locate ］"
+    end)
     if #env.current.id > 0 then
         return 0,env.current.id[1]
     else
@@ -25,8 +26,9 @@ function event_go_pause(tmp)
 end
 
 function event_draw_pay(money)
-    message("info", dbg_src(2),
-            "函数［ event_draw_pay ］参数：money = "..tostring(money))
+    message_l("info", dbg_src(2), function()
+        return "函数［ event_draw_pay ］参数：money = "..tostring(money)
+    end)
     if var.go.pause ~= nil then
         return 1,"移动暂停"
     end
@@ -64,8 +66,9 @@ function event_draw_pay(money)
 end
 
 function faint()
-    message("info", dbg_src(2),
-            "函数［ faint ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ faint ］"
+    end)
     trigger.disable_group("go")
     var.go.pause = function()
         var.go.pause = nil
@@ -91,8 +94,9 @@ function faint()
 end
 
 function terminate()
-    message("info", dbg_src(2),
-            "函数［ terminate ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ terminate ］"
+    end)
     trigger.disable_group("go")
     var.go.pause = function()
         var.go.pause = nil
@@ -112,8 +116,9 @@ function lost()
 end
 
 function tired()
-    message("info", dbg_src(2),
-            "函数［ tired ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ tired ］"
+    end)
     trigger.disable_group("go")
     var.go.pause = function()
         var.go.pause = nil
@@ -130,8 +135,9 @@ function tired()
 end
 
 function hinder()
-    message("info", dbg_src(2),
-            "函数［ hinder ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ hinder ］"
+    end)
     trigger.disable_group("go")
     var.go.pause = function()
         var.go.pause = nil
@@ -145,8 +151,9 @@ function hinder()
 end
 
 function yell_boat()
-    message("info", dbg_src(2),
-            "函数［ yell_boat ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ yell_boat ］"
+    end)
     var.go.yell_boat = var.go.yell_boat or {}
     local rc,msg = event_locate()
     if rc > 0 then
@@ -216,8 +223,9 @@ function yell_boat()
 end
 
 function yell_boat_return(rc, msg)
-    message("info", dbg_src(2),
-            "函数［ yell_boat_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg))
+    message_l("info", dbg_src(2), function()
+        return "函数［ yell_boat_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg)
+    end)
     if var.go.yell_boat == nil then
         return rc,msg
     end
@@ -226,8 +234,9 @@ function yell_boat_return(rc, msg)
 end
 
 function yell_boat_wait()
-    message("info", dbg_src(2),
-            "函数［ yell_boat_wait ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ yell_boat_wait ］"
+    end)
     local l
     if env.current.name == "汉水南岸" and var.go.room_ids[var.go.index] ~= 1964 then
         var.go.path[1048] = {step = "northwest", last = 1049, next = 1965}
@@ -438,8 +447,9 @@ function yell_boat_wait()
 end
 
 function knock_lou()
-    message("info", dbg_src(2),
-            "函数［ knock_lou ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ knock_lou ］"
+    end)
     local l = wait_line("knock lou",
                         30, nil, 20,
                         "^你用力的敲了敲铜锣。$",
@@ -489,8 +499,9 @@ function knock_lou()
 end
 
 function leave_transport()
-    message("info", dbg_src(2),
-            "函数［ leave_transport ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ leave_transport ］"
+    end)
     local rc,msg = event_locate()
     var.go.pause = true
     local l = wait_line(nil,
@@ -541,8 +552,9 @@ function leave_transport()
 end
 
 function murong()
-    message("info", dbg_src(2),
-            "函数［ murong ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ murong ］"
+    end)
     local rc,msg = event_locate()
     if rc > 0 then
         return rc,msg
@@ -583,8 +595,9 @@ function murong()
 end
 
 function jump_boat()
-    message("info", dbg_src(2),
-            "函数［ jump_boat ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ jump_boat ］"
+    end)
     local rc,msg = event_locate()
     if rc > 0 then
         return rc,msg
@@ -616,8 +629,9 @@ function jump_boat()
 end
 
 function walk_ice()
-    message("info", dbg_src(2),
-            "函数［ walk_ice ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ walk_ice ］"
+    end)
     local rc,msg = event_locate()
     if rc > 0 then
         return rc,msg
@@ -679,8 +693,9 @@ function walk_ice()
 end
 
 function quicksand()
-    message("info", dbg_src(2),
-            "函数［ quicksand ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ quicksand ］"
+    end)
     local rc,msg = event_locate()
     if rc > 0 then
         return rc,msg
@@ -790,8 +805,9 @@ local navigation_list = {
 }
 
 function navigation()
-    message("info", dbg_src(2),
-            "函数［ navigation ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ navigation ］"
+    end)
     var.go.navigation = var.go.navigation or { phase = 1 }
     local rc,msg = event_locate()
     if rc > 0 then
@@ -830,8 +846,9 @@ function navigation()
 end
 
 function navigation_return(rc, msg)
-    message("info", dbg_src(2),
-            "函数［ navigation_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg))
+    message_l("info", dbg_src(2), function()
+        return "函数［ navigation_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg)
+    end)
     if var.go.navigation == nil then
         return rc,msg
     end
@@ -840,8 +857,9 @@ function navigation_return(rc, msg)
 end
 
 function navigation_take_ship()
-    message("info", dbg_src(2),
-            "函数［ navigation_take_ship ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ navigation_take_ship ］"
+    end)
     local l = wait_line("yell chuan",
                         30, nil, 20,
                         "^你吸了口气，一声“船家”，声音中正平和地远远传了出去。$|"..
@@ -1103,8 +1121,9 @@ local kill_npc_list = {
 }
 
 function kill_npc()
-    message("info", dbg_src(2),
-            "函数［ kill_npc ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ kill_npc ］"
+    end)
     var.go.kill_npc = var.go.kill_npc or { step = {} }
     var.go.kill_npc.step = {}
     local rc,msg = event_locate()
@@ -1123,8 +1142,9 @@ function kill_npc()
 end
 
 function kill_npc_return(rc, msg)
-    message("info", dbg_src(2),
-            "函数［ kill_npc_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg))
+    message_l("info", dbg_src(2), function()
+        return "函数［ kill_npc_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg)
+    end)
     if var.go.kill_npc == nil then
         return rc,msg
     end
@@ -1133,8 +1153,9 @@ function kill_npc_return(rc, msg)
 end
 
 function kill_npc_exec()
-    message("info", dbg_src(2),
-            "函数［ kill_npc_exec ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ kill_npc_exec ］"
+    end)
     local l = wait_line(set.concat(var.go.kill_npc.step, ";"),
                         30, {StopEval=true}, 20,
                         "^(\\S+)\\s+- |"..
@@ -1277,8 +1298,9 @@ local hit_npc_list = {
 }
 
 function hit_npc()
-    message("info", dbg_src(2),
-            "函数［ hit_npc ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ hit_npc ］"
+    end)
     var.go.hit_npc = var.go.hit_npc or { step = {} }
     local rc,msg = event_locate()
     if rc > 0 then
@@ -1296,8 +1318,9 @@ function hit_npc()
 end
 
 function hit_npc_return(rc, msg)
-    message("info", dbg_src(2),
-            "函数［ hit_npc_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg))
+    message_l("info", dbg_src(2), function()
+        return "函数［ hit_npc_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg)
+    end)
     if var.go.hit_npc == nil then
         return rc,msg
     end
@@ -1306,8 +1329,9 @@ function hit_npc_return(rc, msg)
 end
 
 function hit_npc_exec()
-    message("info", dbg_src(2),
-            "函数［ hit_npc_exec ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ hit_npc_exec ］"
+    end)
     local l = wait_line(set.concat(var.go.hit_npc.step, ";"),
                         30, {StopEval=true}, 20,
                         "^(\\S+)\\s+- |"..
@@ -1400,8 +1424,9 @@ function hit_npc_exec()
 end
 
 function hit_npc_carry_block(npc)
-    message("info", dbg_src(2),
-            "函数［ hit_npc_carry_block ］参数：npc = "..tostring(npc))
+    message_l("info", dbg_src(2), function()
+        return "函数［ hit_npc_carry_block ］参数：npc = "..tostring(npc)
+    end)
     local rc,msg
     local l = wait_line("get "..npc,
                         30, nil, 20,
@@ -1469,8 +1494,9 @@ function hit_npc_carry_block(npc)
 end
 
 function hit_npc_drop_block(npc)
-    message("info", dbg_src(2),
-            "函数［ hit_npc_drop_block ］参数：npc = "..tostring(npc))
+    message_l("info", dbg_src(2), function()
+        return "函数［ hit_npc_drop_block ］参数：npc = "..tostring(npc)
+    end)
     local rc = one_step()
     if rc < 0 then
         return -1
@@ -1514,8 +1540,9 @@ function hit_npc_drop_block(npc)
 end
 
 function open_door()
-    message("info", dbg_src(2),
-            "函数［ open_door ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ open_door ］"
+    end)
     local rc,msg = event_locate()
     if rc > 0 then
         return rc,msg
@@ -1548,8 +1575,9 @@ function open_door()
 end
 
 function busy()
-    message("info", dbg_src(2),
-            "函数［ busy ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ busy ］"
+    end)
     local rc,msg = event_locate()
     if rc > 0 then
         return rc,msg
@@ -1590,8 +1618,9 @@ local fall_land = {
 }
 
 function fall()
-    message("info", dbg_src(2),
-            "函数［ fall ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ fall ］"
+    end)
     local rc,msg = event_locate()
     if rc > 0 then
         return rc,msg
@@ -1633,8 +1662,9 @@ function fall()
 end
 
 function xueshan()
-    message("info", dbg_src(2),
-            "函数［ xueshan ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ xueshan ］"
+    end)
     if #env.current.id == 0 then
         return 1,"重新定位"
     end
@@ -1709,8 +1739,9 @@ function xueshan()
 end
 
 function huashan_cliff()
-    message("info", dbg_src(2),
-            "函数［ huashan_cliff ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ huashan_cliff ］"
+    end)
     local rc,msg = event_locate()
     if rc > 0 then
         return rc,msg
@@ -1768,8 +1799,9 @@ function huashan_cliff()
 end
 
 function quanzhen_cliff()
-    message("info", dbg_src(2),
-            "函数［ quanzhen_cliff ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ quanzhen_cliff ］"
+    end)
     local rc,msg = event_locate()
     if rc > 0 then
         return rc,msg
@@ -1820,8 +1852,9 @@ local beijing_gate_list = {
 }
 
 function beijing_gate()
-    message("info", dbg_src(2),
-            "函数［ beijing_gate ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ beijing_gate ］"
+    end)
     local rc,msg = event_locate()
     if rc > 0 then
         return rc,msg
@@ -1872,8 +1905,9 @@ function beijing_gate()
 end
 
 function quanzhou_gate()
-    message("info", dbg_src(2),
-            "函数［ quanzhou_gate ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ quanzhou_gate ］"
+    end)
     local rc,msg = event_locate()
     if rc > 0 then
         return rc,msg
@@ -1906,8 +1940,9 @@ function quanzhou_gate()
 end
 
 function emei_99guai()
-    message("info", dbg_src(2),
-            "函数［ emei_99guai ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ emei_99guai ］"
+    end)
     local rc,msg = event_locate()
     if rc > 0 then
         return rc,msg
@@ -1998,8 +2033,9 @@ function emei_99guai()
 end
 
 function nanjiang_desert()
-    message("info", dbg_src(2),
-            "函数［ nanjiang_desert ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ nanjiang_desert ］"
+    end)
     local rc,msg = event_locate()
     if rc > 0 then
         return rc,msg
@@ -2058,8 +2094,9 @@ local kitchen_check_item = {
 }
 
 function kitchen()
-    message("info", dbg_src(2),
-            "函数［ kitchen ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ kitchen ］"
+    end)
     local rc,msg = event_locate()
     if rc > 0 then
         return rc,msg
@@ -2120,8 +2157,9 @@ local dynamic_exit_exclude = {
 }
 
 function dynamic_exit()
-    message("info", dbg_src(2),
-            "函数［ dynamic_exit ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ dynamic_exit ］"
+    end)
     var.go.dynamic_exit = var.go.dynamic_exit or {}
     local rc,msg = event_locate()
     if rc > 0 then
@@ -2164,8 +2202,9 @@ function dynamic_exit()
 end
 
 function dynamic_exit_return(rc, msg)
-    message("info", dbg_src(2),
-            "函数［ dynamic_exit_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg))
+    message_l("info", dbg_src(2), function()
+        return "函数［ dynamic_exit_return ］参数：rc = "..tostring(rc)..", msg = "..tostring(msg)
+    end)
     if var.go.dynamic_exit == nil then
         return rc,msg
     end
@@ -2320,8 +2359,9 @@ local peach_grove_dir = {
 }
 
 function peach_grove()
-    message("info", dbg_src(2),
-            "函数［ peach_grove ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ peach_grove ］"
+    end)
     local rc,msg = event_locate()
     if rc > 0 then
         return rc, msg
@@ -2412,8 +2452,9 @@ function peach_grove()
 end
 
 function hotel()
-    message("info", dbg_src(2),
-            "函数［ hotel ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ hotel ］"
+    end)
     local rc,msg = event_locate()
     if rc > 0 then
         return rc, msg
@@ -2486,8 +2527,9 @@ end
 local xiyu_desert_dir = {[1327] = "east", [1826] = "west"}
 
 function xiyu_desert()
-    message("info", dbg_src(2),
-            "函数［ xiyu_desert ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ xiyu_desert ］"
+    end)
     local rc,msg = event_locate()
     if rc > 0 then
         return rc, msg
@@ -2514,8 +2556,9 @@ function xiyu_desert()
 end
 
 function heifeng()
-    message("info", dbg_src(2),
-            "函数［ heifeng ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ heifeng ］"
+    end)
     local rc,msg = event_locate()
     if rc > 0 then
         return rc, msg
@@ -2559,8 +2602,9 @@ function heifeng()
 end
 
 function tiesuo()
-    message("info", dbg_src(2),
-            "函数［ tiesuo ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ tiesuo ］"
+    end)
     local rc,msg = event_locate()
     if rc > 0 then
         return rc, msg

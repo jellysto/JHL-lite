@@ -53,8 +53,9 @@ if config.jobs["斧头帮任务"].phase == 2 then
 end
 
 function ftb_job()
-    message("info", dbg_src(2),
-            "函数［ ftb_job ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ ftb_job ］"
+    end)
     automation.idle = false
     if var.job ~= nil and var.job.name ~= "斧头帮任务" then
         show("斧头帮任务状态冲突：var.job = "..tostring(var.job.name), "red")
@@ -79,8 +80,9 @@ function ftb_job()
 end
 
 function ftb_job_return(rc)
-    message("info", dbg_src(2),
-            "函数［ ftb_job_return ］参数：rc = "..tostring(rc))
+    message_l("info", dbg_src(2), function()
+        return "函数［ ftb_job_return ］参数：rc = "..tostring(rc)
+    end)
     timer.delete("ftb_job_timeout")
     if var.job == nil then
         return rc
@@ -104,8 +106,9 @@ function ftb_job_return(rc)
 end
 
 function ftb_job_p1()
-    message("info", dbg_src(2),
-            "函数［ ftb_job_p1 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ ftb_job_p1 ］"
+    end)
     local rc = ftb_job_go_chengjinfu()
     if rc ~= nil then
         return rc
@@ -114,8 +117,9 @@ function ftb_job_p1()
 end
 
 function ftb_job_p2()
-    message("info", dbg_src(2),
-            "函数［ ftb_job_p2 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ ftb_job_p2 ］"
+    end)
     var.job.range = var.job.range or config.jobs["斧头帮任务"].range
     if config.jobs["斧头帮任务"].info == nil then
         config.jobs["斧头帮任务"].phase = phase["任务更新"]
@@ -134,8 +138,9 @@ function ftb_job_p2()
 end
 
 function ftb_job_p3()
-    message("info", dbg_src(2),
-            "函数［ ftb_job_p3 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ ftb_job_p3 ］"
+    end)
     config.jobs["斧头帮任务"].phase = phase["任务失败"]
     config.jobs["斧头帮任务"].active = false
     if timer.is_exist("ftb_job_cd") == false then
@@ -148,8 +153,9 @@ function ftb_job_p3()
 end
 
 function ftb_job_go_chengjinfu()
-    message("info", dbg_src(2),
-            "函数［ ftb_job_go_chengjinfu ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ ftb_job_go_chengjinfu ］"
+    end)
     if env.current.id[1] ~= 1705 then
         local rc = go(1705)
         if rc ~= 0 then
@@ -160,8 +166,9 @@ function ftb_job_go_chengjinfu()
 end
 
 function ftb_job_refresh()
-    message("info", dbg_src(2),
-            "函数［ ftb_job_refresh ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ ftb_job_refresh ］"
+    end)
     local l = wait_line("ask cheng jinfu about job",
                         30, nil, nil,
                         "^你向程金斧打听有关「job」的消息。$|"..
@@ -256,8 +263,9 @@ function ftb_job_refresh()
 end
 
 function ftb_job_get_dest()
-    message("info", dbg_src(2),
-            "函数［ ftb_job_get_dest ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ ftb_job_get_dest ］"
+    end)
     local dest = parse(config.jobs["斧头帮任务"].info)
     if #dest == 0 then
         return ftb_job_p3()
@@ -298,8 +306,9 @@ function ftb_job_get_area(dest)
 end
 
 function ftb_job_exec()
-    message("info", dbg_src(2),
-            "函数［ ftb_job_exec ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ ftb_job_exec ］"
+    end)
     if var.job.npc == nil then
         local rc = ftb_job_search()
         if rc ~= nil then
@@ -349,8 +358,9 @@ function ftb_job_exec()
 end
 
 function ftb_job_search()
-    message("info", dbg_src(2),
-            "函数［ ftb_job_search ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ ftb_job_search ］"
+    end)
     local rc
     config.jobs["斧头帮任务"].dest = config.jobs["斧头帮任务"].dest or {}
     rc,var.job.npc,config.jobs["斧头帮任务"].dest = search("^\\s+「(?:"..set.concat(ftb_job_nick1, "|")..")(?:"..set.concat(ftb_job_nick2, "|")..")」(\\S+)\\((\\w+ \\w+)\\)$", config.jobs["斧头帮任务"].dest)
@@ -623,8 +633,9 @@ function ftb_job_drive_npc(npc)
 end
 
 function ftb_job_one_step()
-    message("info", dbg_src(2),
-            "函数［ ftb_job_one_step ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ ftb_job_one_step ］"
+    end)
     local rc = one_step()
     if rc ~= 0 then
         return -1
@@ -637,8 +648,9 @@ function ftb_job_one_step()
 end
 
 function ftb_job_post_kill()
-    message("info", dbg_src(2),
-            "函数［ ftb_job_post_kill ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ ftb_job_post_kill ］"
+    end)
     if wait_no_busy() < 0 then
         return -1
     end

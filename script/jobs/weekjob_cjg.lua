@@ -113,7 +113,9 @@ end
 
 --===========================================================================
 function cjg_job()
-    message("info", dbg_src(2), "函数［ cjg_job ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ cjg_job ］"
+    end)
     automation.idle = false
     var.job = var.job or { name = "藏经阁任务" }
     var.job.statistics = var.job.statistics or { name = "藏经阁任务" }
@@ -166,7 +168,9 @@ function cjg_job()
 end
 
 function cjg_job_return(rc)
-    message("info", dbg_src(2), "函数［ cjg_job_return ］参数：rc = "..tostring(rc))
+    message_l("info", dbg_src(2), function()
+        return "函数［ cjg_job_return ］参数：rc = "..tostring(rc)
+    end)
     if var.job == nil then return rc end
     trigger.disable_group("cjg_job")
     statistics_append("藏经阁任务")
@@ -240,7 +244,9 @@ function cjg_job_p1()
 end
 
 function cjg_job_p2(busy_retry)
-    message("info", dbg_src(2), "函数［ cjg_job_p2 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ cjg_job_p2 ］"
+    end)
 
     local rc = go(1642, "flyto")
     if rc ~= 0 then return rc end
@@ -361,7 +367,9 @@ function cjg_job_p2(busy_retry)
 end
 
 function cjg_job_p3(dest)
-    message("info", dbg_src(2), "函数［ cjg_job_p3 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ cjg_job_p3 ］"
+    end)
 
     local dest = parse(dest)
     dest = get_room_id_by_tag("nojob", dest, "exclude")
@@ -397,7 +405,9 @@ function cjg_job_p3(dest)
 end
 
 function cjg_job_p4()
-    message("info", dbg_src(2), "函数［ cjg_job_p4 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ cjg_job_p4 ］"
+    end)
     config.jobs["藏经阁任务"].do_num = (config.jobs["藏经阁任务"].do_num or 0) + 1
     var.job.statistics.result = "成功"
     if config.jobs["藏经阁任务"].do_num < 3 then
@@ -445,7 +455,9 @@ end
 
 -- ===== 修改后的 cjg_job_p5（返回1，不修改var.job和触发器） =====
 function cjg_job_p5(add_cd)
-    message("info", dbg_src(2), "函数［ cjg_job_p5 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ cjg_job_p5 ］"
+    end)
     run("unset number")
     -- 重置任务状态（统计和清理由上层 cjg_job_return 处理）
     config.jobs["藏经阁任务"].phase = phase["任务获取"]

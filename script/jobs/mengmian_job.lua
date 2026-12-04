@@ -73,8 +73,9 @@ local function get_token_target(is_huashan)
 end
 
 function mengmian_job()
-    message("info", dbg_src(2),
-            "函数［ mengmian_job ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ mengmian_job ］"
+    end)
     automation.idle = false
 
     if var.job == nil or var.job.name ~= "蒙面人任务" then
@@ -112,8 +113,9 @@ function mengmian_job()
 end
 
 function mengmian_job_return(rc)
-    message("info", dbg_src(2),
-            "函数［ mengmian_job_return ］参数：rc = "..tostring(rc))
+    message_l("info", dbg_src(2), function()
+        return "函数［ mengmian_job_return ］参数：rc = "..tostring(rc)
+    end)
 
     mengmian_cleanup()
     timer.delete_group("mengmian_job")
@@ -197,16 +199,18 @@ function mengmian_find_enemy_in_room(expected_cn)
 end
 
 function mengmian_job_p1()
-    message("info", dbg_src(2),
-            "函数［ mengmian_job_p1 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ mengmian_job_p1 ］"
+    end)
 
     config.jobs["蒙面人任务"].phase = phase["任务执行"]
     return
 end
 
 function mengmian_job_p2()
-    message("info", dbg_src(2),
-            "函数［ mengmian_job_p2 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ mengmian_job_p2 ］"
+    end)
 
     if var.job == nil or var.job.name ~= "蒙面人任务" then
         var.job = { name = "蒙面人任务" }
@@ -372,8 +376,9 @@ function mengmian_fight_enemy(enemy_id, enemy_name, is_huashan)
 end
 
 function mengmian_job_p3()
-    message("info", dbg_src(2),
-            "函数［ mengmian_job_p3 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ mengmian_job_p3 ］"
+    end)
 
     if var.job == nil or var.job.name ~= "蒙面人任务" then
         var.job = { name = "蒙面人任务" }

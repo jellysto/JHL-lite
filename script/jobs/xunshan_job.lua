@@ -54,8 +54,9 @@ function disable_xunshan_job()
 end
 
 function xunshan_job()
-    message("info", dbg_src(2),
-            "函数［ xunshan_job ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ xunshan_job ］"
+    end)
     automation.idle = false
     if var.job == nil or var.job.name ~= "巡山任务" then
         var.job = { name = "巡山任务" }
@@ -89,8 +90,9 @@ function xunshan_job()
 end
 
 function xunshan_job_return(rc)
-    message("info", dbg_src(2),
-            "函数［ xunshan_job_return ］参数：rc = "..tostring(rc))
+    message_l("info", dbg_src(2), function()
+        return "函数［ xunshan_job_return ］参数：rc = "..tostring(rc)
+    end)
     xunshan_cleanup()
     timer.delete_group("xunshan_job")
     if var.job == nil or var.job.name ~= "巡山任务" then
@@ -154,8 +156,9 @@ function xunshan_win_handler()
 end
 
 function xunshan_job_p1()
-    message("info", dbg_src(2),
-            "函数［ xunshan_job_p1 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ xunshan_job_p1 ］"
+    end)
     local rc = xunshan_go_peng()
     if rc ~= 0 then return rc end
     local peng_id = xunshan_find_peng()
@@ -209,8 +212,9 @@ function xunshan_job_p1()
 end
 
 function xunshan_job_p2()
-    message("info", dbg_src(2),
-            "函数［ xunshan_job_p2 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ xunshan_job_p2 ］"
+    end)
     for _, location in ipairs(SEARCH_LOCATIONS) do
         show("\n前往：" .. location, "yellow")
         local rc = go(location)
@@ -294,8 +298,9 @@ function xunshan_fight_enemy(enemy_name)
 end
 
 function xunshan_job_p3()
-    message("info", dbg_src(2),
-            "函数［ xunshan_job_p3 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ xunshan_job_p3 ］"
+    end)
     if recover(config.job_nl) < 0 then return -1 end
     if run_score() < 0 then return -1 end
     feed("full")
@@ -307,8 +312,9 @@ function xunshan_job_p3()
 end
 
 function xunshan_job_p4()
-    message("info", dbg_src(2),
-            "函数［ xunshan_job_p4 ］")
+    message_l("info", dbg_src(2), function()
+        return "函数［ xunshan_job_p4 ］"
+    end)
     local rc = xunshan_go_peng()
     if rc ~= 0 then return rc end
     local peng_id = xunshan_find_peng()

@@ -1,6 +1,7 @@
 function statistics(mode, shift, classify)
-    message("trace", dbg_src(2),
-            "函数［ statistics ］参数：mode = "..tostring(mode)..", shift = "..tostring(shift)..", classify = "..tostring(classify))
+    message_l("trace", dbg_src(2), function()
+        return "函数［ statistics ］参数：mode = "..tostring(mode)..", shift = "..tostring(shift)..", classify = "..tostring(classify)
+    end)
     local list = { end_time = time.epoch(), death = 0, idle = 0, connect = 0, reset = 0 }
     if type(shift) ~= "number" then
         show("统计时间不正确", "red")
@@ -228,7 +229,9 @@ function job_limit_ok(name)
 end
 
 function statistics_append(job)
-    message("trace", dbg_src(2), "函数［ statistics_append ］参数：job = "..tostring(job))
+    message_l("trace", dbg_src(2), function()
+        return "函数［ statistics_append ］参数：job = "..tostring(job)
+    end)
     if var ~= nil and var.job ~= nil and var.job.statistics ~= nil then
         var.job.statistics.exp = (state.exp or 0) - (var.job.statistics.exp or state.exp or 0)
         var.job.statistics.pot = (state.pot or 0) - (var.job.statistics.pot or state.pot or 0)
@@ -257,7 +260,9 @@ function statistics_append(job)
 end
 
 function statistics_archive()
-    message("trace", dbg_src(2), "函数［ statistics_archive ］")
+    message_l("trace", dbg_src(2), function()
+        return "函数［ statistics_archive ］"
+    end)
     if var.statistics ~= nil then
         set.append(automation.statistics, var.statistics)
         if type(var.statistics.name) == "string" then
