@@ -237,6 +237,11 @@ end
 
 function message(level, file, row, output, head)
     if global.debug[level] ~= nil and global.debug[level] <= global.debug.level then
+        if output == nil and row ~= nil then
+            output = row
+            local info = debug.getinfo(2)
+            row = info and info.currentline or nil
+        end
         local lua = file and set.last(string.split(file, "/")) or "?"
         head = string.rep("　　", head or 0)
         show(string.format("\n%-24s%-s%-s", lua.." - "..tostring(row)..":", head, output))
