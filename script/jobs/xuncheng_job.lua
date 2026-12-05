@@ -332,9 +332,13 @@ function xuncheng_job_p3()
             "^对方不接受这样东西。$|"..
             "^你身上没有这样东西。$|"..
             "^这里没有这个人。$|"..
+            "^你正在使用肩章，请先放下再说。$|"..
             "^你完成了北京治安的工作。")
         if l == false then return xuncheng_job_p4() end
         if string.match(l[0], "你正忙着呢") then
+            wait(2)
+        elseif string.match(l[0], "正在使用肩章") then
+            run("remove all")
             wait(2)
         elseif string.match(l[0], "对方不接受") then
             show("\n赖塔不接受物品", "yellow")
