@@ -234,7 +234,7 @@ function window_wrap()
 end
 
 function minimal_resources()
-    setConsoleBufferSize(2000, 200)
+    setConsoleBufferSize(3000, 300)
 end
 
 function get_last_cmd()
