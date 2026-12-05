@@ -493,7 +493,7 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具。
 
 > 2026-12-04：v3.3 发布（修正 v3.2 分配开销，降低 GC 压力）、v3.2 发布（低风险 CPU/内存优化，保持 v3.1 的 GPS 行为）、v3.1 发布（等待路径加固、状态清理与统计口径修正）、v3.0 发布（触发器同优先级顺序修正与热路径优化）、v2.1 发布（控制台缓冲区上限下调以节省内存）。
 
-- **v3.3 发布**：当前版本定义为 v3.3，annotated tag 已推送；下载清单新增 v3.3 链接。本版修正 v3.2 的分配开销：298 处常量日志从 `message_l()` 改回 `message()`，236 处动态日志改为 debug 级别守卫包裹 `message()`，debug 关闭时不再创建闭包；`map_index` 增加按 `map_version` 缓存的 `room_list` / `room_key`，`roomsfrom()` 在全图查询时不再每次构建 3382 项哈希；`get_path()` 在 `map_version` 变化时清空路径缓存，避免旧版本路径常驻。继续排除路径缓存只读化、地图邻边索引与统计 `index.all` 等改动。
+- **v3.3 发布**：当前版本定义为 v3.3，annotated tag 已推送；下载清单新增 v3.3 链接。本版修正 v3.2 的分配开销：298 处常量日志从 `message_l()` 改回 `message()`，236 处动态日志改为 debug 级别守卫包裹 `message()`，debug 关闭时不再创建闭包；`map_index` 增加按 `map_version` 缓存的 `room_list` / `room_key`，`roomsfrom()` 在全图查询时不再每次构建 3382 项哈希；`get_path()` 在 `map_version` 变化时清空路径缓存，避免旧版本路径常驻；修复初版 `get_room_ids_by_area()` 误调用局部 `map_index_get()` 导致寻访任务崩溃的问题。继续排除路径缓存只读化、地图邻边索引与统计 `index.all` 等改动。
 
 - **v3.2 发布**：上一版本，定义为 v3.2，annotated tag 已推送；下载清单新增 v3.2 链接。本版仅包含低风险 CPU/内存优化：将全部剩余 `message()` 调用改为 `message_l()` 惰性输出；`unique_id()` 改为固定槽位数值计数器；`reset()` 仅在行缓冲签名变化时重写 `global.tmp`；缓存 `map_attr.zone` 区域键的降序排序结果；`set.eq` / `set.lt` 空表判断改用 `next(s)`；`stat_row()` 改用 `table.concat`；`trigger_process()` 复用按 order 的 `names` 缓冲池；`roomsfrom` / `roomsto` 用 `set.tokey` 哈希判断替代 `set.has` 线性扫描；寻访任务区域查询直接使用 `map_index_get().zone` 索引。明确保持 v3.1 的路径与地图定位语义，不包含路径缓存只读化、地图邻边索引或统计 `index.all` 等改动。
 
