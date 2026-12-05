@@ -24,7 +24,20 @@ require "items"
 
 local obj_analysis_unit = {"两", "文", "件", "顶", "柄", "盆", "把", "捆", "杯", "根", "条", "块", "串", "封", "个", "杆", "对", "包", "副", "位", "名", "团",
                            "本", "部", "钱", "面", "锭", "只", "瓶", "盘", "粒", "碟", "碗", "棵", "颗", "枚", "支", "张", "朵", "双", "册", "页", "辆", "座"}
+local CHS2NUM_CACHE_MAX = 512
 local chs2num_cache = {}
+local chs2num_cache_keys = {}
+
+local function chs2num_cache_put(key, value)
+    if chs2num_cache[key] == nil then
+        chs2num_cache_keys[#chs2num_cache_keys + 1] = key
+    end
+    chs2num_cache[key] = value
+    while #chs2num_cache_keys > CHS2NUM_CACHE_MAX do
+        local old = table.remove(chs2num_cache_keys, 1)
+        chs2num_cache[old] = nil
+    end
+end
 
 function verbose(level)
     global.debug.level = global.debug[level] or 0
@@ -248,7 +261,7 @@ function chs2num(s)
     local result = chs2num_cache[s]
     if result == nil then
         result = chs2num_calc(s)
-        chs2num_cache[s] = result
+        chs2num_cache_put(s, result)
     end
     return result
 end

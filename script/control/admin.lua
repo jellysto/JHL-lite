@@ -7,7 +7,7 @@ function dump()
     dump.triggers = {}
     for name,v in pairs(triggers) do
         if type(v) == "table" and name ~= "group" and name ~= "fire" and
-           name ~= "pended" and name ~= "exec_cache" then
+           name ~= "pended" and name ~= "exec_cache" and name ~= "exec_cache_keys" then
             dump.triggers[name] = {
                 name = v.name, pattern = v.pattern, send = v.send,
                 group = v.group, order = v.order,

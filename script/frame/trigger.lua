@@ -17,6 +17,21 @@ end
 
 local names_pool = {}
 
+local TRIGGER_EXEC_CACHE_MAX = 256
+
+local function exec_cache_put(command, exec)
+    triggers.exec_cache = triggers.exec_cache or {}
+    triggers.exec_cache_keys = triggers.exec_cache_keys or {}
+    if triggers.exec_cache[command] == nil then
+        triggers.exec_cache_keys[#triggers.exec_cache_keys + 1] = command
+    end
+    triggers.exec_cache[command] = exec or false
+    while #triggers.exec_cache_keys > TRIGGER_EXEC_CACHE_MAX do
+        local old = table.remove(triggers.exec_cache_keys, 1)
+        triggers.exec_cache[old] = nil
+    end
+end
+
 local utf8_space_prefixes = {
     "\194\160", "\227\128\128",
     "\226\128\128", "\226\128\129", "\226\128\130", "\226\128\131",
@@ -326,6 +341,7 @@ function trigger.add(name, send, group, options, order, pattern)
        name == "update" or
        name == "serial" or
        name == "exec_cache" or
+       name == "exec_cache_keys" or
        name == "seq" or
        name == "dead" then
         return nil
@@ -373,6 +389,7 @@ function trigger.add(name, send, group, options, order, pattern)
         triggers[name].exec = send
     elseif type(send) == "string" then
         triggers.exec_cache = triggers.exec_cache or {}
+        triggers.exec_cache_keys = triggers.exec_cache_keys or {}
         local exec = triggers.exec_cache[send]
         if exec == nil then
             local err
@@ -380,7 +397,7 @@ function trigger.add(name, send, group, options, order, pattern)
             if exec == nil and show ~= nil then
                 show(string.format("触发器［%s］编译失败：%s", tostring(name), tostring(err)), "red")
             end
-            triggers.exec_cache[send] = exec or false
+            exec_cache_put(send, exec)
         elseif exec == false then
             exec = nil
         end
