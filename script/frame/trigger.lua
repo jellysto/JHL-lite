@@ -17,8 +17,7 @@ end
 
 local names_pool = {}
 
-local space_prefixes = {
-    " ", "\t", "\n", "\r", "\11", "\12",
+local utf8_space_prefixes = {
     "\194\160", "\227\128\128",
     "\226\128\128", "\226\128\129", "\226\128\130", "\226\128\131",
     "\226\128\132", "\226\128\133", "\226\128\134", "\226\128\135",
@@ -28,7 +27,17 @@ local space_prefixes = {
 }
 
 local function text_starts_with_space(text)
-    for _,prefix in ipairs(space_prefixes) do
+    local byte = string.byte(text, 1)
+    if byte == nil then
+        return false
+    end
+    if byte == 32 or byte == 9 or byte == 10 or byte == 13 or byte == 11 or byte == 12 then
+        return true
+    end
+    if byte < 128 then
+        return false
+    end
+    for _,prefix in ipairs(utf8_space_prefixes) do
         if string.sub(text, 1, #prefix) == prefix then
             return true
         end
@@ -178,6 +187,7 @@ function trigger_process(text)
     end
     set.append(global.buffer, text)
     local cache = {}
+    local line_space = text_starts_with_space(text)
     for order=1,100 do
         local seq = triggers.seq[order]
         if seq ~= nil then
@@ -192,7 +202,7 @@ function trigger_process(text)
             for i=1,#names do
                 local name = names[i]
                 triggers.update = false
-                if trigger_process_exec(name, text, cache) == true then
+                if trigger_process_exec(name, text, cache, line_space) == true then
                     triggers.update = true
                     release_names(order, names)
                     trigger_process_pending()
@@ -220,7 +230,7 @@ function trigger_process_pending()
     triggers.pended = {}
 end
 
-function trigger_process_exec(name, text, cache)
+function trigger_process_exec(name, text, cache, line_space)
     local t = triggers[name]
     if t == nil then
         return
@@ -243,7 +253,10 @@ function trigger_process_exec(name, text, cache)
                 return false
             end
         elseif t.space_prefix == true then
-            if text_starts_with_space(text) == false then
+            if line_space == nil then
+                line_space = text_starts_with_space(text)
+            end
+            if line_space == false then
                 return false
             end
         end
