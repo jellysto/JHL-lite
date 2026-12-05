@@ -132,7 +132,8 @@ local std_modules = {
     ["_G"] = true, ["string"] = true, ["table"] = true, ["io"] = true,
     ["os"] = true, ["math"] = true, ["debug"] = true, ["coroutine"] = true,
     ["package"] = true, ["luasql"] = true, ["luasql.sqlite3"] = true,
-    ["yajl"] = true, ["lua-utf8"] = true, ["zip"] = true, ["rex_pcre"] = true,
+    ["yajl"] = true, ["lua-utf8"] = true, ["utf8"] = true,
+    ["zip"] = true, ["brimworks"] = true, ["brimworks.zip"] = true, ["rex_pcre"] = true,
     ["lfs"] = true, ["main"] = true, ["gmod"] = true
 }
 
