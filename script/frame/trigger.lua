@@ -165,6 +165,9 @@ local function trigger_prefix(pattern)
         anchor = true
         i = 2
     end
+    if string.find(pattern, "|", 1, true) ~= nil then
+        return nil, false
+    end
     if string.sub(pattern, 1, 3) == "^\\s" then
         if string.sub(pattern, 4, 4) ~= "*" then
             return nil, true, "space"
@@ -188,9 +191,6 @@ local function trigger_prefix(pattern)
     end
     local p = table.concat(buf)
     if p == "" then
-        return nil, false
-    end
-    if string.find(pattern, "|", 1, true) ~= nil then
         return nil, false
     end
     return p, anchor

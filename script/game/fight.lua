@@ -162,7 +162,7 @@ function fight()  -- 0 成功， 1 未知， 2 失败， 3 普攻
     end
     var.fight.refresh = false
     if state.qx < state.qx_max and 
-       state.qx / (state.qx_max * 100 / state.qx_pct) < 0.7 then
+       state.qx / state.qx_max < 0.7 then
         if state.nl >= 20 then
             var.fight.refresh = true
             run("yun recover")
@@ -183,7 +183,7 @@ function fight()  -- 0 成功， 1 未知， 2 失败， 3 普攻
             return fight_return(-1)
         end
     end
-    if state.qx / (state.qx_max * 100 / state.qx_pct) < 0.5 then
+    if state.qx / state.qx_max < 0.5 then
         return fight_return(2)
     end
     if state.jl / state.jl_max < 0.3 then

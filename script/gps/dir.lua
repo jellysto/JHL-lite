@@ -45,6 +45,9 @@ local dir_l2s = {
     ["southdown"]  = "sd",
     ["enter"]  =     "enter",
     ["out"]  =       "out",
+    ["in"]  =        "in",
+    ["left"]  =      "left",
+    ["right"]  =     "right",
 }
 
 
@@ -90,6 +93,7 @@ local dir_rev = {
     ["southdown"]  = "northup",
     ["enter"]  =     "out",
     ["out"]  =       "enter",
+    ["in"]  =        "out",
     ["left"] = "right",
     ["right"] = "left",
     ["东"] = "西",
@@ -165,7 +169,7 @@ function get_reverse_dir(dir)
         return false
     end
     if is_dir(dir) then
-        return dir_rev[get_long_dir(dir)]
+        return dir_rev[get_long_dir(dir)] or dir_rev[dir] or false
     else
         return false
     end

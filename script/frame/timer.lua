@@ -41,8 +41,15 @@ function timer.add(...)
     if not options.OneShot then
         timers[name].id = tempTimer(seconds, send, true)
     else
-        send = send.." timer.delete('"..name.."')"
-        timers[name].id = tempTimer(seconds, send)
+        if type(send) == "function" then
+            timers[name].id = tempTimer(seconds, function()
+                send()
+                timer.delete(name)
+            end)
+        else
+            send = send.." timer.delete('"..name.."')"
+            timers[name].id = tempTimer(seconds, send)
+        end
     end
     if group ~= nil then
         timers.group[group] = timers.group[group] or {}
@@ -128,7 +135,8 @@ end
 function timer.enable_group(group)
     local rc = true
     for k,_ in pairs(timers.group[group] or {}) do
-        rc = rc and timer.enable(k)
+        local ok = timer.enable(k)
+        rc = rc and ok
     end
     return rc
 end
@@ -136,7 +144,8 @@ end
 function timer.disable_group(group)
     local rc = true
     for k,_ in pairs(timers.group[group] or {}) do
-        rc = rc and timer.disable(k)
+        local ok = timer.disable(k)
+        rc = rc and ok
     end
     return rc
 end
@@ -144,7 +153,8 @@ end
 function timer.delete_group(group)
     local rc = true
     for k,_ in pairs(timers.group[group] or {}) do
-        rc = rc and timer.delete(k)
+        local ok = timer.delete(k)
+        rc = rc and ok
     end
     return rc
 end

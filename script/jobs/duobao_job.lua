@@ -29,11 +29,11 @@ if config.jobs["夺宝任务"].phase and config.jobs["夺宝任务"].phase >= 2 
 end
 
 function enable_duobao_job()
-    trigger.delete_group("duobao_job")
+    trigger.delete_group("duobao_fight")
 end
 
 function disable_duobao_job()
-    trigger.delete_group("duobao_job")
+    trigger.delete_group("duobao_fight")
 end
 
 --===========================================================================
@@ -72,7 +72,7 @@ function duobao_job_return(rc)
         message("info",dbg_src(2), "函数［ duobao_job_return ］参数：rc = "..tostring(rc))
     end
     if var.job == nil then return rc end
-    trigger.disable_group("duobao_job")
+    trigger.disable_group("duobao_fight")
     config.jobs["夺宝任务"].thief_name = nil
     config.jobs["夺宝任务"].dest_room_name = nil
     config.jobs["夺宝任务"].thief_id = nil

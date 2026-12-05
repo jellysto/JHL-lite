@@ -210,7 +210,17 @@ function hengshan_job_p5()
         config.jobs["恒山任务"].phase = phase["任务完成"]
         config.jobs["恒山任务"].active = false
         timer.add("hengshan_job_cd", 120, "config.jobs['恒山任务'].active = true", "hengshan_job", {Enable=true, OneShot=true})
-        return hengshan_job_p4()
+        if recover(config.job_nl) < 0 then
+            return -1
+        end
+        if run_score() < 0 then
+            return -1
+        end
+        config.jobs["恒山任务"].phase = phase["任务获取"]
+        if var.job.statistics ~= nil then
+            var.job.statistics.result = "放弃"
+        end
+        return 0
     end
     config.jobs["恒山任务"].phase = phase["任务获取"]
     if var.job.statistics ~= nil then

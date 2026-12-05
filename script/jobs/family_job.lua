@@ -795,7 +795,7 @@ function family_job_confirm_kill()
             return -1
         end
         local check = false
-        if state.qx < state.qx_max and state.qx / (state.qx_max * 100 / state.qx_pct) < 0.7 then
+        if state.qx < state.qx_max and state.qx / state.qx_max < 0.7 then
             if state.nl >= 20 then
                 check = true
                 run("yun recover")
@@ -816,7 +816,7 @@ function family_job_confirm_kill()
                 return -1
             end
         end
-        if state.qx / (state.qx_max * 100 / state.qx_pct) < 0.7 or state.jl / state.jl_max < 0.5 then
+        if state.qx / state.qx_max < 0.7 or state.jl / state.jl_max < 0.5 then
             return family_job_one_step()
         end
         if state.nl > profile.power * 7 and (config.fight["门派任务"].power or config.fight["通用"].power) ~= "none" then

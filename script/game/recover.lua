@@ -513,7 +513,7 @@ function yun_forceheal_exec()
             return rc,msg
         end
     end
-    if state.js / (state.js_max * 100 / state.js_pct) < 0.7 then
+    if state.js / state.js_max < 0.7 then
         if state.nl >= 20 then
             rc = yun_regenerate()
             if rc ~= 0 then
@@ -583,7 +583,7 @@ function yun_forceheal_exec()
             return 1,"中断事件"
         end
         if wait_no_fight() < 0 then
-            return rc,"中断事件"
+            return 1,"中断事件"
         end
         if break_event() == true then
             return 1,"中断事件"
@@ -672,7 +672,7 @@ function yun_heal_exec()
             return rc,msg
         end
     end
-    if state.js / (state.js_max * 100 / state.js_pct) < 0.7 then
+    if state.js / state.js_max < 0.7 then
         if state.nl >= 20 then
             rc = yun_regenerate()
             if rc ~= 0 then
@@ -738,7 +738,7 @@ function yun_heal_exec()
             return 1,"中断事件"
         end
         if wait_no_fight() < 0 then
-            return rc,"中断事件"
+            return 1,"中断事件"
         end
         if break_event() == true then
             return 1,"中断事件"
@@ -1460,7 +1460,7 @@ function dazuo_exec(target)
         end
         return dazuo_exec(target)
     end
-    if state.js / (state.js_max * 100 / state.js_pct) < 0.7 then
+    if state.js / state.js_max < 0.7 then
         if state.nl >= 20 then
             rc = yun_regenerate()
             if rc < 0 then

@@ -253,6 +253,7 @@ function message(level, file, row, output, head)
                 global.debug.endless.count = 0
             end
             if global.debug.endless.count > 1000 then
+                global.debug.endless.count = 0
                 automation_reset()
             end
             if global.debug.endless[output] == nil then

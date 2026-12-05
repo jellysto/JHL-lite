@@ -1501,7 +1501,8 @@ function hit_npc_drop_block(npc)
     end
 end
 
-function open_door()
+function open_door(retry)
+    retry = retry or 0
     message("info",dbg_src(2), "函数［ open_door ］")
     local rc,msg = event_locate()
     if rc > 0 then
@@ -1526,11 +1527,16 @@ function open_door()
     elseif l[1] ~= false then
         env.current.id = {var.go.path[msg].next}
         return 0
-    elseif l[0] == "壮年僧人说道：这位施主请回罢，本寺不接待俗人。" or 
+    elseif l[0] == "壮年僧人说道：这位施主请回罢，本寺不接待俗人。" or
            l[0] == "壮年僧人说道：对不起，俗家弟子不得入寺修行。" then
         return -1
+    elseif l[0] == "这个方向没有出路。" or l[0] == "什么?" then
+        return 1,"移动调整"
+    elseif retry >= 3 then
+        return -1
     else
-        return open_door()
+        wait(2)
+        return open_door(retry+1)
     end
 end
 
@@ -2454,7 +2460,7 @@ function hotel()
     if wait_line("give "..money.." to xiao er;up", 30, nil, 20, "^小二对你笑笑，说：这房间很不错吧!$") == false then
         return -1
     end
-    env.current.zone = { map[msg].zone }
+    env.current.id = { var.go.path[msg].next }
     return 0
 end
 

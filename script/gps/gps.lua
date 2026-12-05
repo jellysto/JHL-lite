@@ -118,7 +118,7 @@ local function path_to_compact(path, src, dst)
         while id ~= nil and cur ~= nil do
             ids[#ids + 1] = id
             steps[#steps + 1] = cur.step or false
-            costs[#costs + 1] = cur.cost
+            costs[#costs + 1] = cur.cost or 10000
             last[#last + 1] = cur.last or false
             id = cur.next
             cur = id ~= nil and path[id] or nil

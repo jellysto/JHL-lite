@@ -216,7 +216,7 @@ function duoshou_job_p2()
                 local name, id = string.match(obj, pattern)
                 if name and id then
                     -- 检查是否在排除列表中
-                    if set.has(config.jobs["夺兽任务"].exclude, id) then
+                    if set.has(config.jobs["夺兽任务"].exclude, string.lower(id)) then
                         show("\n跳过已排除的偷猎者: "..name.." ("..id..")", "yellow")
                     else
                         npc_name = name
@@ -262,11 +262,21 @@ function duoshou_job_p2()
     elseif l[0] == "你忙着呢，你等会儿在问话吧。" then
         show("\n偷猎者或玩家忙碌，等待后重新搜索", "yellow")
         wait(2)
+        config.jobs["夺兽任务"].search_count = (config.jobs["夺兽任务"].search_count or 0) + 1
+        if config.jobs["夺兽任务"].search_count >= 3 then
+            show("\n连续多次忙碌，放弃任务", "yellow")
+            return duoshou_job_p4()
+        end
         return duoshou_job_p2()
     elseif l[0] == "对方正忙着呢，你等会儿在问话吧。" then
-        set.append(config.jobs["夺兽任务"].exclude, npc_id)
-        show("\n偷猎者否认，排除 "..npc_name.." ("..npc_id..")，继续搜索", "yellow")
-        return duoshou_job_p2()  
+        show("\n偷猎者正忙着，等待后重新对话", "yellow")
+        wait(2)
+        config.jobs["夺兽任务"].search_count = (config.jobs["夺兽任务"].search_count or 0) + 1
+        if config.jobs["夺兽任务"].search_count >= 3 then
+            show("\n偷猎者连续忙碌，放弃任务", "yellow")
+            return duoshou_job_p4()
+        end
+        return duoshou_job_p2()
     elseif string.match(l[0], "居然追大爷我追到天涯海角来了") then
         if prepare_skills() < 0 then
             return -1

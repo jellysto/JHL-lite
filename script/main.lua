@@ -85,6 +85,7 @@ local buff = {
     "invalid_fu_daxueteng",
     "invalid_fu_renshenguo",
     "invalid_fu_xuelian",
+    "qishang",
 }
 
 local debuff = {
@@ -300,14 +301,15 @@ function reset(fresh)
 end
 
 if automation.reconnect == nil then
-    if #global.buffer == 0 or 
-       get_lines(-1)[1] == "请输入您的英文ID：" or 
-       get_lines(-1)[1] == "请重新输入您的ID：" or 
-       set.has(get_lines(-3), "英文ID识别( 新玩家请输入 new 进入人物建立单元 )") then
+    local recent_lines = get_lines(-3) or {}
+    if #global.buffer == 0 or
+       get_lines(-1)[1] == "请输入您的英文ID：" or
+       get_lines(-1)[1] == "请重新输入您的ID：" or
+       set.has(recent_lines, "英文ID识别( 新玩家请输入 new 进入人物建立单元 )") then
         show(string.format("%-.40s%-1s", "加载 "..string.match(debug.getinfo(1).source, "script/(.*lua)$").." ..............................", " 成功"), "chartreuse")
     else
         local login = true
-        for _,v in ipairs(get_lines(-3)) do
+        for _,v in ipairs(recent_lines) do
             if string.match(v, "^「江湖路」：您本次") then
                 login = false
                 break
@@ -338,10 +340,10 @@ else
                 return
             end
             automation.thread = coroutine.running()
-            if #global.buffer == 0 or 
-               get_lines(-1)[1] == "请输入您的英文ID：" or 
-               get_lines(-1)[1] == "请重新输入您的ID：" or 
-               set.has(get_lines(-3), "英文ID识别( 新玩家请输入 new 进入人物建立单元 )") then
+            if #global.buffer == 0 or
+               get_lines(-1)[1] == "请输入您的英文ID：" or
+               get_lines(-1)[1] == "请重新输入您的ID：" or
+               set.has(get_lines(-3) or {}, "英文ID识别( 新玩家请输入 new 进入人物建立单元 )") then
                 automation_reset_connect()
             else
                 local fn = loadstring(automation.reconnect or "")

@@ -77,6 +77,7 @@ function automation_reset(func)
         end
     end
     reset()
+    return 0
 end
 
 function automation_reset_faint()
@@ -404,12 +405,30 @@ function flow()
                 config.jobs[v].active = false
             end
         end
+        local prepare_fails = 0
         while true do
             automation.idle = false
+            local enabled_now = false
+            for _, v in ipairs(config.jobs) do
+                if config.jobs[v] and config.jobs[v].enable then
+                    enabled_now = true
+                    break
+                end
+            end
+            if enabled_now then
+                show("检测到已启用的任务，回到任务流程...", "yellow")
+                return flow()
+            end
             local rc = flow_prepare_job()
             if rc == -1 then
+                prepare_fails = prepare_fails + 1
+                if prepare_fails >= 20 then
+                    show("纯练功模式准备连续失败，执行重置", "red")
+                    return -1
+                end
                 wait(5)
             else
+                prepare_fails = 0
                 rc = flow_full_skill()
                 if rc == 1 then
                     automation.phase = global.phase["挂起"]

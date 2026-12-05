@@ -98,6 +98,7 @@ end
 
 function disable_visit_job()
     trigger.delete_group("visit_job")
+    timer.delete("visit_refuse_fight_timer")
 end
 
 function visit_job()

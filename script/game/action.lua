@@ -219,7 +219,8 @@ function one_step_get_dir()
     return 0,dir,next_id
 end
 
-function one_step_exec(dir)
+function one_step_exec(dir, flee_retry)
+    flee_retry = flee_retry or 0
     if global.debug.level >= 1 then
         message("info",dbg_src(2), "函数［ one_step_exec ］参数：dir = "..tostring(dir))
     end
@@ -228,7 +229,7 @@ function one_step_exec(dir)
         if rc ~= 0 then
             return rc,msg
         end
-        return one_step_exec(dir)
+        return one_step_exec(dir, flee_retry)
     end
     local l = wait_line(dir,
                         30, {StopEval=true}, 10,
@@ -250,8 +251,13 @@ function one_step_exec(dir)
             return -1
         end
     elseif l[0] == "糟糕，你逃跑失败了！" then
+        if flee_retry >= 3 then
+            return 1,"逃跑失败"
+        end
         wait(0.1)
         run("halt")
+        run_hp()
+        return one_step_exec(dir, flee_retry + 1)
     elseif l[0] == "你已经精疲力尽，动弹不得。" then
         if run_hp() < 0 then
             return -1
@@ -262,7 +268,7 @@ function one_step_exec(dir)
         end
         return nil,dir
     end
-    return one_step_exec(dir)
+    return one_step_exec(dir, flee_retry)
 end
 
 function eat(food)

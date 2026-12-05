@@ -342,7 +342,8 @@ function baohu_job_p1()
            string.match(l[0], "经验不够") or
            string.match(l[0], "你还在忙着") or
            string.match(l[0], "孙婆婆叫你去抓") or
-           string.match(l[0], "不是叫你去协助") then
+           string.match(l[0], "不是叫你去协助") or
+           string.match(l[0], "麻雀抓的还不熟练") then
         config.jobs["保护任务"].phase = phase["任务失败"]
         return baohu_job_p4()
     elseif string.match(l[0], "听说蒙古已经派出一批武士准备刺杀") then
@@ -404,6 +405,8 @@ function baohu_job_p1()
             return baohu_job_p4()
         end
     end
+    config.jobs["保护任务"].phase = phase["任务失败"]
+    return baohu_job_p4()
 end
 
 function baohu_job_p2()

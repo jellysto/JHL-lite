@@ -338,7 +338,7 @@ function xuncheng_job_p3()
         if string.match(l[0], "你正忙着呢") then
             wait(2)
         elseif string.match(l[0], "正在使用肩章") then
-            run("remove all")
+            run("remove jian zhang")
             wait(2)
         elseif string.match(l[0], "对方不接受") then
             show("\n赖塔不接受物品", "yellow")
