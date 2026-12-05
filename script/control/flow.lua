@@ -704,6 +704,7 @@ function flow_suspend()
     if timer.is_exist("flow_suspend") == false then
         timer.add("flow_suspend", 90, "automation.phase = global.phase['空闲']", nil, {Enable=true, OneShot=true})
     end
+    local gc_n = 0
     while true do
         local busy = false
         for _,v in ipairs(config.jobs) do
@@ -719,6 +720,10 @@ function flow_suspend()
             return
         end
         wait(1)
+        gc_n = gc_n + 1
+        if gc_n % 120 == 0 then
+            collectgarbage("collect")
+        end
         if automation.phase == global.phase["空闲"] then
             return
         end
