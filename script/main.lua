@@ -169,6 +169,7 @@ automation.statistics.connect = automation.statistics.connect or {}
 automation.statistics.processing = automation.statistics.processing or {}
 
 collectgarbage("collect")
+collectgarbage("setstepmul", 400)
 
 function keepalive()
     message("info",dbg_src(2), "函数［ keepalive ］")
