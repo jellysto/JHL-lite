@@ -282,17 +282,17 @@ tar xf Mudlet-<version>-linux-x64.AppImage.tar
 
 #### 机器人配置
 
-下载清单（每个版本均保留 tag 归档链接；GitHub 实际文件名由服务端生成，通常为 `JHL-<版本号>.zip`，如 `JHL-3.4.zip`，并非固定的 `v3.4.zip`，需要固定名称可在下载后重命名）：
+下载清单（每个版本均保留 tag 归档链接；GitHub 实际文件名由服务端生成，通常为 `JHL-lite-<版本号>.zip`，如 `JHL-lite-3.4.zip`，并非固定的 `v3.4.zip`，需要固定名称可在下载后重命名）：
 
-- [v3.5](https://github.com/jellysto/JHL/archive/refs/tags/v3.5.zip) — 当前版本（v3.4 之上修正巡城任务交肩章遇占用直接放弃的问题），tag `v3.5`
+- [v3.5](https://github.com/jellysto/JHL-lite/archive/refs/tags/v3.5.zip) — 当前版本（v3.4 之上修正巡城任务交肩章遇占用直接放弃的问题），tag `v3.5`
 
-- [v3.4](https://github.com/jellysto/JHL/archive/refs/tags/v3.4.zip) — 上一版本（修正 `^\s` 预过滤开销、限制动态缓存上限、削减峰值开销并压缩常驻路径缓存），tag `v3.4`
+- [v3.4](https://github.com/jellysto/JHL-lite/archive/refs/tags/v3.4.zip) — 上一版本（修正 `^\s` 预过滤开销、限制动态缓存上限、削减峰值开销并压缩常驻路径缓存），tag `v3.4`
 
-- [v2.1](https://github.com/jellysto/JHL/archive/refs/tags/v2.1.zip) — 控制台缓冲区下调版本，tag `v2.1`
+- [v2.1](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.1.zip) — 控制台缓冲区下调版本，tag `v2.1`
 
-- [v2.0](https://github.com/jellysto/JHL/archive/refs/tags/v2.0.zip) — CPU 优化版，tag `v2.0`
+- [v2.0](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.0.zip) — CPU 优化版，tag `v2.0`
 
-- [v1.5](https://github.com/jellysto/JHL/archive/refs/tags/v1.5.zip) — CPU 优化前基线，tag `v1.5`
+- [v1.5](https://github.com/jellysto/JHL-lite/archive/refs/tags/v1.5.zip) — CPU 优化前基线，tag `v1.5`
 
 - 解压至用户配置目录 .config 下，与原 mudlet 目录合并。
 
