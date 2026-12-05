@@ -267,7 +267,7 @@ local function map_index_get()
     end
     local all_rooms = table.index(map)
     map_index = { version = version, name = {}, desc = {}, npc = {}, item = {}, tag = {}, zone = {},
-                  room_list = all_rooms, room_key = {} }
+                  room_key = {} }
     for _,i in ipairs(all_rooms) do
         map_index.room_key[i] = true
         local room = map[i]

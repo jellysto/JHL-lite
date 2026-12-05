@@ -107,15 +107,44 @@ local maze = {
 
 local path_cache = {}
 local path_cache_keys = {}
-local PATH_CACHE_MAX = 512
+local PATH_CACHE_MAX = 256
 local path_cache_version = nil
 
-local function copy_path(path)
-    local copy = {}
-    for room_id,node in pairs(path) do
-        copy[room_id] = { step = node.step, cost = node.cost, last = node.last, next = node.next }
+local function path_to_compact(path, src, dst)
+    local ids,steps,costs,last = {},{},{},{}
+    local cur = path[src]
+    if cur ~= nil then
+        local id = src
+        while id ~= nil and cur ~= nil do
+            ids[#ids + 1] = id
+            steps[#steps + 1] = cur.step or false
+            costs[#costs + 1] = cur.cost
+            last[#last + 1] = cur.last or false
+            id = cur.next
+            cur = id ~= nil and path[id] or nil
+        end
+    elseif path[dst] ~= nil then
+        local node = path[dst]
+        ids[1] = dst
+        steps[1] = node.step or false
+        costs[1] = node.cost
+        last[1] = node.last or false
     end
-    return copy
+    return { ids, steps, costs, last }
+end
+
+local function path_from_compact(entry)
+    local path = {}
+    local ids,steps,costs,last = entry[1],entry[2],entry[3],entry[4]
+    for i=1,#ids do
+        path[ids[i]] = {
+            step = steps[i] or nil,
+            cost = costs[i],
+            last = last[i] or nil,
+            next = ids[i + 1]
+        }
+    end
+    return path
 end
 
 local zone_keys_sorted_cache = nil
@@ -128,11 +157,11 @@ local function get_zone_keys_sorted()
     return zone_keys_sorted_cache
 end
 
-local function path_cache_put(key, path)
+local function path_cache_put(key, entry)
     if path_cache[key] == nil then
         set.append(path_cache_keys, key)
     end
-    path_cache[key] = path
+    path_cache[key] = entry
     while #path_cache_keys > PATH_CACHE_MAX do
         path_cache[table.remove(path_cache_keys, 1)] = nil
     end
@@ -148,7 +177,7 @@ function get_path(src, dst)
     local cache_key = tostring(src).."_"..tostring(dst).."_"..tostring(version)
     local cached = path_cache[cache_key]
     if cached ~= nil then
-        return copy_path(cached)
+        return path_from_compact(cached)
     end
     local trace = {}
     trace[dst] = {cost = 10000}
@@ -179,8 +208,8 @@ function get_path(src, dst)
         nxt = crt
         crt = trace[crt].last
     end
-    path_cache_put(cache_key, path)
-    return copy_path(path)
+    path_cache_put(cache_key, path_to_compact(path, src, dst))
+    return path
 end
 
 function get_multipath(src, dst)

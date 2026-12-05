@@ -39,7 +39,6 @@ function fresh_statistics()
     while #automation.statistics > 0 do
         table.remove(automation.statistics, 1)
     end
-    automation.statistics.date = time.date("%Y%m%d%H")
 end
 
 function add_yun_desc(force_name, yun, valid_desc, invalid_desc)

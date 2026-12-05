@@ -272,12 +272,16 @@ function statistics_archive()
         end
         var.statistics = nil
     end
-    automation.statistics.date = time.date("%Y%m%d%H")
     local cutoff = time.epoch() - 86400000
     for i=#automation.statistics,1,-1 do
         local item = automation.statistics[i]
-        if type(item) ~= "table" or item.end_time < cutoff then
+        if type(item) ~= "table" or item.end_time == nil or item.end_time < cutoff then
             table.remove(automation.statistics, i)
+        end
+    end
+    for name,item in pairs(automation.statistics.processing or {}) do
+        if type(item) == "table" and item.end_time ~= nil and item.end_time < cutoff then
+            automation.statistics.processing[name] = nil
         end
     end
     for name,times in pairs(statistics_index()) do
