@@ -284,15 +284,9 @@ tar xf Mudlet-<version>-linux-x64.AppImage.tar
 
 下载清单（每个版本均保留 tag 归档链接；GitHub 实际文件名由服务端生成，通常为 `JHL-<版本号>.zip`，如 `JHL-3.4.zip`，并非固定的 `v3.4.zip`，需要固定名称可在下载后重命名）：
 
-- [v3.4](https://github.com/jellysto/JHL/archive/refs/tags/v3.4.zip) — 当前版本（修正 `^\s` 预过滤开销、限制动态缓存上限、削减峰值开销并压缩常驻路径缓存），tag `v3.4`
+- [v3.5](https://github.com/jellysto/JHL/archive/refs/tags/v3.5.zip) — 当前版本（v3.4 之上修正巡城任务交肩章遇占用直接放弃的问题），tag `v3.5`
 
-- [v3.3](https://github.com/jellysto/JHL/archive/refs/tags/v3.3.zip) — 上一版本（修正 v3.2 的分配开销，降低 GC 压力），tag `v3.3`
-
-- [v3.2](https://github.com/jellysto/JHL/archive/refs/tags/v3.2.zip) — 上一版本（低风险 CPU/内存优化，保持 v3.1 的 GPS 行为），tag `v3.2`
-
-- [v3.1](https://github.com/jellysto/JHL/archive/refs/tags/v3.1.zip) — 上一版本（等待路径加固、状态清理与统计口径修正），tag `v3.1`
-
-- [v3.0](https://github.com/jellysto/JHL/archive/refs/tags/v3.0.zip) — 上一版本（触发器顺序修正与热路径优化），tag `v3.0`
+- [v3.4](https://github.com/jellysto/JHL/archive/refs/tags/v3.4.zip) — 上一版本（修正 `^\s` 预过滤开销、限制动态缓存上限、削减峰值开销并压缩常驻路径缓存），tag `v3.4`
 
 - [v2.1](https://github.com/jellysto/JHL/archive/refs/tags/v2.1.zip) — 控制台缓冲区下调版本，tag `v2.1`
 
@@ -493,7 +487,9 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具。
 
 ## 近期修复记录
 
-> 2026-12-05：巡城任务交肩章遇占用自动放下重交、v3.4 修正软重置模块白名单误报并覆盖发布、v3.4 修复 debug 模式日志输出 nil 并覆盖发布、v3.4 限制动态缓存上限并覆盖发布、v3.4 修正 `^\s` 预过滤开销并覆盖发布、v3.4 发布（削减每行触发与寻路峰值开销）、v3.3 发布（修正 v3.2 分配开销，降低 GC 压力）、v3.2 发布（低风险 CPU/内存优化，保持 v3.1 的 GPS 行为）、v3.1 发布（等待路径加固、状态清理与统计口径修正）、v3.0 发布（触发器同优先级顺序修正与热路径优化）、v2.1 发布（控制台缓冲区上限下调以节省内存）。
+> 2026-12-05：版本标签 v3.5 并删除 v3.0~v3.3、巡城任务交肩章遇占用自动放下重交、v3.4 修正软重置模块白名单误报并覆盖发布、v3.4 修复 debug 模式日志输出 nil 并覆盖发布、v3.4 限制动态缓存上限并覆盖发布、v3.4 修正 `^\s` 预过滤开销并覆盖发布、v3.4 发布（削减每行触发与寻路峰值开销）、v3.3 发布（修正 v3.2 分配开销，降低 GC 压力）、v3.2 发布（低风险 CPU/内存优化，保持 v3.1 的 GPS 行为）、v3.1 发布（等待路径加固、状态清理与统计口径修正）、v3.0 发布（触发器同优先级顺序修正与热路径优化）、v2.1 发布（控制台缓冲区上限下调以节省内存）。
+
+- **版本标签 v3.5 并删除 v3.0~v3.3**：当前版本（含巡城任务肩章修复）定义为 v3.5，两仓库均在最新提交上打 annotated tag 并推送；下载清单顶部追加 v3.5 行，v3.0~v3.3 四个 tag 已从两仓库本地与远端删除，清单中对应行同步移除（这些版本的归档链接随之失效），v3.4 及更早的 v2.1 / v2.0 / v1.5 链接继续保留。
 
 - **巡城任务交肩章遇占用自动放下重交**：`xuncheng_job.lua` 的 P3 交任务 `give jian zhang to lai ta` 在肩章仍处于穿戴状态时会收到"你正在使用肩章，请先放下再说。"，原逻辑将其视为未知回复直接转 P4 放弃任务。现在把该提示加入 `wait_line` 匹配模式，命中后执行 `remove all` 放下全部穿戴物、等待 2 秒后由既有循环重试 `give`；其余分支（忙着重试、不接受/没有物品转 P4、完成结算）语义不变。
 
