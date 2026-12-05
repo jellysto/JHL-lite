@@ -294,8 +294,6 @@ tar xf Mudlet-<version>-linux-x64.AppImage.tar
 
 - [v1.5](https://github.com/jellysto/JHL-lite/archive/refs/tags/v1.5.zip) — CPU 优化前基线，tag `v1.5`
 
-- [v1.0](https://github.com/jellysto/JHL/archive/refs/tags/v1.0.zip) — 最初版本（2026-11-24 发布的原始代码），tag `v1.0`
-
 - 解压至用户配置目录 .config 下，与原 mudlet 目录合并。
 
 - 修改客户端环境配置文件 `.config/mudlet/profiles/<角色 ID>/current/autosave.xml`（刚合并模板时即为 `profiles/JHL/current/autosave.xml`）
