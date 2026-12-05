@@ -271,13 +271,18 @@ function table.save(f, t)
             local c = ", "
             if i == 1 then c = "" end
             if k == i then
-                set.extend(s, {c, _transfer(v)})
+                s[#s + 1] = c
+                s[#s + 1] = _transfer(v)
             else
-                set.extend(s, {c, "[", _transfer(k), "] = ", _transfer(v)})
+                s[#s + 1] = c
+                s[#s + 1] = "["
+                s[#s + 1] = _transfer(k)
+                s[#s + 1] = "] = "
+                s[#s + 1] = _transfer(v)
             end
             i = i + 1
         end
-        set.append(s, "}")
+        s[#s + 1] = "}"
         return table.concat(s, "")
     end
     file:write("return ".._tostring(t))

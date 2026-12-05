@@ -282,9 +282,11 @@ tar xf Mudlet-<version>-linux-x64.AppImage.tar
 
 #### 机器人配置
 
-下载清单（每个版本均保留 tag 归档链接；GitHub 实际文件名由服务端生成，通常为 `JHL-<版本号>.zip`，如 `JHL-3.3.zip`，并非固定的 `v3.3.zip`，需要固定名称可在下载后重命名）：
+下载清单（每个版本均保留 tag 归档链接；GitHub 实际文件名由服务端生成，通常为 `JHL-<版本号>.zip`，如 `JHL-3.4.zip`，并非固定的 `v3.4.zip`，需要固定名称可在下载后重命名）：
 
-- [v3.3](https://github.com/jellysto/JHL/archive/refs/tags/v3.3.zip) — 当前版本（修正 v3.2 的分配开销，降低 GC 压力），tag `v3.3`
+- [v3.4](https://github.com/jellysto/JHL/archive/refs/tags/v3.4.zip) — 当前版本（削减每行触发与寻路峰值开销），tag `v3.4`
+
+- [v3.3](https://github.com/jellysto/JHL/archive/refs/tags/v3.3.zip) — 上一版本（修正 v3.2 的分配开销，降低 GC 压力），tag `v3.3`
 
 - [v3.2](https://github.com/jellysto/JHL/archive/refs/tags/v3.2.zip) — 上一版本（低风险 CPU/内存优化，保持 v3.1 的 GPS 行为），tag `v3.2`
 
@@ -491,9 +493,11 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具。
 
 ## 近期修复记录
 
-> 2026-12-04：v3.3 发布（修正 v3.2 分配开销，降低 GC 压力）、v3.2 发布（低风险 CPU/内存优化，保持 v3.1 的 GPS 行为）、v3.1 发布（等待路径加固、状态清理与统计口径修正）、v3.0 发布（触发器同优先级顺序修正与热路径优化）、v2.1 发布（控制台缓冲区上限下调以节省内存）。
+> 2026-12-05：v3.4 发布（削减每行触发与寻路峰值开销）、v3.3 发布（修正 v3.2 分配开销，降低 GC 压力）、v3.2 发布（低风险 CPU/内存优化，保持 v3.1 的 GPS 行为）、v3.1 发布（等待路径加固、状态清理与统计口径修正）、v3.0 发布（触发器同优先级顺序修正与热路径优化）、v2.1 发布（控制台缓冲区上限下调以节省内存）。
 
-- **v3.3 发布**：当前版本定义为 v3.3，annotated tag 已推送；下载清单新增 v3.3 链接。本版修正 v3.2 的分配开销：298 处常量日志从 `message_l()` 改回 `message()`，236 处动态日志改为 debug 级别守卫包裹 `message()`，debug 关闭时不再创建闭包；`map_index` 增加按 `map_version` 缓存的 `room_list` / `room_key`，`roomsfrom()` 在全图查询时不再每次构建 3382 项哈希；`get_path()` 在 `map_version` 变化时清空路径缓存，避免旧版本路径常驻；修复初版 `get_room_ids_by_area()` 误调用局部 `map_index_get()` 导致寻访任务崩溃的问题。继续排除路径缓存只读化、地图邻边索引与统计 `index.all` 等改动。
+- **v3.4 发布**：当前版本定义为 v3.4，annotated tag 已推送；下载清单新增 v3.4 链接。本版在保持原有逻辑与输出顺序的前提下降低每行与每次任务的峰值开销：`regex.match` / `regex.match_w` 未命中时不再创建捕获表（超过 4 个捕获组回退原打包路径）；`trigger.add` 对 `^\s` 模式增加空白首字符必要条件预筛（含全角空格候选），普通模式仍走原字面量预筛；`run()` 对不含分号的命令走快路径；`parse()` 的区域前缀由正则改为 `string.sub`；`table.save()` 序列化去掉中间小表；`reset()` 清理 `var.carryon_backup` 残留。`get_path()` 改为节点浅拷贝，`go_move()` 仅在目标、地图版本、当前房间均在原路径上且未失效时复用已有 path，目的地/暂停/版本变化均会重置复用标记；`obj_analysis()` 将量词表提到模块局部并用 plain 查找预筛，`chs2num()` 增加按输入字符串的记忆化；`get_room_id_by_range()` 按 `map_version` 缓存 link 步数与船名判定，去重逻辑保持原样。实测后剔除了 `triggers.fire` 空 order 跳过与匹配缓存池两项（在密集触发器基准中反而慢 1%–4%）。继续排除路径缓存只读化、地图邻边索引与统计 `index.all` 等改动。
+
+- **v3.3 发布**：上一版本，annotated tag 已推送；下载清单保留 v3.3 链接。本版修正 v3.2 的分配开销：298 处常量日志从 `message_l()` 改回 `message()`，236 处动态日志改为 debug 级别守卫包裹 `message()`，debug 关闭时不再创建闭包；`map_index` 增加按 `map_version` 缓存的 `room_list` / `room_key`，`roomsfrom()` 在全图查询时不再每次构建 3382 项哈希；`get_path()` 在 `map_version` 变化时清空路径缓存，避免旧版本路径常驻；修复初版 `get_room_ids_by_area()` 误调用局部 `map_index_get()` 导致寻访任务崩溃的问题。继续排除路径缓存只读化、地图邻边索引与统计 `index.all` 等改动。
 
 - **v3.2 发布**：上一版本，定义为 v3.2，annotated tag 已推送；下载清单新增 v3.2 链接。本版仅包含低风险 CPU/内存优化：将全部剩余 `message()` 调用改为 `message_l()` 惰性输出；`unique_id()` 改为固定槽位数值计数器；`reset()` 仅在行缓冲签名变化时重写 `global.tmp`；缓存 `map_attr.zone` 区域键的降序排序结果；`set.eq` / `set.lt` 空表判断改用 `next(s)`；`stat_row()` 改用 `table.concat`；`trigger_process()` 复用按 order 的 `names` 缓冲池；`roomsfrom` / `roomsto` 用 `set.tokey` 哈希判断替代 `set.has` 线性扫描；寻访任务区域查询直接使用 `map_index_get().zone` 索引。明确保持 v3.1 的路径与地图定位语义，不包含路径缓存只读化、地图邻边索引或统计 `index.all` 等改动。
 

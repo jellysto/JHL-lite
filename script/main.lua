@@ -250,6 +250,8 @@ end
 function reset(fresh)
     automation.config = nil
     var = var or {}
+    var.carryon_backup = nil
+    var.carryon_backup_timer = nil
     var.go = nil
     if fresh == true then
         automation = {}

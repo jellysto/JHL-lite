@@ -110,6 +110,14 @@ local path_cache_keys = {}
 local PATH_CACHE_MAX = 512
 local path_cache_version = nil
 
+local function copy_path(path)
+    local copy = {}
+    for room_id,node in pairs(path) do
+        copy[room_id] = { step = node.step, cost = node.cost, last = node.last, next = node.next }
+    end
+    return copy
+end
+
 local zone_keys_sorted_cache = nil
 
 local function get_zone_keys_sorted()
@@ -140,7 +148,7 @@ function get_path(src, dst)
     local cache_key = tostring(src).."_"..tostring(dst).."_"..tostring(version)
     local cached = path_cache[cache_key]
     if cached ~= nil then
-        return table.deepcopy(cached)
+        return copy_path(cached)
     end
     local trace = {}
     trace[dst] = {cost = 10000}
@@ -172,7 +180,7 @@ function get_path(src, dst)
         crt = trace[crt].last
     end
     path_cache_put(cache_key, path)
-    return table.deepcopy(path)
+    return copy_path(path)
 end
 
 function get_multipath(src, dst)
@@ -277,6 +285,9 @@ function gonext(mode)
             return -1
         end
         var.go.index = var.go.index + 1
+        var.go.path = nil
+        var.go.path_dst = nil
+        var.go.path_version = nil
         if var.go.index > #var.go.room_ids then
             show(tostring(#var.go.room_ids).." 个目的地已全部访问", "white")
             var.go = nil
@@ -322,6 +333,9 @@ function go(dst, mode)
         var.go.relocate_retry = nil
         var.go.room_ids = parse(dst)
         var.go.index = 1
+        var.go.path = nil
+        var.go.path_dst = nil
+        var.go.path_version = nil
         var.go.thread = coroutine.running()
         trigger.add(nil, "faint()", "go", {Enable=true}, 19, "^你的眼前一黑，接著什么也不知道了....$")
         trigger.add(nil, "tired()", "go", {Enable=true}, 19, "^你已经精疲力尽，动弹不得。$")
@@ -338,6 +352,9 @@ function go(dst, mode)
             var.go.room_ids = parse(dst)
             var.go.room_id = nil
             var.go.index = 1
+            var.go.path = nil
+            var.go.path_dst = nil
+            var.go.path_version = nil
             var.go.report = nil
             if var.go.event ~= nil then
                 var.go.event = false
@@ -370,6 +387,8 @@ function go_return(rc, msg)
         var.go.report = nil
         var.go.room_id = nil
         var.go.path = nil
+        var.go.path_dst = nil
+        var.go.path_version = nil
         var.go.multipath = nil
         if get_lines(-1)[1] ~= "> " and global.prompt_stripped ~= true then
             if wait_line(nil, 3, nil, 20, "^> $") == false then
@@ -530,7 +549,16 @@ function go_move()
     --     var.go.path = get_path(env.current.id[1], room_id)
     -- end
     var.go.room_id = var.go.room_ids[var.go.index]
-    var.go.path = get_path(env.current.id[1], var.go.room_id)
+    local current_id = env.current.id[1]
+    local version = map_version or 0
+    if var.go.path ~= nil and var.go.path_dst == var.go.room_id and var.go.path_version == version and
+       var.go.path[current_id] ~= nil and var.go.path[var.go.room_id] ~= nil then
+        -- 目标、地图版本均未变化且当前房间仍在旧路径上，直接复用。
+    else
+        var.go.path = get_path(current_id, var.go.room_id)
+        var.go.path_dst = var.go.room_id
+        var.go.path_version = version
+    end
     if var.go.report == nil then
         show("\n准备前往："..tostring(var.go.room_id).."（"..tostring(var.go.index).." / "..tostring(#var.go.room_ids).."）", "white")
         var.go.report = true
@@ -699,8 +727,8 @@ function parse(dst)
             local zone_keys = get_zone_keys_sorted()
             
             for _, v in ipairs(zone_keys) do
-                if string.match(dst, "^"..v) then
-                    local name = string.gsub(dst, v, "", 1)
+                if string.sub(dst, 1, #v) == v then
+                    local name = string.sub(dst, #v + 1)
                     local zone = map_attr.zone[v]
                     if name == "外土路" then
                         zone = "华山"

@@ -17,6 +17,25 @@ end
 
 local names_pool = {}
 
+local space_prefixes = {
+    " ", "\t", "\n", "\r", "\11", "\12",
+    "\194\160", "\227\128\128",
+    "\226\128\128", "\226\128\129", "\226\128\130", "\226\128\131",
+    "\226\128\132", "\226\128\133", "\226\128\134", "\226\128\135",
+    "\226\128\136", "\226\128\137", "\226\128\138",
+    "\226\128\168", "\226\128\169", "\226\128\175",
+    "\226\129\159", "\239\187\191"
+}
+
+local function text_starts_with_space(text)
+    for _,prefix in ipairs(space_prefixes) do
+        if string.sub(text, 1, #prefix) == prefix then
+            return true
+        end
+    end
+    return false
+end
+
 local function acquire_names(order)
     local bucket = names_pool[order]
     local names = bucket ~= nil and table.remove(bucket) or nil
@@ -122,6 +141,11 @@ local function trigger_prefix(pattern)
         anchor = true
         i = 2
     end
+    if string.sub(pattern, 1, 3) == "^\\s" then
+        if string.sub(pattern, 4, 4) ~= "*" then
+            return nil, true, "space"
+        end
+    end
     local buf = {}
     local n = #pattern
     while i <= n do
@@ -216,6 +240,10 @@ function trigger_process_exec(name, text, cache)
                     return false
                 end
             elseif string.find(text, t.prefix, 1, true) == nil then
+                return false
+            end
+        elseif t.space_prefix == true then
+            if text_starts_with_space(text) == false then
                 return false
             end
         end
@@ -322,9 +350,10 @@ function trigger.add(name, send, group, options, order, pattern)
     }
     if type(pattern) == "string" then
         triggers[name].wrapped = "("..pattern..")"
-        local p, a = trigger_prefix(pattern)
+        local p, a, kind = trigger_prefix(pattern)
         triggers[name].prefix = p
         triggers[name].anchor = a
+        triggers[name].space_prefix = (kind == "space")
     end
 
     if type(send) == "function" then

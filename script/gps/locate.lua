@@ -215,6 +215,51 @@ local link_dir = {
 
 local map_index = nil
 
+local link_aux_version = nil
+local link_steps_cache = nil
+local boat_name_cache = nil
+local link_steps_special = {
+    ["go1530"] = true, ["go1299"] = true, ["go1301"] = true, ["go1302"] = true,
+    ["go1432"] = true, ["go1433"] = true, ["go1434"] = true
+}
+
+local function link_aux_get()
+    local version = map_version or 0
+    if link_aux_version ~= version then
+        link_steps_cache = {}
+        boat_name_cache = {}
+        link_aux_version = version
+    end
+end
+
+local function link_steps(i)
+    local steps = link_steps_cache[i]
+    if steps ~= nil then
+        return steps
+    end
+    if link_steps_special[i] == true then
+        steps = 1
+    else
+        steps = 0
+        for _,x in ipairs(string.split(i, ";")) do
+            if is_dir(x) == true then
+                steps = steps + 1
+            end
+        end
+    end
+    link_steps_cache[i] = steps
+    return steps
+end
+
+local function is_boat_name(name)
+    local result = boat_name_cache[name]
+    if result == nil then
+        result = string.match(name, "^%S+船$") ~= nil or string.match(name, "^%S+舟$") ~= nil
+        boat_name_cache[name] = result
+    end
+    return result
+end
+
 local function map_index_get()
     local version = map_version or 0
     if map_index ~= nil and map_index.version == version then
@@ -617,6 +662,7 @@ function get_room_id_by_range(range, origin)
     if origin == nil then
         return {}
     end
+    link_aux_get()
     local room_ids,edge = { origin },{ {origin} }
     for i=2,range do
         set.append(edge, {})
@@ -625,26 +671,10 @@ function get_room_id_by_range(range, origin)
         for _,m in ipairs(v) do
             for i,j in pairs(map[m].links) do
                 if regular_dir(i) == nil then
-                    local steps = 0
-                    if i == "go1530" or 
-                       i == "go1299" or 
-                       i == "go1301" or 
-                       i == "go1302" or 
-                       i == "go1432" or 
-                       i == "go1433" or 
-                       i == "go1434" then
-                        steps = steps + 1
-                    else
-                        for _,x in ipairs(string.split(i, ";")) do
-                            if is_dir(x) == true then
-                                steps = steps + 1
-                            end
-                        end
-                    end
+                    local steps = link_steps(i)
                     if steps > 0 then
                         if k+steps <= range then
-                            if not string.match(map[j].name, "^%S+船$") and 
-                               not string.match(map[j].name, "^%S+舟$") then
+                            if not is_boat_name(map[j].name) then
                                 if not set.has(room_ids, j) then
                                     set.append(room_ids, j)
                                     if k+steps <= #edge then
@@ -661,8 +691,7 @@ function get_room_id_by_range(range, origin)
                         end
                     end
                 else
-                    if not string.match(map[j].name, "^%S+船$") and 
-                       not string.match(map[j].name, "^%S+舟$") then
+                    if not is_boat_name(map[j].name) then
                         if not set.has(room_ids, j) then
                             set.append(room_ids, j)
                             if k < #edge then

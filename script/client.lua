@@ -17,27 +17,46 @@ mudlet = mudlet or {}
 mudlet.supports = mudlet.supports or {}
 regex = regex or {}
 
-function regex.match(text, pattern)
-    local mch = { rex.match(text, "("..pattern..")") }
+local function regex_pack_fallback(...)
+    local mch = { ... }
     if #mch == 0 then
         return nil
     end
     mch[0] = mch[1]
-    set.remove(mch, 1)
+    table.remove(mch, 1)
+    return mch
+end
+
+function regex.match(text, pattern)
+    local wrapped = "("..pattern..")"
+    local whole,c1,c2,c3,c4,c5 = rex.match(text, wrapped)
+    if whole == nil then
+        return nil
+    end
+    if c1 == nil then
+        return { [0] = whole }
+    end
+    if c5 ~= nil then
+        return regex_pack_fallback(rex.match(text, wrapped))
+    end
+    local mch = { c1, c2, c3, c4 }
+    mch[0] = whole
     return mch
 end
 
 function regex.match_w(text, wrapped)
-    local mch = { rex.match(text, wrapped) }
-    local whole = mch[1]
+    local whole,c1,c2,c3,c4,c5 = rex.match(text, wrapped)
     if whole == nil then
         return nil
     end
-    if mch[2] == nil then
+    if c1 == nil then
         return { [0] = whole }
     end
+    if c5 ~= nil then
+        return regex_pack_fallback(rex.match(text, wrapped))
+    end
+    local mch = { c1, c2, c3, c4 }
     mch[0] = whole
-    set.remove(mch, 1)
     return mch
 end
 

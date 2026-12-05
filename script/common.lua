@@ -33,11 +33,18 @@ local run_hide = {
 
 function run(cmd)
     if not string.is_empty(cmd) then
-        local splited = string.split(cmd, ";")
-        global.flood = global.flood + #splited
-        for _,v in ipairs(splited) do
-            if run_hide[v] ~= nil then
-                run_hide[v]()
+        if string.find(cmd, ";", 1, true) == nil then
+            global.flood = global.flood + 1
+            if run_hide[cmd] ~= nil then
+                run_hide[cmd]()
+            end
+        else
+            local splited = string.split(cmd, ";")
+            global.flood = global.flood + #splited
+            for _,v in ipairs(splited) do
+                if run_hide[v] ~= nil then
+                    run_hide[v]()
+                end
             end
         end
         return send_cmd(cmd)

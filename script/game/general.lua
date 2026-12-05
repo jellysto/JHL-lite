@@ -22,6 +22,10 @@
 --]]
 require "items"
 
+local obj_analysis_unit = {"两", "文", "件", "顶", "柄", "盆", "把", "捆", "杯", "根", "条", "块", "串", "封", "个", "杆", "对", "包", "副", "位", "名", "团",
+                           "本", "部", "钱", "面", "锭", "只", "瓶", "盘", "粒", "碟", "碗", "棵", "颗", "枚", "支", "张", "朵", "双", "册", "页", "辆", "座"}
+local chs2num_cache = {}
+
 function verbose(level)
     global.debug.level = global.debug[level] or 0
     if global.debug.level == 2 then
@@ -153,10 +157,12 @@ function obj_analysis(obj)
         message("trace",dbg_src(2), "函数［ obj_analysis ］参数：obj = "..tostring(obj))
     end
     local count,name,id
-    local unit = {"两", "文", "件", "顶", "柄", "盆", "把", "捆", "杯", "根", "条", "块", "串", "封", "个", "杆", "对", "包", "副", "位", "名", "团",
-                  "本", "部", "钱", "面", "锭", "只", "瓶", "盘", "粒", "碟", "碗", "棵", "颗", "枚", "支", "张", "朵", "双", "册", "页", "辆", "座"}
-    for _,v in ipairs(unit) do
-        _,_,count,name,id = string.find(obj, "%s*(%S+)"..v.."(%S+)%(([ %S]+)%)")
+    for _,v in ipairs(obj_analysis_unit) do
+        if string.find(obj, v, 1, true) ~= nil then
+            _,_,count,name,id = string.find(obj, "%s*(%S+)"..v.."(%S+)%(([ %S]+)%)")
+        else
+            name = nil
+        end
         if name then
             count = chs2num(count)
             if name == "布袋" then count = 1 end
@@ -187,54 +193,64 @@ function compare_carryon(before, after)
     return delta
 end
 
+local function chs2num_calc(s)
+    if type(s) ~= "string" or s == "" then
+        return 0
+    end
+    local c = 1
+    if string.match(s, "负") then
+        s = string.gsub(s, "负", "")
+        c = -1
+    end
+
+    s = string.gsub(s, "零", "*0+")
+    s = string.gsub(s, "十", "*10+")
+    s = string.gsub(s, "百", "*100+")
+    s = string.gsub(s, "千", "*1000+")
+    s = string.gsub(s, "万", "+0)*10000+(0+")
+    s = string.gsub(s, "亿", "+0)*100000000+(0+")
+    s = string.gsub(s, "一", "1")
+    s = string.gsub(s, "二", "2")
+    s = string.gsub(s, "三", "3")
+    s = string.gsub(s, "四", "4")
+    s = string.gsub(s, "五", "5")
+    s = string.gsub(s, "六", "6")
+    s = string.gsub(s, "七", "7")
+    s = string.gsub(s, "八", "8")
+    s = string.gsub(s, "九", "9")
+    s = string.gsub(s, " ", "")
+    s = string.gsub(s, "？", "")
+    s = string.gsub(s, "　", "")
+    s = "(0+"..s.."+0)"
+    s = string.gsub(s, "++", "+")
+    s = string.gsub(s, "+%*", "+")
+
+    if string.match(s, '^[%d%+%-%*%/%(%)]+$') then
+        s = "return "..s
+        local m = loadstring(s)
+        if not m then
+            return 0
+        end
+        s = m()
+        m = nil
+        return s*c
+    end
+    return 0
+end
+
 function chs2num(s)
     if global.debug.level >= 2 then
         message("trace",dbg_src(2), "函数［ chs2num ］参数：s = "..tostring(s))
     end
-    if type(s) ~= "string" or s == "" then
-        return 0
-    else
-        local c = 1
-        if string.match(s, "负") then
-            s = string.gsub(s, "负", "")
-            c = -1
-        end
-
-        s = string.gsub(s, "零", "*0+")
-        s = string.gsub(s, "十", "*10+")
-        s = string.gsub(s, "百", "*100+")
-        s = string.gsub(s, "千", "*1000+")
-        s = string.gsub(s, "万", "+0)*10000+(0+")
-        s = string.gsub(s, "亿", "+0)*100000000+(0+")
-        s = string.gsub(s, "一", "1")
-        s = string.gsub(s, "二", "2")
-        s = string.gsub(s, "三", "3")
-        s = string.gsub(s, "四", "4")
-        s = string.gsub(s, "五", "5")
-        s = string.gsub(s, "六", "6")
-        s = string.gsub(s, "七", "7")
-        s = string.gsub(s, "八", "8")
-        s = string.gsub(s, "九", "9")
-        s = string.gsub(s, " ", "")
-        s = string.gsub(s, "？", "")
-        s = string.gsub(s, "　", "")
-        s = "(0+"..s.."+0)"
-        s = string.gsub(s, "++", "+")
-        s = string.gsub(s, "+%*", "+")
-
-        if string.match(s, '^[%d%+%-%*%/%(%)]+$') then
-            s = "return "..s
-            local m = loadstring(s)
-            if not m then
-                --cecho("\n<red>[严重错误] chs2num 转换失败，公式语法错误：" .. s)
-                return 0
-            end
-            s = m()
-            m = nil
-            return s*c
-        end
+    if type(s) ~= "string" then
         return 0
     end
+    local result = chs2num_cache[s]
+    if result == nil then
+        result = chs2num_calc(s)
+        chs2num_cache[s] = result
+    end
+    return result
 end
 
 function chs2time(s)
