@@ -42,12 +42,12 @@ end
 
 function enable_mengmian_job()
     mengmian_cleanup()
-    timer.delete_group("mengmian_job")
+    timer.delete_group("mengmian_cd")
 end
 
 function disable_mengmian_job()
     mengmian_cleanup()
-    timer.delete_group("mengmian_job")
+    timer.delete_group("mengmian_cd")
 end
 
 local function is_huashan_family()
@@ -116,7 +116,7 @@ function mengmian_job_return(rc)
             "函数［ mengmian_job_return ］参数：rc = "..tostring(rc))
 
     mengmian_cleanup()
-    timer.delete_group("mengmian_job")
+    timer.delete_group("mengmian_cd")
 
     if var.job == nil or var.job.name ~= "蒙面人任务" then
         config.jobs["蒙面人任务"].skip_statistics = nil

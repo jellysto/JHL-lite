@@ -29,11 +29,11 @@ if config.jobs["夺宝任务"].phase and config.jobs["夺宝任务"].phase >= 2 
 end
 
 function enable_duobao_job()
-    trigger.delete_group("duobao_job")
+    trigger.delete_group("duobao_fight")
 end
 
 function disable_duobao_job()
-    trigger.delete_group("duobao_job")
+    trigger.delete_group("duobao_fight")
 end
 
 --===========================================================================
@@ -72,13 +72,14 @@ function duobao_job_return(rc)
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ duobao_job_return ］参数：rc = "..tostring(rc))
     if var.job == nil then return rc end
-    trigger.disable_group("duobao_job")
+    trigger.disable_group("duobao_fight")
     config.jobs["夺宝任务"].thief_name = nil
     config.jobs["夺宝任务"].dest_room_name = nil
     config.jobs["夺宝任务"].thief_id = nil
     config.jobs["夺宝任务"].search_count = 0
     config.jobs["夺宝任务"].exclude = {}   -- 新增清空排除列表
     statistics_append("夺宝任务")
+    map_adjust("门派接引", "启用", "过河", "大圣", "丐帮密道", "启用")
     if automation.statistics.processing["夺宝任务"] == nil and set.last(automation.statistics).result == "成功" then
         if set.last(automation.statistics).exp < 10 then
             config.jobs["夺宝任务"].active = false
@@ -198,7 +199,7 @@ function duobao_job_p2()
     local found = false
     local pattern = "星宿奸细%s+" .. thief_name .. "%((.+)%)"  -- 匹配对象描述
     for _, room in ipairs(rooms) do
-        local rc = go(room)
+        local rc = go(room, "keep")
         if rc ~= 0 then
             show("\n跳过房间 "..room, "red")
         else
@@ -405,7 +406,7 @@ function duobao_go_zhaixingzi()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ duobao_go_zhaixingzi ］")
     if env.current.id[1] ~= 2198 then
-        return go(2198)
+        return go(2198, "keep")
     else
         return 0
     end

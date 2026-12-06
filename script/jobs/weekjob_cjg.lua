@@ -1,3 +1,5 @@
+require "pinyin"
+
 local phase = {
     ["任务获取"] = 1,
     ["任务解析"] = 2,
@@ -65,6 +67,10 @@ function online(line)
             local ok = true
             for r = 1, 7 do
                 local b = blocks[p][r]
+                if b == nil then
+                    ok = false
+                    break
+                end
                 if lines[r]:sub(b[1], b[2]) ~= PATT[d][r] then
                     ok = false
                     break

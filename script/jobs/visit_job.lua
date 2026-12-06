@@ -98,13 +98,14 @@ end
 
 function disable_visit_job()
     trigger.delete_group("visit_job")
+    timer.delete("visit_refuse_fight_timer")
 end
 
 function visit_job()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ visit_job ］")
     automation.idle = false
-    var.job = var.job or { name = "visit_job" }
+    var.job = var.job or { name = "寻访任务" }
     var.job.statistics = var.job.statistics or { name = "寻访任务" }
     var.job.statistics.begin_time = var.job.statistics.begin_time or time.epoch()
     var.job.statistics.exp = var.job.statistics.exp or state.exp

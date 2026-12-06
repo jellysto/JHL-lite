@@ -52,6 +52,9 @@ function table.values(t)
 end
 
 function table.is_empty(t)
+    if type(t) ~= "table" then
+        return true
+    end
     if next(t) == nil then
         return true
     end
@@ -241,11 +244,16 @@ function table.tostring(t)
 end
 
 function table.save(f, t)
+    if t == nil then
+        os.remove(f)
+        return ""
+    end
+    if type(t) ~= "table" then
+        return tostring(t)
+    end
     os.remove(f)
     local file,err = io.open(f, "w")
     if err then return _,err end
-    if t == nil then return "" end
-    if type(t) == "boolean" then return tostring(t) end
     local function _tostring(m)
         local function _transfer(s)
             if type(s) == "table" then

@@ -118,30 +118,23 @@ end
 local YAPU_NPC_ABSENT = { absent = true }
 
 local function yapu_ask(keyword, cmd, patterns)
-    local echo = "^你向.+打听有关「" .. keyword .. "」的消息。$"
+    local replies = "^这里没有 .+ 这个人。$|"..
+        "^但是很显然的，\\S+现在的状况没有办法给你任何答覆。$|"..
+        "^你忙着呢，你等会儿在问话吧。$|"..
+        "^对方正忙着呢，你等会儿在问话吧。$|"..
+        patterns
     for _ = 1, MAX_ASK_RETRY do
-        local l = wait_line(cmd, 10, nil, nil,
-            echo .. "|"..
-            "^这里没有 .+ 这个人。$|"..
-            "^但是很显然的，\\S+现在的状况没有办法给你任何答覆。$|"..
-            "^你忙着呢，你等会儿在问话吧。$|"..
-            "^对方正忙着呢，你等会儿在问话吧。$")
+        local l = wait_line(cmd, 10, nil, nil, replies)
         if l == false then
             return nil
         end
         if string.match(l[0], "忙着") then
             if string.match(l[0], "^你忙着呢") then run("halt") end
             wait(2)
-        elseif string.match(l[0], "这里没有") then
+        elseif string.match(l[0], "这里没有") or string.match(l[0], "现在的状况没有办法给你任何答覆") then
             return YAPU_NPC_ABSENT
-        elseif string.match(l[0], "现在的状况没有办法给你任何答覆") then
-            wait(5)
         else
-            local msg = wait_line(nil, 10, nil, nil, patterns)
-            if msg == false then
-                return nil
-            end
-            return msg
+            return l
         end
     end
     return nil

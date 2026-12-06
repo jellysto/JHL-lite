@@ -213,6 +213,7 @@ function chs2num(s)
         s = string.gsub(s, "千", "*1000+")
         s = string.gsub(s, "万", "+0)*10000+(0+")
         s = string.gsub(s, "亿", "+0)*100000000+(0+")
+        s = string.gsub(s, "两", "")
         s = string.gsub(s, "一", "1")
         s = string.gsub(s, "二", "2")
         s = string.gsub(s, "三", "3")
@@ -319,6 +320,7 @@ function is_fighting() -- 0: no fight   1: fight
                             "^\\( 你多处窍穴被封，行气线路受阻。\\)$|"..
                             "^\\( 你上一个动作还没有完成，不能施用内功。\\)$")
         if l == false then
+            trigger.delete("fighting_hide_ga")
             return -1
         elseif l[0] == "你要用真气为谁疗伤？" or
 	           l[0] == "你要替谁治疗伤口？" or

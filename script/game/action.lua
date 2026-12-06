@@ -166,6 +166,7 @@ function one_step_get_dir()
     end
     if dir == nil then
         local alternative_exits
+        local alternative_next = {}
         if #env.current.id == 1 then
             alternative_exits = {}
             for _,v in ipairs(env.current.exits) do
@@ -175,11 +176,17 @@ function one_step_get_dir()
             end
             if #alternative_exits == 0 then
                 for _,v in ipairs(env.current.exits) do
-                    if is_dir(v) == true then
-                        for _,i in pairs(map[env.current.id[1]].links) do
-                            local rdir = regular_dir(v..tostring(i))
-                            if rdir ~= nil and is_dir(rdir) == true then
+                    local want = get_long_dir(get_desc_dir(v) or v)
+                    if want ~= nil and is_dir(want) == true then
+                        for k,i in pairs(map[env.current.id[1]].links) do
+                            local rdir = regular_dir(k)
+                            if rdir ~= want then
+                                rdir = regular_dir(want..tostring(i))
+                            end
+                            if rdir == want and is_dir(rdir) == true
+                               and alternative_next[rdir] == nil then
                                 set.append(alternative_exits, rdir)
+                                alternative_next[rdir] = i
                                 break
                             end
                         end
@@ -199,13 +206,14 @@ function one_step_get_dir()
             return 1,"移动失败"
         end
         if #env.current.id == 1 then
-            next_id = map[env.current.id[1]].links[dir]
+            next_id = alternative_next[dir] or map[env.current.id[1]].links[dir]
         end
     end
     return 0,dir,next_id
 end
 
-function one_step_exec(dir)
+function one_step_exec(dir, flee_retry)
+    flee_retry = flee_retry or 0
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ one_step_exec ］参数：dir = "..tostring(dir))
     if state.jl < state.jl_max / 10 then
@@ -213,7 +221,7 @@ function one_step_exec(dir)
         if rc ~= 0 then
             return rc,msg
         end
-        return one_step_exec(dir)
+        return one_step_exec(dir, flee_retry)
     end
     local l = wait_line(dir,
                         30, {StopEval=true}, 10,
@@ -235,8 +243,13 @@ function one_step_exec(dir)
             return -1
         end
     elseif l[0] == "糟糕，你逃跑失败了！" then
+        if flee_retry >= 3 then
+            return 1,"逃跑失败"
+        end
         wait(0.1)
         run("halt")
+        run_hp()
+        return one_step_exec(dir, flee_retry + 1)
     elseif l[0] == "你已经精疲力尽，动弹不得。" then
         if run_hp() < 0 then
             return -1
@@ -247,7 +260,7 @@ function one_step_exec(dir)
         end
         return nil,dir
     end
-    return one_step_exec(dir)
+    return one_step_exec(dir, flee_retry)
 end
 
 function eat(food)

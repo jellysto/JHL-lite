@@ -21,7 +21,7 @@ function skills_dazuo()
         if skills_dazuo.income == 0 then
             return
         end
-        if (skills.enable.force.name ~= nil and 
+        if (skills.enable.force ~= nil and
             skills.enable.force.name == "九阳神功" and
             skills.special["jiuyang-shengong"] ~= nil and 
             skills.special["jiuyang-shengong"].level ~= nil and 
@@ -103,7 +103,7 @@ function zuanyan_num_i(i)
         return zuanyan_num_i(i+1)
     end
     automation.skill = false
-    if skills.enable[config.zuanyan[i]].name ~= skills.special[config.zuanyan[config.zuanyan[i]].enable].name then
+    if skills.enable[config.zuanyan[i]] == nil or skills.enable[config.zuanyan[i]].name ~= skills.special[config.zuanyan[config.zuanyan[i]].enable].name then
         if wait_line("enable "..config.zuanyan[i].." "..config.zuanyan[config.zuanyan[i]].enable, 30, nil, 30, "你从现在起用\\S+作为基本\\S+的特殊技能。") == false then
             return zuanyan_return(-1)
         end
@@ -176,13 +176,13 @@ end
 function zuanyan_prepare_state(js, qx)
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ zuanyan_prepare_state ］参数：js = "..tostring(js)..", qx = "..tostring(qx))
-    if state.js / (state.js_max * 100 / state.js_pct) < 0.8 then
+    if state.js / state.js_max < js then
         if yun_regenerate() < 0 then
             return -1
         end
         var.zuanyan.refresh = false
     end
-    if state.qx / (state.qx_max * 100 / state.qx_pct) < 0.5 then              --if state.qx / (state.qx_max * 100 / state.qx_pct) < qx
+    if state.qx / state.qx_max < qx then
         if yun_recover() < 0 then
             return -1
         end
@@ -346,7 +346,7 @@ function lian_num_ij(i, j)
             return lian_num_ij(i, j+1)
         end
     end
-    if skills.enable[config.lian[i]].name ~= skills.special[config.lian[config.lian[i]][j]].name then
+    if skills.enable[config.lian[i]] == nil or skills.enable[config.lian[i]].name ~= skills.special[config.lian[config.lian[i]][j]].name then
         local l = wait_line("enable "..config.lian[i].." "..config.lian[config.lian[i]][j],
                             30, nil, 30,
                             "^你从现在起用\\S+作为基本\\S+的特殊技能。$|"..
@@ -400,13 +400,13 @@ end
 function lian_prepare_state(jl, qx)
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ lian_prepare_state ］参数：jl = "..tostring(jl)..",参数：qx = "..tostring(qx))
-    if state.jl / state.jl_max  < 0.6 then                          --if state.jl / state.jl_max  < jl then
-        if yun_refresh() < 0  then
+    if state.jl / state.jl_max < jl then
+        if yun_refresh() < 0 then
             return -1
         end
     end
-    if state.qx / (state.qx_max * 100 / state.qx_pct) < 0.8 then    -- if state.qx / (state.qx_max * 100 / state.qx_pct) < qx
-        if yun_recover() < 0  then
+    if state.qx / state.qx_max < qx then
+        if yun_recover() < 0 then
             return -1
         end
     end

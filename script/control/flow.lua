@@ -57,7 +57,7 @@ trigger.add("reduce_exp", "reduce_exp(tonumber(get_matches(1)))", "automation", 
 
 function reduce_exp(exp)
     state.exp = state.exp - exp
-    if var.job.statistics ~= nil then
+    if var.job ~= nil and var.job.statistics ~= nil then
         var.job.statistics.exp = var.job.statistics.exp - exp
     end
 end
@@ -99,9 +99,16 @@ function automation_reset_faint()
     end
 end
 
-function automation_reset_die()
+function automation_reset_die(retry)
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ automation_reset_die ］")
+    retry = retry or 0
+    automation.reset_die_begin = automation.reset_die_begin or time.epoch()
+    if retry >= 20 or time.epoch() - automation.reset_die_begin > 180000 then
+        automation.reset_die_begin = nil
+        show("复活流程重试超限，执行整包重置", "red")
+        return automation_reset()
+    end
     var.go = nil
     automation.reconnect = nil
     automation.idle = false
@@ -112,36 +119,45 @@ function automation_reset_die()
                         "^但见阴天子把手一招，飘来了牛头马面，架起你就往内殿而去。$|"..
                         "^武庙 - $")
     if l == false then
-        return automation_reset_die()
+        return automation_reset_die(retry + 1)
     elseif l[0] == "鬼卒将你的「阴司路引」收了起来，伸手指了指关门，好象是叫你进去。" then
         wait_line("north;north", 60, nil, 10, "^阴司第\\S+殿 - |^轮回殿 - ")
-        return automation_reset_die()
+        return automation_reset_die(retry + 1)
     elseif l[0] == "你被吓了一大跳，连滚代爬地跑进关内去了。" then
         wait_line("north", 60, nil, 10, "^阴司第\\S+殿 - |^轮回殿 - ")
-        return automation_reset_die()
+        return automation_reset_die(retry + 1)
     elseif l[0] == "但见阴天子把手一招，飘来了牛头马面，架起你就往内殿而去。" then
         wait_line(nil, 60, nil, 10, "^阴司第\\S+殿 - |^轮回殿 - ")
-        return automation_reset_die()
+        return automation_reset_die(retry + 1)
     else
         set.append(automation.statistics.death, time.epoch())
         if wait_line("score;hp;skills;enable;prepare", 30, nil, 10, "^以下是你目前组合中的特殊拳术技能。$|^你现在没有组合任何特殊拳术技能。$", "^> $") == false then
             return automation_reset()
         end
     end
+    automation.reset_die_begin = nil
     return 0
 end
 
-function automation_reset_connect()
+function automation_reset_connect(retry)
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ automation_reset_connect ］")
+    retry = retry or 0
+    automation.reset_connect_begin = automation.reset_connect_begin or time.epoch()
+    if retry >= 20 or time.epoch() - automation.reset_connect_begin > 180000 then
+        automation.reset_connect_begin = nil
+        show("登录流程重试超限，执行整包重置", "red")
+        return automation_reset()
+    end
     if get_lines(-1)[1] == "请输入您的英文ID：" or
        get_lines(-1)[1] == "请重新输入您的ID：" then
         local last_line = get_lines(-1)[1]
         run(config.userid)
-        while get_lines(-1)[1] == last_line do
+        local deadline = time.epoch() + 30000
+        while get_lines(-1)[1] == last_line and time.epoch() < deadline do
             wait(0.1)
         end
-        return automation_reset_connect()
+        return automation_reset_connect(retry + 1)
     end
     if string.match(get_lines(-1)[1], "请您输入密码：") then
         local l = wait_line(config.passwd..";yes",
@@ -150,18 +166,19 @@ function automation_reset_connect()
                             "^对不起，密码错误！$|"..
                             "^您要将另一个连线中的相同人物赶出去，取而代之吗？\\(Yes/No\\)")
         if l == false or l[0] == "对不起，密码错误！" then
-            return automation_reset_connect()
+            return automation_reset_connect(retry + 1)
         elseif l[0] == "您要将另一个连线中的相同人物赶出去，取而代之吗？(Yes/No)" then
             if wait_line("y", 30, nil, 5, "^您目前的权限是：.*，您设定为.*显示。$|^重新连线完毕。$") == false then
-                return automation_reset_connect()
+                return automation_reset_connect(retry + 1)
             end
         end
         set.append(automation.statistics.connect, time.epoch())
+        automation.reset_connect_begin = nil
         automation.reconnect = nil
         return 0
     end
     wait(0.1)
-    return automation_reset_connect()
+    return automation_reset_connect(retry + 1)
 end
 
 function automation_reset_arm()
@@ -210,6 +227,10 @@ function check_arm()
         return -1
     end
     if run_score() < 0 then
+        return 0
+    end
+    if profile == nil or profile.talent == nil
+       or profile.name == nil or profile.name == "" then
         return 0
     end
     local str    = tonumber(profile.talent.str)    or 0
@@ -389,18 +410,38 @@ function flow()
                 config.jobs[v].active = false
             end
         end
+        local prepare_fails = 0
         while true do
             automation.idle = false
+            local enabled_now = false
+            for _, v in ipairs(config.jobs) do
+                if config.jobs[v] and config.jobs[v].enable then
+                    enabled_now = true
+                    break
+                end
+            end
+            if enabled_now then
+                show("检测到已启用的任务，回到任务流程...", "yellow")
+                return flow()
+            end
             local rc = flow_prepare_job()
             if rc == -1 then
+                prepare_fails = prepare_fails + 1
+                if prepare_fails >= 20 then
+                    show("纯练功模式准备连续失败，执行重置", "red")
+                    return -1
+                end
                 wait(5)
             else
+                prepare_fails = 0
                 rc = flow_full_skill()
                 if rc == 1 then
                     automation.phase = global.phase["挂起"]
                     flow_suspend()
                 elseif rc == -1 then
                     wait(5)
+                else
+                    wait(1)
                 end
             end
         end

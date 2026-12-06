@@ -160,8 +160,8 @@ function fight()  -- 0 成功， 1 未知， 2 失败， 3 普攻
         return fight_return(-1)
     end
     var.fight.refresh = false
-    if state.qx < state.qx_max and 
-       state.qx / (state.qx_max * 100 / state.qx_pct) < 0.7 then
+    if state.qx < state.qx_max and
+       state.qx / state.qx_max < 0.7 then
         if state.nl >= 20 then
             var.fight.refresh = true
             run("yun recover")
@@ -182,7 +182,7 @@ function fight()  -- 0 成功， 1 未知， 2 失败， 3 普攻
             return fight_return(-1)
         end
     end
-    if state.qx / (state.qx_max * 100 / state.qx_pct) < 0.5 then
+    if state.qx / state.qx_max < 0.5 then
         return fight_return(2)
     end
     if state.jl / state.jl_max < 0.3 then
@@ -269,7 +269,7 @@ end
 
 function fight_lost_weapon(weapon)
     for k,v in ipairs(carryon.wield) do
-        if items[v].name == weapon then
+        if v ~= "" and items[v] ~= nil and items[v].name == weapon then
             weapon = v
             carryon.wield[k] = ""
             break
@@ -283,14 +283,16 @@ function fight_lost_weapon(weapon)
         fight_stop(2)
         return
     end
-    carryon.inventory[weapon].count = carryon.inventory[weapon].count - 1
-    if weapon == "金轮:jin lun" or 
-       weapon == "法轮:fa lun" or 
+    local cnt = (carryon.inventory[weapon].count or 0) - 1
+    if weapon == "金轮:jin lun" or
+       weapon == "法轮:fa lun" or
        weapon == "铜轮:fa lun" then
-        carryon.inventory[weapon].count = 0
+        cnt = 0
     end
-    if carryon.inventory[weapon].count == 0 then
+    if cnt <= 0 then
         carryon.inventory[weapon] = nil
+    else
+        carryon.inventory[weapon].count = cnt
     end
 end
 

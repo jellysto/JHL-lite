@@ -32,6 +32,9 @@ end
 function longxiang_pozhang()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ longxiang_pozhang ］")
+    if var.job ~= nil and var.job.name ~= "龙象破障" then
+        return -1
+    end
     automation.idle = false
     var.job = var.job or {name = "龙象破障"}
     var.job.statistics = var.job.statistics or { name = "龙象破障" }
@@ -40,7 +43,7 @@ function longxiang_pozhang()
     var.job.statistics.pot = var.job.statistics.pot or state.pot
     jia_min()
     if wield(config.fight["通用"].weapon) < 0 then
-        return -1
+        return longxiang_pozhang_return(-1)
     end
     if (config.jobs["龙象破障"].phase or 0) <= phase["任务获取"] then
         local rc = longxiang_pozhang_p1()
@@ -50,6 +53,7 @@ function longxiang_pozhang()
     elseif config.jobs["龙象破障"].phase == phase["任务执行"] then
         return longxiang_pozhang_return(longxiang_pozhang_p2())
     else
+        config.jobs["龙象破障"].active = false
         return longxiang_pozhang_return(0)
     end
 end

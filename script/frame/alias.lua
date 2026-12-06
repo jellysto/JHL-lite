@@ -30,7 +30,18 @@ alias.add("reset", [[^\s*reset\s*(.*)\s*$]], [[
 ]])
 
 alias.add("lua", [[^/\s*(.*)\s*$]], [[
-    assert(loadstring(matches[2]))()
+    local code = matches[2]
+    local fn,err = loadstring(code)
+    if fn == nil then
+        show("/ 语法错误："..tostring(err), "red")
+        return
+    end
+    local ok,result = pcall(fn)
+    if ok == false then
+        show("/ 执行错误："..tostring(result), "red")
+    elseif result ~= nil then
+        show(tostring(result), "yellow")
+    end
 ]])
 
 alias.add("repeat", [[^#(\d+) (.*)$]], [[

@@ -238,7 +238,8 @@ function gonext(mode)
             var.go = nil
             return 1
         else
-            if mode == "walk" then
+            if mode == "keep" then
+            elseif mode == "walk" then
                 map_adjust("门派接引", "禁用", "过河", "渡船", "丐帮密道", "禁用")
             else
                 map_adjust("门派接引", "启用", "过河", "大圣", "丐帮密道", "启用")
@@ -264,7 +265,8 @@ function go(dst, mode)
         var.go = {}
     end
     var.go.multipath = nil
-    if mode == "walk" then
+    if mode == "keep" then
+    elseif mode == "walk" then
         map_adjust("门派接引", "禁用", "过河", "渡船", "丐帮密道", "禁用")
     else
         map_adjust("门派接引", "启用", "过河", "大圣", "丐帮密道", "启用")

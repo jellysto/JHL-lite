@@ -196,6 +196,27 @@ function feima_job_p3()
     return rc
 end
 
+local function feima_wait_thread_suspend(timeout)
+    if var.job == nil then
+        return true
+    end
+    local deadline = time.epoch() + (timeout or 10) * 1000
+    while var.job.thread_suspend == false do
+        if var.job.thread == nil or coroutine.status(var.job.thread) == "dead" then
+            var.job.thread_suspend = true
+            var.job.thread = nil
+            return true
+        end
+        if time.epoch() >= deadline then
+            var.job.thread_suspend = true
+            var.job.thread = nil
+            return false
+        end
+        wait(0.1)
+    end
+    return true
+end
+
 function feima_job_p4()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ feima_job_p4 ］")
@@ -204,11 +225,11 @@ function feima_job_p4()
             run("set 中断事件")
         end
         if var.job.thread ~= nil then
-            while var.job.thread_suspend == false do
-                wait(0.1)
+            feima_wait_thread_suspend(10)
+            if var.job.thread ~= nil then
+                var.job.thread_suspend = false
+                coroutine.resume(var.job.thread)
             end
-            var.job.thread_suspend = false
-            coroutine.resume(var.job.thread)
         end
     end
     local rc = feima_job_go_maxingkong()
@@ -224,20 +245,10 @@ function feima_job_p4()
 end
 
 function feima_job_wait_sub_thread_break()
-    while var.job.thread_suspend == false do
-        if var.job.thread == nil then
-            var.job.thread_suspend = true
-            break
-        else
-            if coroutine.status(var.job.thread) == "dead" then
-                var.job.thread_suspend = true
-                var.job.thread = nil
-                break
-            end
-        end
-        wait(0.1)
+    feima_wait_thread_suspend(10)
+    if var.job ~= nil then
+        var.job.bevent = nil
     end
-    var.job.bevent = nil
     return
 end
 

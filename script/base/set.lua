@@ -92,8 +92,14 @@ end
 function set.combine(s, n)
     s = set.copy(s)
     n = n or #s
+    if n < 0 then
+        return {}
+    end
     if n == 0 then
         return {{}}
+    end
+    if n > #s then
+        return {}
     end
     local t = {}
     while n <= #s do
@@ -298,6 +304,9 @@ function set.has(s, e)
 end
 
 function set.is_empty(s)
+    if type(s) ~= "table" then
+        return true
+    end
     return table.is_empty(s)
 end
 
@@ -312,12 +321,15 @@ function set.count(s, a)
 end
 
 function set.is_set(t)
-    local k = table.keys(t)
-    if #k > 0 then
+    if type(t) ~= "table" then
         return false
-    else
-        return true
     end
+    for k, _ in pairs(t) do
+        if type(k) ~= "number" or k < 1 or k ~= math.floor(k) then
+            return false
+        end
+    end
+    return true
 end
 
 function set.tostring(s)

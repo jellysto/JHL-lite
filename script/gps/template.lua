@@ -2,9 +2,14 @@ map = map or {}
 if #map == 0 then
     if io.exists(get_script_path().."gps/map.lua") then
         map = table.load(get_script_path().."gps/map.lua")
-    else
-        flush_map()
     end
+    if type(map) ~= "table" or #map == 0 then
+        flush_map()
+        map = table.load(get_script_path().."gps/map.lua")
+    end
+end
+if type(map) ~= "table" then
+    map = {}
 end
 
 --戈壁临时调整
@@ -28,7 +33,7 @@ map[290].links["north"] = nil
 map[290].links["west"] = nil
 map[2401].links["south"] = nil
 
-map_attr = map_attr or { mode = {} }
+map_attr = map_attr or {}
 map_attr.cost = map_attr.cost or {
     ["yell boat;enter"] = 15,              ["kill nv lang;northdown"] = 4,        ["kill jielv seng;north"] = 4,
     ["knock lou;enter"] = 12,              ["kill jiading;westup"] = 4,           ["kill yideng shiwei;north"] = 4,

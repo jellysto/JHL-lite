@@ -151,17 +151,12 @@ function soft_reset()
     return true
 end
 
-function window_size()
-    local width,height = getMainWindowSize()
-    return { width = width, height = height }
-end
-
 function window_wrap()
     return 100 --getWindowWrap()
 end
 
 function minimal_resources()
-    setConsoleBufferSize(5000, 500)
+    setConsoleBufferSize(3000, 300)
 end
 
 function get_last_cmd()
@@ -170,6 +165,14 @@ end
 
 function simulate(msg)
     return feedTriggers(msg.."\n")
+end
+
+function color_line_source()
+    if type(copy2decho) == "function" then
+        local ok, ret = pcall(copy2decho)
+        if ok and type(ret) == "string" then return ret end
+    end
+    return getCurrentLine()
 end
 
 function send_cmd(...)
@@ -181,7 +184,7 @@ function show(msg, fcolor, bcolor, breaker)
     bcolor = color_map[bcolor] or bcolor
     fcolor = fcolor or "pink"
     fcolor = color_map[fcolor] or fcolor
-    cecho("<:"..bcolor.."><"..fcolor..">"..tostring(msg)..(breaker or "\n"))
+    cecho("<:"..bcolor.."><"..fcolor..">"..string.gsub(tostring(msg), "<", "<<")..(breaker or "\n"))
 end
 
 function printf(parameter)

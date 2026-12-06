@@ -96,7 +96,7 @@ function hujia_job_return(rc)
     if automation.statistics.processing["胡家任务"] == nil and set.last(automation.statistics).result == "成功" then
         if set.last(automation.statistics).exp < 10 then
             config.jobs["胡家任务"].active = false
-            timer.add("hujia_job_cd", 1800, "config.jobs['胡家任务'].active = true", "hujia_job", {Enable=true, OneShot=true})
+            timer.add("hujia_job_cd", 1800, "config.jobs['胡家任务'].active = true", "hujia_job_cd", {Enable=true, OneShot=true})
         end
     end
     var.job = nil
@@ -180,7 +180,7 @@ function hujia_job_p2()
     if job.rank == 1 then
         if go(3190) < 0 then return -1 end
         for _ = 1, 50 do
-            if wait_line("clean", 2, nil, nil, '^你打扫了许久，终于把后院打扫干净了，可以去交差了。$|^什么?$') then
+            if wait_line("clean", 2, nil, nil, '^你打扫了许久，终于把后院打扫干净了，可以去交差了。$|^什么\\?$') then
                 job.phase = 3
                 wait_no_busy()
                 return hujia_job_p3()
@@ -192,7 +192,7 @@ function hujia_job_p2()
         local num = #bl_path
         trigger.enable("hujia_enemy_esc")
         for _, cmd in ipairs(bl_path) do
-            local l = wait_line("look", 1, nil, nil, "^[> ]*窃贼\\s+(\\S+)\\((.+?)\\)$")
+            local l = wait_line("look", 3, nil, nil, "^[> ]*窃贼\\s+(\\S+)\\((.+?)\\)$")
             if l == false then
                 if not hujia_move_with_retry(cmd) then
                     trigger.disable("hujia_enemy_esc")
@@ -200,7 +200,7 @@ function hujia_job_p2()
                 end
             else
                 local id = string.lower(l[2])
-                l = wait_line("ask "..id.." about 目的", 1, nil, nil, "^[> ]*(\\S+)说道：靠，这么快就被发现了，看来是不死不休了。$")
+                l = wait_line("ask "..id.." about 目的", 5, nil, nil, "^[> ]*(\\S+)说道：靠，这么快就被发现了，看来是不死不休了。$")
                 if l ~= false then
                     job.npc_name = (type(l[1]) == "string" and l[1] ~= "") and l[1] or id
                     break

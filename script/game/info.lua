@@ -97,7 +97,7 @@ trigger.add("others_garbage", "deleteLine()", "显示过滤", {Enable=true}, 1,
     ")$")
 
 -- 状态记录
-local status_triggers = table.load(get_script_path().."game/status.lua")
+local status_triggers = table.load(get_script_path().."game/status.lua") or {}
 for k,v in pairs(status_triggers) do
     trigger.add(k, v[1], v[2], v[3], v[4], v[5])
 end
@@ -157,9 +157,9 @@ trigger.add("get_state_l1", "get_state_l1(get_matches(1), get_matches(2), get_ma
 trigger.add("get_state_l2", "get_state_l2(get_matches(1), get_matches(2), get_matches(3), get_matches(4), get_matches(5), get_matches(6))", "信息采集", {Enable=true}, 5, "^\\s+气血：\\s+([-\\d]+)/\\s+([-\\d]+)\\s+\\(\\s*(\\d+)%\\)\\s+内力：\\s+([-\\d]+)\\s+/\\s+(\\d+)\\s+\\(\\+(\\d+)\\)$")
 trigger.add("get_state_l3", "get_state_l3(get_matches(1), get_matches(2), get_matches(3), get_matches(4))", "信息采集", {Enable=true}, 5, "^\\s+食物：\\s+(\\d+)/\\s+(\\d+)\\s+潜能：\\s+([-\\d]+)\\s+/\\s+(\\d+)$")
 trigger.add("get_state_l4", "get_state_l4(get_matches(1), get_matches(2), get_matches(3))", "信息采集", {Enable=true}, 5, "^\\s+饮水：\\s+(\\d+)/\\s+(\\d+)\\s+经验：\\s+([-\\d]+)$")
-trigger.add("get_profile_l1", "get_profile_l1(get_matches(1), get_matches(2), get_matches(3), get_matches(4), get_matches(5))", "信息采集", {Enable=true}, 5, "^│姓  名：(\\S+)\\s+臂力：\\s*(\\d+)/\\s+(\\d+)\\s+悟性：\\s*([-\\d]+)/\\s+(\\d+)\\s+│$")
-trigger.add("get_profile_l2", "get_profile_l2(get_matches(1), get_matches(2), get_matches(3), get_matches(4), get_matches(5))", "信息采集", {Enable=true}, 5, "^│英文ID：(\\S+)\\s+根骨：\\s*(\\d+)/\\s+(\\d+)\\s+身法：\\s*(\\d+)/\\s+(\\d+)\\s+│$")
-trigger.add("get_profile_l3", "get_profile_l3(get_matches(1), get_matches(2), get_matches(3), get_matches(4), get_matches(5))", "信息采集", {Enable=true}, 5, "^│性  别：(\\S+)性人类\\s+容貌：\\s*(\\d+)/\\s+(\\d+)\\s+运气：\\s*(\\d+)/\\s+(\\d+)\\s+│$")
+trigger.add("get_profile_l1", "get_profile_l1(get_matches(1), get_matches(2), get_matches(3), get_matches(4), get_matches(5))", "信息采集", {Enable=true}, 5, "^│姓  名：(\\S+)\\s+臂力：\\s*([-\\d]+)/\\s+([-\\d]+)\\s+悟性：\\s*([-\\d]+)/\\s+([-\\d]+)\\s+│$")
+trigger.add("get_profile_l2", "get_profile_l2(get_matches(1), get_matches(2), get_matches(3), get_matches(4), get_matches(5))", "信息采集", {Enable=true}, 5, "^│英文ID：(\\S+)\\s+根骨：\\s*([-\\d]+)/\\s+([-\\d]+)\\s+身法：\\s*([-\\d]+)/\\s+([-\\d]+)\\s+│$")
+trigger.add("get_profile_l3", "get_profile_l3(get_matches(1), get_matches(2), get_matches(3), get_matches(4), get_matches(5))", "信息采集", {Enable=true}, 5, "^│性  别：(\\S+)性人类\\s+容貌：\\s*([-\\d]+)/\\s+([-\\d]+)\\s+运气：\\s*([-\\d]+)/\\s+([-\\d]+)\\s+│$")
 trigger.add("get_profile_l4", "get_profile_l4(get_matches(1), get_matches(2), get_matches(3))", "信息采集", {Enable=true}, 5, "^│年  龄：(\\S+)岁(?:正|又(\\S+)个月)\\s+体内食物：\\s+(\\d+)\\s+\\(\\s*(\\d+)%\\)\\s+│$")
 trigger.add("get_profile_l5", "get_profile_l5(get_matches(1), get_matches(2))", "信息采集", {Enable=true}, 5, "^│头  衔：【\\s*(\\S+\\s*\\S+)\\s*】\\s+体内饮水：\\s+(\\d+)\\s+\\(\\s*(\\d+)%\\)\\s+│$")
 trigger.add("get_profile_l6", "get_profile_l6(get_matches(1), get_matches(2), get_matches(3))", "信息采集", {Enable=true}, 5, "^│体  重：(\\S+)斤(?:多|)\\s+钱庄盈余：(?:亏空无余|([零一二三四五六七八九十百千万亿]+)(?:多|)两黄金(?:多|正|)|(很少))\\s+│$")
@@ -739,6 +739,12 @@ function get_carryon_summary(count, weight)
     trigger.enable("get_carryon_wield")
     trigger.enable("get_carryon_detail")
     var.wield = {}
+    if var.carryon_backup_timer ~= nil then
+        timer.delete(var.carryon_backup_timer)
+    end
+    var.carryon_backup_timer = "carryon_backup_restore"
+    var.carryon_backup = { inventory = table.deepcopy(carryon.inventory), container = table.deepcopy(carryon.container) }
+    timer.add(var.carryon_backup_timer, 5, "carryon_backup_restore()", nil, {Enable=true, OneShot=true})
     carryon.count = chs2num(count)
     carryon.weight = chs2num(weight)
     carryon.money = 0
@@ -773,9 +779,23 @@ function get_carryon_item_end()
         end
     end
     var.wield = nil
+    if var.carryon_backup_timer ~= nil then
+        timer.delete(var.carryon_backup_timer)
+        var.carryon_backup_timer = nil
+    end
+    var.carryon_backup = nil
     carryon.money = ((carryon.inventory["黄金:gold"] or {}).count or 0) * 10000 +
                     ((carryon.inventory["白银:silver"] or {}).count or 0) * 100 +
                     ((carryon.inventory["铜钱:coin"] or {}).count or 0)
+end
+
+function carryon_backup_restore()
+    var.carryon_backup_timer = nil
+    if var.carryon_backup ~= nil then
+        carryon.inventory = var.carryon_backup.inventory
+        carryon.container = var.carryon_backup.container
+        var.carryon_backup = nil
+    end
 end
 
 function get_carryon_wield(name, id)
@@ -950,15 +970,17 @@ end
 
 function convert_currency(src_money, src_currency, dst_money, dst_currency)
     local item = {["铜钱"] = "铜钱:coin", ["白银"] = "白银:silver", ["黄金"] = "黄金:gold"}
-    carryon.inventory[item[src_currency]] = carryon.inventory[item[src_currency]] or { name = src_currency, id = string.split(item[src_currency], ":")[2], count = 0, seq = {"1"} }
-    carryon.inventory[item[src_currency]].count = math.max(0, carryon.inventory[item[src_currency]].count - chs2num(src_money))
-    carryon.inventory[item[dst_currency]] = carryon.inventory[item[dst_currency]] or { name = dst_currency, id = string.split(item[dst_currency], ":")[2], count = 0, seq = {"1"} }
-    carryon.inventory[item[dst_currency]].count = math.max(0, carryon.inventory[item[dst_currency]].count - chs2num(dst_money))
-    if carryon.inventory[item[src_currency]].count == 0 then
-        carryon.inventory[item[src_currency]] = nil
+    local src_key = item[src_currency]
+    local dst_key = item[dst_currency]
+    if src_key == nil or dst_key == nil then
+        return
     end
-    if carryon.inventory[item[dst_currency]].count == 0 then
-        carryon.inventory[item[dst_currency]] = nil
+    carryon.inventory[src_key] = carryon.inventory[src_key] or { name = src_currency, id = string.split(src_key, ":")[2], count = 0, seq = {"1"} }
+    carryon.inventory[src_key].count = math.max(0, carryon.inventory[src_key].count - chs2num(src_money))
+    carryon.inventory[dst_key] = carryon.inventory[dst_key] or { name = dst_currency, id = string.split(dst_key, ":")[2], count = 0, seq = {"1"} }
+    carryon.inventory[dst_key].count = math.max(0, carryon.inventory[dst_key].count + chs2num(dst_money))
+    if carryon.inventory[src_key].count == 0 then
+        carryon.inventory[src_key] = nil
     end
 end
 

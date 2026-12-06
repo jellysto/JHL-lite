@@ -33,7 +33,6 @@ require "info"
 require "action"
 require "admin"
 require "statistics"
-require "pinyin"
 
 timer.add("decline", 1, "global.flood = math.max(0, (global.flood or 0) - 20)", nil, {Enable=true})
 
@@ -46,8 +45,12 @@ if io.exists(get_work_path().."char.cfg") then
         chunk()
     end)
     if ok == false then
-        show("读取角色配置 char.cfg 失败，按新角色处理："..tostring(err), "red")
+        config.load_failed = true
+        show("char.cfg 加载失败，已禁止自动登录与挂机启动，请修复后重新加载脚本："..tostring(err), "red")
     end
+else
+    config.load_failed = true
+    show("未找到 char.cfg（"..get_work_path().."char.cfg），已禁止自动登录与挂机启动", "red")
 end
 
 if io.exists(get_work_path().."log/global.tmp") then
@@ -206,6 +209,10 @@ function init()
 end
 
 function login()
+    if config.load_failed == true then
+        show("char.cfg 加载失败，已禁止登录初始化，请修复后重新加载脚本", "red")
+        return
+    end
     if automation.thread ~= nil then
         return
     end
@@ -283,14 +290,15 @@ function reset(fresh)
 end
 
 if automation.reconnect == nil then
-    if #global.buffer == 0 or 
-       get_lines(-1)[1] == "请输入您的英文ID：" or 
-       get_lines(-1)[1] == "请重新输入您的ID：" or 
-       set.has(get_lines(-3), "英文ID识别( 新玩家请输入 new 进入人物建立单元 )") then
+    local recent_lines = get_lines(-3) or {}
+    if #global.buffer == 0 or
+       get_lines(-1)[1] == "请输入您的英文ID：" or
+       get_lines(-1)[1] == "请重新输入您的ID：" or
+       set.has(recent_lines, "英文ID识别( 新玩家请输入 new 进入人物建立单元 )") then
         show(string.format("%-.40s%-1s", "加载 "..string.match(debug.getinfo(1).source, "script/(.*lua)$").." ..............................", " 成功"), "chartreuse")
     else
         local login = true
-        for _,v in ipairs(get_lines(-3)) do
+        for _,v in ipairs(recent_lines) do
             if string.match(v, "^「江湖路」：您本次") then
                 login = false
                 break
@@ -300,6 +308,10 @@ if automation.reconnect == nil then
         if login == true then
             coroutine.wrap(
                 function ()
+                    if config.load_failed == true then
+                        show("char.cfg 加载失败，跳过自动登录", "red")
+                        return
+                    end
                     automation.thread = coroutine.running()
                     init()
                     automation.thread = nil
@@ -312,14 +324,21 @@ else
     require "flow"
     coroutine.wrap(
         function ()
+            if config.load_failed == true then
+                show("char.cfg 加载失败，跳过自动挂机启动", "red")
+                return
+            end
             automation.thread = coroutine.running()
-            if #global.buffer == 0 or 
-               get_lines(-1)[1] == "请输入您的英文ID：" or 
-               get_lines(-1)[1] == "请重新输入您的ID：" or 
-               set.has(get_lines(-3), "英文ID识别( 新玩家请输入 new 进入人物建立单元 )") then
+            if #global.buffer == 0 or
+               get_lines(-1)[1] == "请输入您的英文ID：" or
+               get_lines(-1)[1] == "请重新输入您的ID：" or
+               set.has(get_lines(-3) or {}, "英文ID识别( 新玩家请输入 new 进入人物建立单元 )") then
                 automation_reset_connect()
             else
-                loadstring(automation.reconnect)()
+                local fn = loadstring(automation.reconnect or "")
+                if fn ~= nil then
+                    fn()
+                end
                 if automation.reconnect == "automation.reconnect = nil" then
                     return
                 end

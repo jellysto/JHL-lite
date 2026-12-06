@@ -95,30 +95,23 @@ local CHUJIAN_NPC_ABSENT = { absent = true }
 local CHUJIAN_ASK_RETRY = 5
 
 local function chujian_ask(keyword, cmd, patterns)
-    local echo = "^你向.+打听有关「" .. keyword .. "」的消息。$"
+    local replies = "^这里没有 .+ 这个人。$|"..
+        "^但是很显然的，宁中则现在的状况没有办法给你任何答覆。$|"..
+        "^你忙着呢，你等会儿在问话吧。$|"..
+        "^对方正忙着呢，你等会儿在问话吧。$|"..
+        patterns
     for _ = 1, CHUJIAN_ASK_RETRY do
-        local l = wait_line(cmd, 10, nil, nil,
-            echo .. "|"..
-            "^这里没有 .+ 这个人。$|"..
-            "^但是很显然的，宁中则现在的状况没有办法给你任何答覆。$|"..
-            "^你忙着呢，你等会儿在问话吧。$|"..
-            "^对方正忙着呢，你等会儿在问话吧。$")
+        local l = wait_line(cmd, 10, nil, nil, replies)
         if l == false then
             return nil
         end
         if string.match(l[0], "忙着") then
             if string.match(l[0], "^你忙着呢") then run("halt") end
             wait(2)
-        elseif string.match(l[0], "这里没有") then
+        elseif string.match(l[0], "这里没有") or string.match(l[0], "现在的状况没有办法给你任何答覆") then
             return CHUJIAN_NPC_ABSENT
-        elseif string.match(l[0], "现在的状况没有办法给你任何答覆") then
-            wait(5)
         else
-            local msg = wait_line(nil, 10, nil, nil, patterns)
-            if msg == false then
-                return nil
-            end
-            return msg
+            return l
         end
     end
     return nil
@@ -128,7 +121,7 @@ function chujian_job()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ chujian_job ］")
     automation.idle = false
-    var.job = var.job or { name = "chujian_job" }
+    var.job = var.job or { name = "锄奸任务" }
     var.job.statistics = var.job.statistics or { name = "锄奸任务" }
     var.job.statistics.begin_time = var.job.statistics.begin_time or time.epoch()
     var.job.statistics.exp = var.job.statistics.exp or state.exp

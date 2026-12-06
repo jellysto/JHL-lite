@@ -2,7 +2,7 @@
 ========================
   扩展时间操作模块
 ========================
-  time.epoch()                  获取当前的 epoch 秒数
+  time.epoch()                  获取当前的 epoch 毫秒数（由 os.time() 换算，精度为秒）
   time.date(f)                  以格式 f 显示当前时间
   time.toepoch(s, p)            将字符串 s 根据正则 p 转换为 epoch 秒数
   time.totime(s, p)             将字符串 s 根据正则 p 转换为时间元表
@@ -57,10 +57,10 @@ function time.todate(e, f)
 end
 
 function time.tohms(e, m)
-    local t = os.date("!*t", e/1000)
+    local t = math.floor(e / 1000)
     if m == nil then
-        return string.format("%02d:%02d:%02d", (t.yday-1)*24+t.hour, t.min, t.sec)
+        return string.format("%02d:%02d:%02d", math.floor(t/3600)%100, math.floor(t/60)%60, t%60)
     else
-        return string.format("%02d:%02d:%02d.%03d", (t.yday-1)*24+t.hour, t.min, t.sec, e%1000)
+        return string.format("%02d:%02d:%02d.%03d", math.floor(t/3600)%100, math.floor(t/60)%60, t%60, e%1000)
     end
 end

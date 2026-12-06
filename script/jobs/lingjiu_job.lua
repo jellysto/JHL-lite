@@ -124,10 +124,16 @@ function lingjiu_job_p1()
                 dest_room = msg[1]   -- 直接得到核心地名（如“玉门”或“缥缈峰山脚”）
                 show("\n目标地点位于：" .. dest_room, "yellow")
                 local msg1 = wait_line(nil, 10, nil, nil,"^天山童姥说道：你去把(\\S+)收服，编入三十六洞七十二岛之下！$")
+                if msg1 == false then
+                    return lingjiu_job_p4()
+                end
                 if string.match(msg1[0], "你去把") then
                     npc_name = msg1[1]
                     show("\n目标中文名字：" .. npc_name, "cyan")
                     local msg2 = wait_line(nil, 10, nil, nil,"^天山童姥说道：快去！！$")
+                    if msg2 == false then
+                        return lingjiu_job_p4()
+                    end
                     if string.match(msg2[0], "天山童姥说道：快去！！") then
                         got_all = true
                         break

@@ -40,9 +40,15 @@ function string.count(s, c)
 end
 
 function string.split(s, d)
+    if d == nil or d == "" then
+        return { s }
+    end
     local r,from = {},1
     local delim_from,delim_to = string.find(s, d, from)
     while delim_from do
+        if delim_to < delim_from then
+            break
+        end
         set.append(r, string.sub(s, from, delim_from-1))
         from = delim_to + 1
         delim_from,delim_to = string.find(s, d, from)

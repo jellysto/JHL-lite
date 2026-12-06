@@ -165,6 +165,7 @@ function xunzhuang_job_p1()
         run("follow none")
         config.jobs["巡庄任务"].killer_name  = killer_name
         config.jobs["巡庄任务"].killer_id    = nil
+        config.jobs["巡庄任务"].search_count = 0
         config.jobs["巡庄任务"].phase        = phase["任务执行"]
         return
     elseif string.match(l[0], "这里没有") then
@@ -194,6 +195,17 @@ function xunzhuang_job_p1()
     end
 end
 
+function xunzhuang_retry_p2()
+    local job = config.jobs["巡庄任务"]
+    job.search_count = (job.search_count or 0) + 1
+    show("\n搜索重试 ("..tostring(job.search_count).."/3)", "yellow")
+    if job.search_count >= 3 then
+        show("\n多次未能锁定入侵者，任务失败", "yellow")
+        return xunzhuang_job_p4()
+    end
+    return xunzhuang_job_p2()
+end
+
 function xunzhuang_job_p2()
     local killer_name = config.jobs["巡庄任务"].killer_name
     if not killer_name then
@@ -212,16 +224,16 @@ function xunzhuang_job_p2()
                 "^你现在正忙着呢。$|"..
                 "^这里不准战斗。$")
             if kill_resp == false then
-                return xunzhuang_job_p2()
+                return xunzhuang_retry_p2()
             elseif string.match(kill_resp[0], "这里没有这个人") then
                 show("\n入侵者已消失，重新搜索", "yellow")
-                return xunzhuang_job_p2()
+                return xunzhuang_retry_p2()
             elseif string.match(kill_resp[0], "这里不准战斗") then
                 show("\n此处禁止战斗，任务失败", "yellow")
                 return xunzhuang_job_p4()
             elseif string.match(kill_resp[0], "你现在正忙着呢") then
                 wait(1)
-                return xunzhuang_job_p2()
+                return xunzhuang_retry_p2()
             elseif string.match(kill_resp[0], "你对著") then
                 trigger.delete_group("xunzhuang_fight")
                 var.xunzhuang_win = false

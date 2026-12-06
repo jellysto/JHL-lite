@@ -89,30 +89,23 @@ end
 local BAOHU_NPC_ABSENT = { absent = true }
 
 local function baohu_ask_echo(keyword, cmd, patterns)
-    local echo = "^你向.+打听有关「" .. keyword .. "」的消息。$"
+    local replies = "^这里没有 .+ 这个人。$|"..
+        "^但是很显然的，黄衫女子现在的状况没有办法给你任何答覆。$|"..
+        "^你忙着呢，你等会儿在问话吧。$|"..
+        "^对方正忙着呢，你等会儿在问话吧。$|"..
+        patterns
     for _ = 1, MAX_RETRY do
-        local l = wait_line(cmd, 30, nil, nil,
-            echo .. "|"..
-            "^这里没有 .+ 这个人。$|"..
-            "^但是很显然的，黄衫女子现在的状况没有办法给你任何答覆。$|"..
-            "^你忙着呢，你等会儿在问话吧。$|"..
-            "^对方正忙着呢，你等会儿在问话吧。$")
+        local l = wait_line(cmd, 30, nil, nil, replies)
         if l == false then
             return nil
         end
         if string.match(l[0], "忙着") then
             if string.match(l[0], "^你忙着呢") then run("halt") end
             wait(2)
-        elseif string.match(l[0], "这里没有") then
+        elseif string.match(l[0], "这里没有") or string.match(l[0], "现在的状况没有办法给你任何答覆") then
             return BAOHU_NPC_ABSENT
-        elseif string.match(l[0], "现在的状况没有办法给你任何答覆") then
-            wait(5)
         else
-            local msg = wait_line(nil, 30, nil, nil, patterns)
-            if msg == false then
-                return nil
-            end
-            return msg
+            return l
         end
     end
     return nil
@@ -173,9 +166,10 @@ function baohu_ask_gold(npc_id, protect_name)
             "^" .. protect_name .. "说道：就你那点三脚猫的功夫，本官的安全还需要你来保护？$|"..
             "^" .. protect_name .. "说道：多亏.*$|"..
             "^这里没有 .+ 这个人。$|"..
+            "^但是很显然的，" .. protect_name .. "现在的状况没有办法给你任何答覆。$|"..
             "^\\S+(?:正|)忙着呢，你等会儿在问话吧。$")
         if l3 == false then return -1 end
-        if string.match(l3[0], "这里没有") then return 2 end
+        if string.match(l3[0], "这里没有") or string.match(l3[0], "现在的状况没有办法给你任何答覆") then return 2 end
         if string.match(l3[0], "正忙着呢") then
             wait(3)
         elseif string.match(l3[0], "多亏") then
@@ -346,7 +340,8 @@ function baohu_job_p1()
            string.match(l[0], "经验不够") or
            string.match(l[0], "你还在忙着") or
            string.match(l[0], "孙婆婆叫你去抓") or
-           string.match(l[0], "不是叫你去协助") then
+           string.match(l[0], "不是叫你去协助") or
+           string.match(l[0], "麻雀抓的还不熟练") then
         config.jobs["保护任务"].phase = phase["任务失败"]
         return baohu_job_p4()
     elseif string.match(l[0], "听说蒙古已经派出一批武士准备刺杀") then
@@ -408,6 +403,8 @@ function baohu_job_p1()
             return baohu_job_p4()
         end
     end
+    config.jobs["保护任务"].phase = phase["任务失败"]
+    return baohu_job_p4()
 end
 
 function baohu_job_p2()
@@ -467,6 +464,7 @@ function baohu_job_p2()
             "^" .. protect_name .. "说道：笑话，本官的安全还用你来保护？！$|"..
             "^" .. protect_name .. "说道：哪里来的.*莫不是想行刺本官？！$|"..
             "^这里没有 .+ 这个人。$|"..
+            "^但是很显然的，" .. protect_name .. "现在的状况没有办法给你任何答覆。$|"..
             "^\\S+(?:正|)忙着呢，你等会儿在问话吧。$")
         if l == nil then
             net_retry = net_retry + 1
@@ -481,7 +479,7 @@ function baohu_job_p2()
             return baohu_job_p2()
         end
         net_retry = 0
-        if string.match(l[0], "这里没有") then
+        if string.match(l[0], "这里没有") or string.match(l[0], "现在的状况没有办法给你任何答覆") then
             if var.baohu_officer_down then
                 run("follow none")
                 return baohu_job_p4()
@@ -520,6 +518,7 @@ function baohu_job_p2()
                 "^" .. protect_name .. "说道：莫非此地会出现刺客？我要好好巡查一下。$|"..
                 "^" .. protect_name .. "说道：再大胆的刺客，也不敢行刺本官吧，哈哈。$|"..
                 "^这里没有 .+ 这个人。$|"..
+                "^但是很显然的，" .. protect_name .. "现在的状况没有办法给你任何答覆。$|"..
                 "^\\S+(?:正|)忙着呢，你等会儿在问话吧。$")
             if ls == nil then
                 net_retry = net_retry + 1
@@ -534,7 +533,7 @@ function baohu_job_p2()
                 return baohu_job_p2()
             end
             net_retry = 0
-            if string.match(ls[0], "这里没有") then
+            if string.match(ls[0], "这里没有") or string.match(ls[0], "现在的状况没有办法给你任何答覆") then
                 if var.baohu_officer_down then
                     run("follow none")
                     return baohu_job_p4()

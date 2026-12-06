@@ -1,6 +1,9 @@
 function yun_regenerate(layer)
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ yun_regenerate ］参数：layer = "..tostring(layer))
+    if (layer or 0) > 50 then
+        return yun_regenerate_return(-1)
+    end
     if var.yun_regenerate == nil then
         var.yun_regenerate = { layer = 0 }
     else
@@ -86,6 +89,9 @@ function yun_recover(layer)
             return yun_recover_return(1, "重复循环")
         end
         var.yun_recover.layer = var.yun_recover.layer + 1
+    end
+    if (layer or 0) > 50 then
+        return yun_recover_return(-1, "恢复次数过多")
     end
     local l,rc,msg
     if env.current.name == "擂台下" or 
@@ -236,40 +242,41 @@ function yun_refresh_return(rc, msg)
     return rc,msg
 end
 
-function wait_recover()
+function wait_recover(layer)
     message("trace", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ wait_recover ］参数：")
-    var.wait_recover = var.wait_recover or { layer = 0 }
+    layer = layer or 0
+    var.wait_recover = var.wait_recover or { layer = layer }
+    if layer > 50 then
+        return wait_recover_return(-1)
+    end
     if state.food * state.drink == 0 then
         return wait_recover_return(1,"缺少饮食")
     end
+    local base_js,base_jl,base_qx,base_nl = state.js,state.jl,state.qx,state.nl
     wait(0.1)
     if run_hp() < 0 then
         return wait_recover_return(-1)
     end
-    var.wait_recover.js = state.js
-    var.wait_recover.jl = state.jl
-    var.wait_recover.qx = state.qx
-    var.wait_recover.nl = state.nl
-    if state.js > var.wait_recover.js then
+    if state.js > base_js then
         return wait_recover_return(0)
     end
-    if state.jl > var.wait_recover.jl then
+    if state.jl > base_jl then
         return wait_recover_return(0)
     end
-    if state.qx > var.wait_recover.qx then
+    if state.qx > base_qx then
         return wait_recover_return(0)
     end
-    if state.nl > var.wait_recover.nl then
+    if state.nl > base_nl then
         return wait_recover_return(0)
     end
-    if state.js >= state.js_max and 
-       state.jl >= state.jl_max and 
-       state.qx >= state.qx_max and 
+    if state.js >= state.js_max and
+       state.jl >= state.jl_max and
+       state.qx >= state.qx_max and
        state.nl >= state.nl_max then
         return wait_recover_return(0)
     end
-    return wait_recover_return(wait_recover())
+    return wait_recover_return(wait_recover(layer+1))
 end
 
 function wait_recover_return(rc, msg)
@@ -497,7 +504,7 @@ function yun_forceheal_exec()
             return rc,msg
         end
     end
-    if state.js / (state.js_max * 100 / state.js_pct) < 0.7 then
+    if state.js / state.js_max < 0.7 then
         if state.nl >= 20 then
             rc = yun_regenerate()
             if rc ~= 0 then
@@ -567,7 +574,7 @@ function yun_forceheal_exec()
             return 1,"中断事件"
         end
         if wait_no_fight() < 0 then
-            return rc,"中断事件"
+            return 1,"中断事件"
         end
         if break_event() == true then
             return 1,"中断事件"
@@ -655,7 +662,7 @@ function yun_heal_exec()
             return rc,msg
         end
     end
-    if state.js / (state.js_max * 100 / state.js_pct) < 0.7 then
+    if state.js / state.js_max < 0.7 then
         if state.nl >= 20 then
             rc = yun_regenerate()
             if rc ~= 0 then
@@ -721,7 +728,7 @@ function yun_heal_exec()
             return 1,"中断事件"
         end
         if wait_no_fight() < 0 then
-            return rc,"中断事件"
+            return 1,"中断事件"
         end
         if break_event() == true then
             return 1,"中断事件"
@@ -829,7 +836,7 @@ function take_drugs_exec(drug)
                         "^那里面没有任何东西。$")
     if l == false then
         return -1
-    elseif not string.match(l[0], "中拿出") then
+    elseif string.match(l[0], "中拿出") then
         carryon.inventory[drug] = table.copy(carryon.container[msg][drug])
         carryon.inventory[drug].count = 1
         carryon.inventory[drug].seq = { "1" }
@@ -838,9 +845,7 @@ function take_drugs_exec(drug)
             carryon.container[msg][drug] = nil
         end
     else
-        if run_i() < 0 then
-            return -1
-        end
+        carryon.container[msg][drug] = nil
     end
     return take_drugs_exec(drug)
 end
@@ -1133,20 +1138,23 @@ function dulong_yun_powerup()
     end
 end
 
-function dulong_yun_cure()
+function dulong_yun_cure(layer)
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ dulong_yun_cure ］")
+    if (layer or 0) > 50 then
+        return -1
+    end
     if state.qx_pct < 50 then
         return 1,"治疗失败"
     end
     local rc,msg
-    if env.current.name == "擂台下" or 
+    if env.current.name == "擂台下" or
        env.current.name == "讲玄室" then
         rc,msg = one_step()
         if rc ~= 0 then
             return rc,msg
         end
-        return dulong_yun_cure()
+        return dulong_yun_cure((layer or 0)+1)
     end
     if state.nl < 300 then
         if state.qx_pct < 70 then
@@ -1159,33 +1167,36 @@ function dulong_yun_cure()
                     return rc,msg
                 end
             end
-            return dulong_yun_cure()
+            return dulong_yun_cure((layer or 0)+1)
         end
         rc,msg = dazuo(300)
         if rc ~= 0 then
             return rc,msg
         end
-        return dulong_yun_cure()
+        return dulong_yun_cure((layer or 0)+1)
     end
     local l = wait_line("yun cure",
                         30, nil, 10,
                         "^你默念神龙口诀，将手指划破，开始凝神疗精。$|"..
                         "^你现在不须要疗精！$|"..
-                        "^你的内力不够。$")
+                        "^你的内力不够。$|"..
+                        "^你已经在运功中了。$")
     if l == false then
+        return -1
+    elseif l[0] == "你现在不须要疗精！" then
+        return 0
+    elseif l[0] == "你的内力不够。" then
         return -1
     elseif l[0] == "你已经在运功中了。" then
         return 1,"治疗失败"
-    else
-        if run_hp() < 0 then
-            return -1
-        end
     end
-    if l[0] == "只见你高声叫道：“洪教主万年不老，永享仙福，寿与天齐！”" then
+    if run_hp() < 0 then
+        return -1
+    end
+    if state.js >= state.js_max then
         return 0
-    else
-        return dulong_yun_cure()
     end
+    return dulong_yun_cure((layer or 0)+1)
 end
 
 function wuji_yun_wuji()
@@ -1435,7 +1446,7 @@ function dazuo_exec(target)
         end
         return dazuo_exec(target)
     end
-    if state.js / (state.js_max * 100 / state.js_pct) < 0.7 then
+    if state.js / state.js_max < 0.7 then
         if state.nl >= 20 then
             rc = yun_regenerate()
             if rc < 0 then

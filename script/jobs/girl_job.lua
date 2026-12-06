@@ -184,9 +184,9 @@ function girl_job_p1()
             end
         end
         if #dest_rooms == 0 and get_room_id_by_name then
-            local id = get_room_id_by_name(dest_desc)
-            if id then
-                dest_rooms = {id}
+            local ids = get_room_id_by_name(dest_desc)
+            if ids and #ids > 0 then
+                dest_rooms = ids
             end
         end
         if #dest_rooms == 0 then
@@ -228,11 +228,10 @@ function girl_job_p2()
         else
             send_cmd("id here")
             local l = nil
-            local deadline = time.epoch() + 2
             -- 匹配格式：颜瑰巾               = yan guijin, yan
             local pattern = "^%s*" .. npc_name .. "%s*=%s*(.-)%s*,"
-            while time.epoch() < deadline do
-                local raw = wait_line(nil, 0.3, nil, nil, ".*")
+            while true do
+                local raw = wait_line(nil, 0.5, nil, nil, ".*")
                 if raw then
                     local line = raw[0] or raw
                     if type(line) ~= "string" then line = tostring(line) end
@@ -241,6 +240,8 @@ function girl_job_p2()
                         l = { [0] = line, [1] = npc_name, [2] = id }
                         break
                     end
+                else
+                    break
                 end
             end
 
@@ -285,11 +286,10 @@ function girl_job_p2()
         show("\n邀请未触发战斗，可能目标已离开或无法战斗", "red")
         trigger.disable_group("girl_fight")
         return girl_job_p4()
-    elseif string.match(l[0], "^什么\\?$") then
+    elseif l[0] == "什么?" then
         trigger.disable_group("girl_fight")
         config.jobs["美女任务"].search_count = (config.jobs["美女任务"].search_count or 0) + 1
         show("\n美女已离开，重新搜索 (尝试 "..config.jobs["美女任务"].search_count.."/3)", "yellow")
-        run("id here")
         if config.jobs["美女任务"].search_count >= 3 then
             show("\n搜索次数已达上限，放弃任务", "yellow")
             return girl_job_p4()

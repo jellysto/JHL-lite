@@ -1,3 +1,5 @@
+require "color_line"
+
 local phase = {
     ["任务获取"] = 1,
     ["任务执行"] = 2,
@@ -27,9 +29,18 @@ local NUMS = {
     [9] = "1111100110011111000100011111",
 }
 
+local function flip_bits(s)
+    local out = {}
+    for i = 1, #s do
+        out[i] = s:sub(i, i) == "0" and "1" or "0"
+    end
+    return table.concat(out)
+end
+
 local function match(pat)
+    local rev = flip_bits(pat)
     for n, p in pairs(NUMS) do
-        if p == pat then return n end
+        if p == pat or p == rev then return n end
     end
     return nil
 end
@@ -39,19 +50,12 @@ local mojin_rows = {}
 local mojin_row_count = 0
 
 function mojin_online(line)
-    -- line 是触发匹配到的行内容（实际未使用，仅用于触发）
-    local y = getLineNumber()
-    local row_bits = ""
-    for col = 0, 8 do
-        moveCursor(col, y)
-        selectSection(col, 1)
-        local r, g, b = getFgColor()
-        -- 绿色 (0,170,0) 为背景，记作 '0'；其他颜色为笔画，记作 '1'
-        if r == 0 and g == 170 and b == 0 then
-            row_bits = row_bits .. "0"
-        else
-            row_bits = row_bits .. "1"
-        end
+    local cells = color_line.cells()
+    local row_bits = color_line.bits_original(cells, 0, 8)
+    if #row_bits < 9 then
+        show("\n脚本：颜色信息不可用，跳过该行", "red")
+        mojin_rows, mojin_row_count = {}, 0
+        return
     end
 
     mojin_row_count = mojin_row_count + 1
@@ -100,28 +104,16 @@ end
 
 -- ========== 颜色提取（用于纸条地点） ==========
 function mojin_get_info()
-    local y = getLineNumber()
-    local line = getCurrentLine()
-    local white_count = 0
-    local white_char = nil
+    local cells = color_line.cells()
+    local white_char = color_line.white_char(cells)
 
-    for col = 0, #line - 1 do
-        moveCursor(col, y)
-        selectSection(col, 1)
-        local r, g, b = getFgColor()
-        if r == 255 and g == 255 and b == 255 then
-            white_count = white_count + 1
-            white_char = getSelection()
-        end
-    end
-
-    if white_count == 1 and white_char ~= "" then
+    if white_char ~= nil and white_char ~= "" then
         config.jobs["摸金任务"].dest = config.jobs["摸金任务"].dest .. white_char
         show("[摸金] 颜色提取: " .. tostring(config.jobs["摸金任务"].dest), "yellow")
-    elseif white_count > 1 then
-        show("[摸金] 该行有多个白色字符，跳过该行", "yellow")
+    elseif #cells > 0 then
+        show("[摸金] 该行没有恰好一个纯白字符，跳过", "yellow")
     else
-        show("[摸金] 该行无白色字符，跳过", "yellow")
+        show("[摸金] 该行颜色信息不可用，跳过", "yellow")
     end
 end
 

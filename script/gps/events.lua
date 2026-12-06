@@ -277,8 +277,8 @@ function yell_boat_wait()
         if var.go.path[1048] == nil then
             var.go.path[1048] = {step = "out", last = 1965, next = 1049}
         else
-            var.go.path[1049].step = "out"
-            var.go.path[1049].last = 1965
+            var.go.path[1048].step = "out"
+            var.go.path[1048].last = 1965
         end
         if var.go.path[1048].next == 1049 then
             if var.go.path[1049] == nil then
@@ -593,7 +593,7 @@ function jump_boat()
             return -1
         end
     else
-        if carryon.wield ~= nil and carryon.wield ~= "" then
+        if carryon.wield ~= nil and carryon.wield[1] ~= "" then
             if unwield() < 0 then
                 return -1
             end
@@ -621,7 +621,7 @@ function walk_ice()
     if rc > 0 then
         return rc,msg
     end
-    if carryon.wield ~= nil and carryon.wield ~= "" then
+    if carryon.wield ~= nil and carryon.wield[1] ~= "" then
         if unwield() < 0 then
             return -1
         end
@@ -1150,6 +1150,7 @@ function kill_npc_exec()
                         "^帮众拦在你面前，说道：里面是关押本帮叛徒的地方，你请回吧。$|"..
                         "^采花子挡住了你：我的小妞可不是给你们邪派弟子准备的！$|"..
                         "^采花子挡住了你，一脸讥笑：您这小身板还想玩妞？别开玩笑了。$|"..
+                        "^采花子挡住了你：喂，你总该意思意思吧？$|"..
                         "^狮吼子一言不发，闪身拦在你面前。$|"..
                         "^都大锦拦在你面前，喝道：\\S+里面是镖局重地，不得闯入！$|"..
                         "^高根明拦住你说：由此往上乃本派禁地，请止步。$|"..
@@ -1514,7 +1515,8 @@ function hit_npc_drop_block(npc)
     end
 end
 
-function open_door()
+function open_door(retry)
+    retry = retry or 0
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ open_door ］")
     local rc,msg = event_locate()
@@ -1540,11 +1542,16 @@ function open_door()
     elseif l[1] ~= false then
         env.current.id = {var.go.path[msg].next}
         return 0
-    elseif l[0] == "壮年僧人说道：这位施主请回罢，本寺不接待俗人。" or 
+    elseif l[0] == "壮年僧人说道：这位施主请回罢，本寺不接待俗人。" or
            l[0] == "壮年僧人说道：对不起，俗家弟子不得入寺修行。" then
         return -1
+    elseif l[0] == "这个方向没有出路。" or l[0] == "什么?" then
+        return 1,"移动调整"
+    elseif retry >= 3 then
+        return -1
     else
-        return open_door()
+        wait(2)
+        return open_door(retry+1)
     end
 end
 
@@ -2480,6 +2487,7 @@ function hotel()
         return -1
     end
     env.current.zone = { map[msg].zone }
+    env.current.id = { var.go.path[msg].next }
     return 0
 end
 

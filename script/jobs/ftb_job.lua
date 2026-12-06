@@ -59,6 +59,9 @@ function ftb_job()
     if var.job ~= nil and var.job.name ~= "斧头帮任务" then
         show("斧头帮任务状态冲突：var.job = "..tostring(var.job.name), "red")
         config.jobs["斧头帮任务"].active = false
+        if timer.is_exist("ftb_job_wait") == false then
+            timer.add("ftb_job_wait", 180, "ftb_job_active()", "ftb_job", {Enable=true})
+        end
         return nil
     end
     var.job = var.job or { name = "斧头帮任务" }
@@ -705,6 +708,13 @@ end
 function ftb_job_active()
     show("dbg ftb active", "red")
     run("time")
+    if var.job ~= nil and var.job.name ~= "斧头帮任务" then
+        if timer.is_exist("ftb_job_wait") == false then
+            timer.add("ftb_job_wait", 180, "ftb_job_active()", "ftb_job", {Enable=true})
+        end
+        return
+    end
+    timer.delete("ftb_job_wait")
     config.jobs["斧头帮任务"].active = true
 end
 
