@@ -564,6 +564,10 @@ function songshan_job_order_npc(room, npc)
         if l == false then
             return -1
         elseif string.match(l[0], "跟随你") then
+            local rc = songshan_job_kill_follower(npc)
+            if rc ~= nil then
+                return rc
+            end
             config.jobs["嵩山任务"].phase = phase["任务结算"]
             return
         elseif string.match(l[0], "我现在正忙") then
@@ -579,6 +583,49 @@ function songshan_job_order_npc(room, npc)
         var.job.num[npc[1]] = var.job.num[npc[1]] - 1
     end
     return songshan_job_order_npc(room, npc)
+end
+
+function songshan_job_kill_follower(npc)
+    message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
+            "函数［ songshan_job_kill_follower ］参数：npc = "..table.tostring(npc))
+    var.job.enemy_name = npc[1]
+    var.job.follower_dead = false
+    trigger.add("songshan_job_follower_die", "songshan_job_follower_die()", "songshan_job", {Enable=true, OneShot=true}, 99,
+                "^(?:\\S*)"..npc[1].."倒在地上，挣扎了几下就死了。$|"..
+                "^(?:\\S*)"..npc[1].."急急忙忙地离开了。$")
+    local l = wait_line("halt;kill "..string.lower(npc[2]),
+                        30, nil, nil,
+                        "^你对著"..npc[1].."喝道：「.*」$|"..
+                        "^这里没有这个人。$|"..
+                        "^你现在正忙着呢。$|"..
+                        "^这里不准战斗。$")
+    if l == false then
+        trigger.delete("songshan_job_follower_die")
+        return -1
+    elseif l[0] == "这里没有这个人。" or l[0] == "这里不准战斗。" then
+        trigger.delete("songshan_job_follower_die")
+        show("嵩山任务：无法击杀跟随的"..npc[1].."（"..l[0].."），直接结算", "yellow")
+        return
+    end
+    local rc = fight()
+    trigger.delete("songshan_job_follower_die")
+    if rc == 2 then
+        rc = songshan_job_one_step()
+        if rc ~= nil then
+            return rc
+        end
+    end
+    if var.job.follower_dead ~= true then
+        show("嵩山任务：未确认"..npc[1].."死亡，继续结算", "yellow")
+    end
+    return
+end
+
+function songshan_job_follower_die()
+    var.job.follower_dead = true
+    if var.fight ~= nil then
+        var.fight.stop = 0
+    end
 end
 
 function songshan_job_npc_come(name)

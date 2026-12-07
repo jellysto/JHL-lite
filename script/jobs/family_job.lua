@@ -625,11 +625,13 @@ function family_job_confirm_enemy()
         if l == false then
             return -1
         elseif string.match(l[0], "想杀死你") then
-            if state.power == 0 then
-                run("jiali "..(config.fight[config.jobs[global.jid]].power or config.fight["通用"].power))
+            local fcfg = (config.fight or {})[config.jobs[global.jid] or ""] or (config.fight or {})["通用"] or {}
+            local gcfg = (config.fight or {})["通用"] or {}
+            if state.power == 0 and (fcfg.power or gcfg.power) ~= nil then
+                run("jiali "..(fcfg.power or gcfg.power))
             end
-            if state.energy == 1 then
-                run("jiajin "..(config.fight[config.jobs[global.jid]].energy or config.fight["通用"].energy))
+            if state.energy == 1 and (fcfg.energy or gcfg.energy) ~= nil then
+                run("jiajin "..(fcfg.energy or gcfg.energy))
             end
             return
         else

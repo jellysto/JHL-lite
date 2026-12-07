@@ -94,7 +94,8 @@ tar xf Mudlet-<version>-linux-x64.AppImage.tar
 #### 机器人配置
 
 - 下载机器人（推荐最新版，历史版本按需选择）：
-  - [v2.4](https://github.com/jellysto/JHL/archive/refs/tags/v2.4.zip) —— 业务修复版，当前版本（全量业务审查集中修复 19 处：逻辑 Bug 5 + 防御性 5 + 低级 9）
+  - [v2.5](https://github.com/jellysto/JHL/archive/refs/tags/v2.5.zip) —— 业务修复版，当前版本（嵩山任务优化）
+  - [v2.4](https://github.com/jellysto/JHL/archive/refs/tags/v2.4.zip) —— 业务修复版（全量业务审查集中修复 19 处：逻辑 Bug 5 + 防御性 5 + 低级 9）
   - [v2.3](https://github.com/jellysto/JHL/archive/refs/tags/v2.3.zip) —— 业务修复版（摸金颜色采集移植 v1.0 color_line 模块 + pinyin 改为藏经阁任务内按需加载）
   - [v2.2](https://github.com/jellysto/JHL/archive/refs/tags/v2.2.zip) —— 业务修复版（含性能线 OptimizePerformance 业务层修复移植 + v1.0 剩余业务加固九项：防崩溃守卫/防死循环/寻路增强/背包快照回滚等）
   - [v2.1](https://github.com/jellysto/JHL/archive/refs/tags/v2.1.zip) —— 业务修复版（摸金识别增强 + stat 显示对齐）
@@ -166,7 +167,16 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具
 
 ## 版本与修复记录
 
-本仓库默认分支为 **mudlet**，基于最初版代码（现 tag **v2.0**）逐条移植纯业务 bug 修复，不引入任何性能框架改动（触发引擎、路径/编译缓存、GC 调优、日志惰性化均保持最初版原样），以保持最初版的资源占用特性。当前版本 tag 为 **v2.4**。性能优化版在 **OptimizePerformance** 分支（tag v1.0），冻结维护。console 缓冲按当前配置调整为 `setConsoleBufferSize(3000, 300)`。
+本仓库默认分支为 **mudlet**，基于最初版代码（现 tag **v2.0**）逐条移植纯业务 bug 修复，不引入任何性能框架改动（触发引擎、路径/编译缓存、GC 调优、日志惰性化均保持最初版原样），以保持最初版的资源占用特性。当前版本 tag 为 **v2.5**。性能优化版在 **OptimizePerformance** 分支（tag v1.0），冻结维护。console 缓冲按当前配置调整为 `setConsoleBufferSize(3000, 300)`。
+
+> 2026-12-07：修复 `fight()` 在任务级战斗配置缺失时的崩溃（美女任务实机报错 `fight.lua:198: attempt to index field '?'`）。
+- **崩溃原因（1，重要）**：`fight()` 内 6 处直接索引 `config.fight[var.fight.job]`。`var.fight.job` 取自 `config.jobs[global.jid]`，一旦该任务在 `config.fight` 里没有对应项（个人 `char.cfg` 的 `config.fight` 未随任务清单更新时最常见），`config.fight[任务名]` 为 nil，Lua 直接抛 `attempt to index field '?' (a nil value)`。协程当场死掉，但 `trigger.enable_group("fight")` 已经生效、`var.fight` 也没被清理，人物会继续自动出招而任务流程停摆，表现为「发呆」。
+- **改法**：新增 `fight_job_config(job)` 统一解析任务配置键——`config.fight` 或其中 `通用` 项缺失时返回 nil（`fight()` 打红字并 `fight_return(2)` 正常收尾，不再崩协程）；任务名非字符串或 `config.fight` 无该项时打黄色告警并回退 `"通用"`，同时把 `var.fight.job` 归一化为实际使用的键。`fight()` 内 6 处索引改用解析后的 `job`。
+- **同步加固（1）**：`family_job.lua` 中 `config.fight[config.jobs[global.jid]]` 两处（`jiali` / `jiajin`）同样可能为 nil，改为按「任务项 → 通用项 → 空表」逐级回退，取值为 nil 时不再拼出 `jiali nil`。
+- **验证**：`verify_fight_config.lua` 18 项全过（dofile 真实 `config.lua` + 真实 `fight.lua` + 桩环境：正常路径、缺任务项回退通用并告警、未知任务名、`var.fight.job` 为非字符串、缺 `通用` 项返回 2、`config.fight` 整体为 nil 返回 2、`fight_job_config` 四种入参）；另用改动前的 `fight.lua` 复现出与实机完全一致的 `fight.lua:198: attempt to index field '?' (a nil value)`，确认根因。全仓 58 个 lua 语法通过。
+- **提示**：个人 `profiles/*/char.cfg` 若没有 `["美女任务"] = {},` 这一项，更新后战斗时会打一行黄色告警并按通用配置作战；想显式配置补上该项即可。
+
+> 2026-12-07：v2.5 —— 嵩山任务优化。
 
 > 2026-12-07：v2.4 覆盖更新（八）—— 回退 `regex.match` 的闭包写法，修复 CPU 翻倍与内存水位上涨。
 - **`regex.match` 改回表构造器（1，性能回归）**：v2.4 把它改成了"每次调用创建 `pack` 闭包 + `for i = 2, n do mch[i-1] = select(i, ...) end` 逐个取变参"。实测 10 万次调用：单次分配 168 → 208 字节（+24%），200 万次耗时 1.5s → 3.0s（**翻倍**）。该函数在每行回显 × 每个触发器上都要走，3 个号同进程时表现为 CPU 压力上升、回显消费积压；且 Lua 5.1 的堆只增不还 OS，分配率升高直接抬高 RSS 水位（实机反馈 v2.3 挂数小时约 200MB，v2.4 数分钟即 240MB）。

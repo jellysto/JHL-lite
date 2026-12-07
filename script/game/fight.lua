@@ -147,11 +147,28 @@ function process_killer()
     return false
 end
 
+function fight_job_config(job)
+    if config.fight == nil or config.fight["通用"] == nil then
+        return nil
+    end
+    if type(job) ~= "string" or config.fight[job] == nil then
+        show("警告: 战斗配置缺少「"..tostring(job).."」，改用通用配置", "yellow")
+        return "通用"
+    end
+    return job
+end
+
 function fight()  -- 0 成功， 1 未知， 2 失败， 3 普攻
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ fight ］")
     var.fight = var.fight or { idle = 0, refresh = false }
     var.fight.job = var.fight.job or config.jobs[global.jid or 0] or "通用"
+    local job = fight_job_config(var.fight.job)
+    if job == nil then
+        show("错误: 缺少通用战斗配置，无法战斗", "red")
+        return fight_return(2)
+    end
+    var.fight.job = job
     trigger.enable_group("fight")
     if prepare_skills() < 0 then
         return -1
@@ -195,7 +212,7 @@ function fight()  -- 0 成功， 1 未知， 2 失败， 3 普攻
         return fight_return(-1)
     end
     if var.wield == nil then
-        local rc = wield(config.fight[var.fight.job].weapon or config.fight["通用"].weapon)
+        local rc = wield(config.fight[job].weapon or config.fight["通用"].weapon)
         if rc < 0 then
             return fight_return(-1)
         elseif rc == 1 then
@@ -206,21 +223,21 @@ function fight()  -- 0 成功， 1 未知， 2 失败， 3 普攻
         if state.nl <= profile.power * 7 and state.power > 0 then
             run("jiali none")
         elseif state.nl > profile.power * 7 and 
-               (config.fight[var.fight.job].power or config.fight["通用"].power) ~= "none" then
+               (config.fight[job].power or config.fight["通用"].power) ~= "none" then
             if state.power == 0 then
-                run("jiali "..(config.fight[var.fight.job].power or config.fight["通用"].power))
+                run("jiali "..(config.fight[job].power or config.fight["通用"].power))
             end
         end
         if state.nl <= profile.energy * 7 and state.energy > 1 then
             run("jiajin 1")
         elseif state.jl > profile.energy * 7 and 
-               (config.fight[var.fight.job].energy or config.fight["通用"].energy) ~= 1 then
+               (config.fight[job].energy or config.fight["通用"].energy) ~= 1 then
             if state.energy == 1 then
-                run("jiajin "..(config.fight[var.fight.job].energy or config.fight["通用"].energy))
+                run("jiajin "..(config.fight[job].energy or config.fight["通用"].energy))
             end
         end
         trigger.enable("fight_idle")
-        run(set.concat((config.fight[var.fight.job].yuns or config.fight["通用"].yuns), ";")..";"..set.concat((config.fight[var.fight.job].performs or config.fight["通用"].performs), ";"))
+        run(set.concat((config.fight[job].yuns or config.fight["通用"].yuns), ";")..";"..set.concat((config.fight[job].performs or config.fight["通用"].performs), ";"))
     end
     wait_line(nil,
               2, nil, 100,
