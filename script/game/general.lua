@@ -305,6 +305,20 @@ function is_own(item)
     return false
 end
 
+function get_item_container_key(item)
+    message("trace", debug.getinfo(1).source, debug.getinfo(1).currentline,
+            "函数［ get_item_container_key ］参数：item = "..tostring(item))
+    if carryon == nil or carryon.container == nil then
+        return nil
+    end
+    for k, v in pairs(carryon.container) do
+        if v[item] ~= nil and (v[item].count or 0) > 0 then
+            return k
+        end
+    end
+    return nil
+end
+
 function is_fighting() -- 0: no fight   1: fight
     message("trace", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ is_fighting ］")

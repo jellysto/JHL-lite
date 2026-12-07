@@ -1,15 +1,18 @@
 function skills_dazuo()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ skills_dazuo ］")
-    local skills_dazuo
+    local dazuo_cfg
     if var.zuanyan ~= nil then
-        skills_dazuo = var.zuanyan
+        dazuo_cfg = var.zuanyan
     end
     if var.xue ~= nil then
-        skills_dazuo = var.xue
+        dazuo_cfg = var.xue
     end
     if var.lian ~= nil then
-        skills_dazuo = var.lian
+        dazuo_cfg = var.lian
+    end
+    if dazuo_cfg == nil then
+        return
     end
     if state.food < 100 or state.drink < 100 or state.food * state.drink == 0 then
         feed("full")
@@ -18,7 +21,7 @@ function skills_dazuo()
         if break_event() == true then
             return 1
         end
-        if skills_dazuo.income == 0 then
+        if dazuo_cfg.income == 0 then
             return
         end
         if (skills.enable.force ~= nil and
@@ -26,7 +29,7 @@ function skills_dazuo()
             skills.special["jiuyang-shengong"] ~= nil and 
             skills.special["jiuyang-shengong"].level ~= nil and 
             skills.special["jiuyang-shengong"].level >= 1000) then
-            if state.nl >= state.nl_max - skills_dazuo.income then
+            if state.nl >= state.nl_max - dazuo_cfg.income then
                 return
             end
         else
@@ -40,7 +43,7 @@ function skills_dazuo()
         elseif rc == 1 then
             return
         end
-        skills_dazuo.refresh = false
+        dazuo_cfg.refresh = false
     until false
 end
 
@@ -252,9 +255,6 @@ function zuanyan_exec(i)
         return zuanyan_num_i(i)
     end
     return
-end
-
-function xue()
 end
 
 function lian(times)
@@ -479,7 +479,7 @@ function lian_exec(i, j)
             return -1
         end
         if automation.phase > global.phase["任务"] then
-            rc = one_step()
+            local rc = one_step()
             if rc ~= 0 then
                 return rc
             end
@@ -498,7 +498,7 @@ function lian_exec(i, j)
             return -1
         end
         if automation.phase > global.phase["任务"] then
-            rc = go(52)
+            local rc = go(52)
             if rc ~= 0 then
                 return rc
             end

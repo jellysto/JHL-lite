@@ -162,9 +162,12 @@ function chujian_job_return(rc)
 
     if not config.jobs["锄奸任务"].skip_statistics then
         statistics_append("锄奸任务")
-        if automation.statistics.processing["锄奸任务"] == nil and
-           set.last(automation.statistics).result == "成功" then
-            if set.last(automation.statistics).exp < 10 then
+        local last = set.last(automation.statistics)
+        if automation.statistics.processing["锄奸任务"] == nil
+            and last ~= nil
+            and last.name == "锄奸任务"
+            and last.result == "成功" then
+            if last.exp < 10 then
                 config.jobs["锄奸任务"].cd_time = 1800
             end
         end

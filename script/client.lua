@@ -24,25 +24,10 @@ function regex.match(text, pattern)
     end
     mch[0] = mch[1]
     set.remove(mch, 1)
+    if mch[0] == nil then
+        return nil
+    end
     return mch
-end
-
-function trigger_regex(name)
-    local capture
-    if triggers[name].options.Multi == true then
-        capture = { regex.match(set.concat(get_lines(-triggers[name].multilines), "\n"), "("..triggers[name].pattern..")") }
-    else
-        capture = { regex.match(get_lines(-1)[1], "("..triggers[name].pattern..")") }
-    end
-    message("trace", name, "匹配 "..tostring(triggers[name].pattern), table.tostring(capture))
-    if #capture == 0 then
-        return false
-    end
-    capture[0] = capture[1]
-    set.remove(capture, 1)
-    global.regex = capture
-    message("trace", "触发详情", name, table.tostring(triggers[name]))
-    return true
 end
 
 function get_lines(from, to)

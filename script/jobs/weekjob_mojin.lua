@@ -83,7 +83,7 @@ function mojin_online(line)
             trigger.disable("mojin_pattern")
             show("\n脚本：数字识别失败，跳过", "red")
             mojin_rows, mojin_row_count = {}, 0
-            return mojin_job_p5()
+            config.jobs["摸金任务"].number_fail = true
         end
     end
 end
@@ -251,6 +251,7 @@ function mojin_job_p2()
     local rc = go(config.jobs["摸金任务"].dest, "flyto")
     if rc ~= 0 then return rc end
 
+    config.jobs["摸金任务"].number_fail = nil
     trigger.enable("mojin_pattern")
     local num = 0
     local dig_ok = false
@@ -267,14 +268,24 @@ function mojin_job_p2()
         return mojin_job_p3() 
     end
 
-    local l = wait_line(nil, 30, nil, nil, 
-        '^设定环境变量：number = "ok"$|' ..
-        '^你按错了机关，这里突然产生了塌方，你被迫退了出来。$'
-    )
+    local l = false
+    local wait_count = 0
+    while wait_count < 10 do
+        wait_count = wait_count + 1
+        l = wait_line(nil, 3, nil, nil,
+            '^设定环境变量：number = "ok"$|' ..
+            '^你按错了机关，这里突然产生了塌方，你被迫退了出来。$'
+        )
+        if l or config.jobs["摸金任务"].number_fail then break end
+    end
     trigger.disable("mojin_pattern_1")
     trigger.disable("mojin_pattern_2")
     trigger.disable("mojin_pattern_4")
 
+    if config.jobs["摸金任务"].number_fail then
+        config.jobs["摸金任务"].number_fail = nil
+        return mojin_job_p5()
+    end
     if l == false then
         return mojin_job_p5()
     end

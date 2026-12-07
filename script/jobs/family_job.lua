@@ -564,7 +564,7 @@ function family_job_select_enemy()
     if l == false then
         return -1
     elseif l[0] ~= "你要看什么？" then
-        safe = enemy_choose[l[1]]
+        safe = enemy_choose[l[1]] or {}
         l = wait_line(nil,10, nil, nil,"^  □(?:\\S+只|)(\\S+)\\([\\w\\s]+\\)$")
         if l == false then
             return -1

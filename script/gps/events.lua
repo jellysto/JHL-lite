@@ -443,7 +443,7 @@ function knock_lou()
                         30, nil, 20,
                         "^你用力的敲了敲铜锣。$",
                         "^一个大竹篓缓缓的(?:升了起|降了下)来。$|"..
-                        "^吊篮还没有离开呢，快上去吧。$"..
+                        "^吊篮还没有离开呢，快上去吧。$".."|"..
                         "^吊篮正在运转过程中，请稍候。$")
     if l == false then
         return -1
@@ -1082,7 +1082,7 @@ function navigation_drive_ship(dst)
             if var.go.pause ~= nil then
                 return 1,"移动暂停"
             end
-            if l ~= false then
+            if l ~= false and l[1] ~= false then
                 if navigation_port[l[1]] == map[var.go.path[var.go.navigation.room_id].next].zone then
                     return
                 elseif navigation_port[l[1]] == nil then
@@ -1239,7 +1239,7 @@ function kill_npc_exec()
         end
 --]]
 --        jia_min()
-        if l[2] ~= false then
+        if kill_npc_list[l[2]] ~= nil then
             var.go.kill_npc.kill = kill_npc_list[l[2]]
         end
         var.go.pause = true
@@ -1360,7 +1360,7 @@ function hit_npc_exec()
         end
 --]]
 --        jia_min()
-        if l[2] ~= false then
+        if hit_npc_list[l[2]] ~= nil then
             var.go.hit_npc.hit = hit_npc_list[l[2]]
         end
         var.go.pause = true
@@ -2469,7 +2469,7 @@ function hotel()
                     if rc ~= 0 then
                         return -1
                     else
-                        if carryon.inventory["铜钱:coin"].count > 0 then
+                        if ((carryon.inventory["铜钱:coin"] or {}).count or 0) > 0 then
                             if wait_line("convert "..tostring(carryon.inventory["铜钱:coin"].count).." coin to silver", 30, nil, nil, "^掌柜的点点头，将你从身上取出的\\S+换成了\\S+。$") == false then
                                 return -1
                             end

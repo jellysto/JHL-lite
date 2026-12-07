@@ -141,7 +141,7 @@ function zhian_job_return(rc)
 end
 
 function zhian_job_p1()
-    message("info", debug.getinfo(1).source, debug.getinfo(1).currentline, "函数［ zhian_job_p1 ］参数：rc = "..tostring(rc))
+    message("info", debug.getinfo(1).source, debug.getinfo(1).currentline, "函数［ zhian_job_p1 ］")
     automation.idle = false
     config.jobs["大理治安"].ask_dest = config.jobs["大理治安"].ask_dest or 182
     if env.current.id[1] ~= config.jobs["大理治安"].ask_dest then
@@ -219,7 +219,7 @@ function zhian_job_p1()
 end
 
 function zhian_job_p2()
-    message("info", debug.getinfo(1).source, debug.getinfo(1).currentline, "函数［ zhian_job_p2 ］参数：rc = "..tostring(rc))
+    message("info", debug.getinfo(1).source, debug.getinfo(1).currentline, "函数［ zhian_job_p2 ］")
     if env.current.id[1] ~= 177 then
         local rc = go(177, "flyto")
         if rc ~= 0 then return rc end
@@ -299,7 +299,7 @@ local function try_room_target(room, on_fail)
 end
 
 function zhian_job_p3()
-    message("info", debug.getinfo(1).source, debug.getinfo(1).currentline, "函数［ zhian_job_p3 ］参数：rc = "..tostring(rc))
+    message("info", debug.getinfo(1).source, debug.getinfo(1).currentline, "函数［ zhian_job_p3 ］")
 
     config.jobs["大理治安"].search_times = config.jobs["大理治安"].search_times or 0
     local rc = go(config.jobs["大理治安"].point, "flyto")
@@ -328,7 +328,7 @@ function zhian_job_p3()
 end
 
 function lost_search(id)
-    message("info", debug.getinfo(1).source, debug.getinfo(1).currentline, "函数［ lost_search ］参数：rc = "..tostring(rc))
+    message("info", debug.getinfo(1).source, debug.getinfo(1).currentline, "函数［ lost_search ］")
 
     local lost_room = id
     local rooms = get_room_id_by_range(2, lost_room)
@@ -345,7 +345,7 @@ function lost_search(id)
 end
 
 function follow_target()
-    message("info", debug.getinfo(1).source, debug.getinfo(1).currentline, "函数［ lost_search ］参数：rc = "..tostring(rc))
+    message("info", debug.getinfo(1).source, debug.getinfo(1).currentline, "函数［ follow_target ］")
 
     local l = wait_line("arrest " .. config.jobs["大理治安"].target_npc, 40, nil, nil, "^[> ]*人家没在惹事生非，你锁捕不了！$|".."^[> ]*你(?:喝道|高喊一声)：.+！$|".."^[> ]*这里并无此人！$|"..
                                                                                        "^[> ]*此人已经交给其他官员处理，请不要妨碍同僚执行公务！$")
@@ -363,7 +363,13 @@ function follow_target()
         if fc == 0 then 
             trigger.disable("zhian_enemy_faint")
             wait_no_busy("halt")
+            local get_rounds = 0
             while true do
+                get_rounds = get_rounds + 1
+                if get_rounds > 10 then
+                    show("\n多次尝试背负目标失败，放弃任务", "red")
+                    return zhian_job_p5()
+                end
                 for i = 1, 3 do
                     l = wait_line("get " .. config.jobs["大理治安"].target_npc .. " " .. i, 1, nil, nil, "^[> ]*你将\\S+扶了起来背在背上。$|".."^[> ]*.+对你而言太重了")
                     if not l then
@@ -396,7 +402,7 @@ function get_fail()
 end
 
 function zhian_job_p4()
-    message("info", debug.getinfo(1).source, debug.getinfo(1).currentline, "函数［ zhian_job_p4 ］参数：rc = "..tostring(rc))
+    message("info", debug.getinfo(1).source, debug.getinfo(1).currentline, "函数［ zhian_job_p4 ］")
 
     if env.current.id[1] ~= 292 then
         local rc = go(292, "flyto")
@@ -420,7 +426,7 @@ function zhian_job_p4()
 end
 
 function zhian_job_p5()
-    message("info", debug.getinfo(1).source, debug.getinfo(1).currentline, "函数［ zhian_job_p5 ］参数：rc = "..tostring(rc))
+    message("info", debug.getinfo(1).source, debug.getinfo(1).currentline, "函数［ zhian_job_p5 ］")
     if env.current.id[1] ~= 292 then
         local rc = go(292, "flyto")
         if rc ~= 0 then return rc end

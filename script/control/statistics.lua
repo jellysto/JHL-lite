@@ -37,14 +37,17 @@ function statistics_get_range(list)
             end
         end
     end
-    for i=time.toepoch(automation.statistics.date, "^(%d%d%d%d)(%d%d)(%d%d)(%d%d)$")-3600000,list.begin_time-3599999,-3600000 do
-        if io.exists(get_work_path().."log/statistics."..time.todate(i, "%Y%m%d%H")) then
-            local history = table.load(get_work_path().."log/statistics."..time.todate(i, "%Y%m%d%H"))
-            for j=#history,1,-1 do
-                if history[j].end_time >= list.begin_time then
-                    set.insert(list, 1, history[j])
-                else
-                    break
+    local date_epoch = time.toepoch(automation.statistics.date, "^(%d%d%d%d)(%d%d)(%d%d)(%d%d)$")
+    if date_epoch ~= nil and date_epoch > 0 then
+        for i=date_epoch-3600000,list.begin_time-3599999,-3600000 do
+            if io.exists(get_work_path().."log/statistics."..time.todate(i, "%Y%m%d%H")) then
+                local history = table.load(get_work_path().."log/statistics."..time.todate(i, "%Y%m%d%H"))
+                for j=#history,1,-1 do
+                    if history[j].end_time >= list.begin_time then
+                        set.insert(list, 1, history[j])
+                    else
+                        break
+                    end
                 end
             end
         end

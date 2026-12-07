@@ -125,9 +125,12 @@ function mengmian_job_return(rc)
 
     if not config.jobs["蒙面人任务"].skip_statistics then
         statistics_append("蒙面人任务")
-        if automation.statistics.processing["蒙面人任务"] == nil and
-           set.last(automation.statistics).result == "成功" then
-            if set.last(automation.statistics).exp < 10 then
+        local last = set.last(automation.statistics)
+        if automation.statistics.processing["蒙面人任务"] == nil
+            and last ~= nil
+            and last.name == "蒙面人任务"
+            and last.result == "成功" then
+            if last.exp < 10 then
                 config.jobs["蒙面人任务"].active = false
                 timer.delete("mengmian_cd")
                 timer.add("mengmian_cd", 1800, "config.jobs['蒙面人任务'].active = true", "mengmian_cd", {Enable=true, OneShot=true})

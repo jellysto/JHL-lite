@@ -86,8 +86,12 @@ function kunlun_job_return(rc)
     config.jobs["昆仑任务"].exclude         = {}
     var.job.spare                           = nil
     statistics_append("昆仑任务")
-    if automation.statistics.processing["昆仑任务"] == nil and set.last(automation.statistics).result == "成功" then
-        if set.last(automation.statistics).exp < 10 then
+    local last = set.last(automation.statistics)
+    if automation.statistics.processing["昆仑任务"] == nil
+        and last ~= nil
+        and last.name == "昆仑任务"
+        and last.result == "成功" then
+        if last.exp < 10 then
             config.jobs["昆仑任务"].active = false
             timer.add("kunlun_cd", 1800, "config.jobs['昆仑任务'].active = true", "kunlun_job", {Enable=true, OneShot=true})
         end

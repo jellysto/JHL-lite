@@ -76,8 +76,12 @@ function lingjiu_job_return(rc)
     config.jobs["灵鹫任务"].npc_id = nil
     config.jobs["灵鹫任务"].search_count = 0
     statistics_append("灵鹫任务")
-    if automation.statistics.processing["灵鹫任务"] == nil and set.last(automation.statistics).result == "成功" then
-        if set.last(automation.statistics).exp < 10 then
+    local last = set.last(automation.statistics)
+    if automation.statistics.processing["灵鹫任务"] == nil
+        and last ~= nil
+        and last.name == "灵鹫任务"
+        and last.result == "成功" then
+        if last.exp < 10 then
             config.jobs["灵鹫任务"].active = false
             timer.add("lingjiu_cd", 1800, "config.jobs['灵鹫任务'].active = true", "lingjiu_job", {Enable=true, OneShot=true})
         end

@@ -114,9 +114,12 @@ function xuncheng_job_return(rc)
     end
     if not config.jobs["巡城任务"].skip_statistics then
         statistics_append("巡城任务")
-        if automation.statistics.processing["巡城任务"] == nil and
-            set.last(automation.statistics).result == "成功" then
-            if set.last(automation.statistics).exp < 10 then
+        local last = set.last(automation.statistics)
+        if automation.statistics.processing["巡城任务"] == nil
+            and last ~= nil
+            and last.name == "巡城任务"
+            and last.result == "成功" then
+            if last.exp < 10 then
                 local cur_cd = config.jobs["巡城任务"].cd_time or 0
                 config.jobs["巡城任务"].cd_time = math.max(cur_cd, 1800)
                 show("\n本次经验增加 < 10，触发 1800 秒冷却", "yellow")
@@ -206,14 +209,16 @@ function xuncheng_job_p2()
     for _, room_id in ipairs(SEARCH_LOCATIONS) do
         show("\n前往房间：" .. tostring(room_id), "yellow")
         local rc = go(room_id)
-        if rc ~= 0 then
+        if rc < 0 then
+            return rc
+        elseif rc ~= 0 then
             show("无法前往房间 " .. tostring(room_id) .. "，跳过", "yellow")
         else
             local r = xuncheng_xuncha(room_id)
             if r == -1 then
                 return -1
-            elseif r == 1 then
-                show("\n战斗失败，任务失败", "red")
+            elseif r ~= 0 then
+                show("\n巡查或战斗失败，任务失败", "red")
                 return xuncheng_job_p4()
             end
         end
@@ -240,7 +245,7 @@ function xuncheng_xuncha(room_id)
         "^你突然发现宵小之辈在人群中行不法之事")
     if l == false then
         trigger.delete_group("xuncheng_win")
-        return xuncheng_job_p4()
+        return 2
     end
     if string.match(l[0], "你正在这里巡查治安") or
        string.match(l[0], "这里不需要") or
@@ -263,9 +268,6 @@ function xuncheng_xuncha(room_id)
         return 0
     end
     local enemy_id = xuncheng_get_enemy_id(enemy_name)
-    if not enemy_id then
-        enemy_id = xuncheng_get_enemy_id(enemy_name)
-    end
     if not enemy_id then
         trigger.delete_group("xuncheng_win")
         show("\n无法获取敌人 ID，跳过", "yellow")

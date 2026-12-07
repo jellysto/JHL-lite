@@ -14,7 +14,6 @@ local function trim(s)
 end
 
 config.jobs["巡庄任务"] = config.jobs["巡庄任务"] or {}
-config.jobs["巡庄任务"].exclude = config.jobs["巡庄任务"].exclude or {}
 
 if automation.timer["xunzhuang_cd"] ~= nil then
     config.jobs["巡庄任务"].active = false
@@ -81,12 +80,14 @@ function xunzhuang_job_return(rc)
     config.jobs["巡庄任务"].killer_name  = nil
     config.jobs["巡庄任务"].killer_id    = nil
     config.jobs["巡庄任务"].search_count = 0
-    config.jobs["巡庄任务"].exclude      = {}
     var.job.spare = nil
     statistics_append("巡庄任务")
+    local last = set.last(automation.statistics)
     if automation.statistics.processing["巡庄任务"] == nil
-        and set.last(automation.statistics).result == "成功" then
-        if set.last(automation.statistics).exp < 10 then
+        and last ~= nil
+        and last.name == "巡庄任务"
+        and last.result == "成功" then
+        if last.exp < 10 then
             config.jobs["巡庄任务"].active = false
             timer.add("xunzhuang_cd", 1800, "config.jobs['巡庄任务'].active = true", "xunzhuang_job", { Enable = true, OneShot = true })
         end
@@ -287,7 +288,6 @@ function xunzhuang_job_p4(cd_seconds)
     config.jobs["巡庄任务"].killer_name  = nil
     config.jobs["巡庄任务"].killer_id    = nil
     config.jobs["巡庄任务"].search_count = 0
-    config.jobs["巡庄任务"].exclude      = {}
     var.job.spare = nil
     if var.job.statistics ~= nil then
         var.job.statistics.result = "失败"

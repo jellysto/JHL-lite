@@ -100,6 +100,9 @@ function trigger.add(name, send, group, options, order, pattern)
         options.Enable = true
     end
     order = order or 100
+    if type(order) ~= "number" or order < 1 or order > 100 then
+        order = 100
+    end
 
     if triggers.update == false then
         set.append(triggers.pended, {trigger.add, name, send, group, options, order, pattern})

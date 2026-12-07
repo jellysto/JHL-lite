@@ -97,8 +97,12 @@ function xunshan_job_return(rc)
         return rc
     end
     statistics_append("巡山任务")
-    if automation.statistics.processing["巡山任务"] == nil and set.last(automation.statistics).result == "成功" then
-        if set.last(automation.statistics).exp < 10 then
+    local last = set.last(automation.statistics)
+    if automation.statistics.processing["巡山任务"] == nil
+        and last ~= nil
+        and last.name == "巡山任务"
+        and last.result == "成功" then
+        if last.exp < 10 then
             config.jobs["巡山任务"].active = false
             timer.delete("xunshan_cd")
             timer.add("xunshan_cd", 1800, "config.jobs['巡山任务'].active = true", "xunshan_cd", {Enable=true, OneShot=true})
@@ -234,9 +238,6 @@ end
 
 function xunshan_fight_enemy(enemy_name)
     local enemy_id = xunshan_get_enemy_id(enemy_name)
-    if not enemy_id then
-        enemy_id = xunshan_get_enemy_id(enemy_name)
-    end
     if not enemy_id then
         show("\n无法获取敌人ID，放弃任务", "red")
         return xunshan_job_p4()

@@ -149,7 +149,21 @@ function wait_line_resume(name)
             show(debug.traceback(thread), "gray")
         end
     else
-        timer.add(nil, 0, "wait_line_resume('"..name.."')", nil, {Enable=true, OneShot=true})
+        threads[name][3] = (threads[name][3] or 0) + 1
+        if threads[name][3] <= 50 then
+            timer.add(nil, 0, "wait_line_resume('"..name.."')", nil, {Enable=true, OneShot=true})
+        else
+            show("wait_line_resume retry overflow: "..name, "orange")
+            threads[name] = nil
+            waits[name] = nil
+            if coroutine.status(thread) == "suspended" then
+                local success,msg = coroutine.resume(thread)
+                if success == false then
+                    show(msg, "red")
+                    show(debug.traceback(thread), "gray")
+                end
+            end
+        end
     end
 end
 

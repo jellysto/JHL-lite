@@ -9,7 +9,14 @@ local phase = {
 if config.jobs["龙象破障"] == nil then
     config.jobs["龙象破障"] = { active = true }
 end
-if config.jobs[2] ~= "龙象破障" then
+local longxiang_registered = false
+for _, v in ipairs(config.jobs) do
+    if v == "龙象破障" then
+        longxiang_registered = true
+        break
+    end
+end
+if not longxiang_registered then
     table.insert(config.jobs, 2, "龙象破障")
 end
 config.jobs["龙象破障"].enable = true

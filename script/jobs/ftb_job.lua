@@ -261,7 +261,7 @@ function ftb_job_get_dest()
     local dest = parse(config.jobs["斧头帮任务"].info)
     if #dest == 0 then
         return ftb_job_p3()
-    elseif #dest > 1 and config.jobs["斧头帮任务"].around ~= false then
+    elseif #dest > 1 and type(config.jobs["斧头帮任务"].around) == "string" and config.jobs["斧头帮任务"].around ~= "" then
         local arounds = { string.split(config.jobs["斧头帮任务"].around, "，") }
         for _,v in ipairs(arounds) do
             local dests = get_room_id_by_around(v, dest)

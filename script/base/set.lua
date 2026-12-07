@@ -169,6 +169,7 @@ function set.extend(...)
             set.append(s, v)
         end
     end
+    return s
 end
 
 function set.inter(...)
@@ -266,11 +267,7 @@ function set.le(a, b)
             return false
         end
     end
-    if #table.keys(s) + #s >= 0 then
-        return true
-    else
-        return false
-    end
+    return true
 end
 
 function set.copy(s)

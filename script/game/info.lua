@@ -738,7 +738,7 @@ function get_carryon_summary(count, weight)
     trigger.enable("get_carryon_item_end")
     trigger.enable("get_carryon_wield")
     trigger.enable("get_carryon_detail")
-    var.wield = {}
+    var.wield_scan = {}
     if var.carryon_backup_timer ~= nil then
         timer.delete(var.carryon_backup_timer)
     end
@@ -769,16 +769,16 @@ function get_carryon_item_end()
     trigger.disable("get_carryon_item_end")
     trigger.disable("get_carryon_wield")
     trigger.enable("hide_carryon")
-    if #var.wield == 0 then
+    if #var.wield_scan == 0 then
         carryon.wield = {"", ""}
-    elseif #var.wield == 1 then
-        carryon.wield = {var.wield[1], ""}
+    elseif #var.wield_scan == 1 then
+        carryon.wield = {var.wield_scan[1], ""}
     else
-        if set.eq(carryon.wield, var.wield) == false then
+        if set.eq(carryon.wield, var.wield_scan) == false then
             carryon.wield = {"未知", "未知"}
         end
     end
-    var.wield = nil
+    var.wield_scan = nil
     if var.carryon_backup_timer ~= nil then
         timer.delete(var.carryon_backup_timer)
         var.carryon_backup_timer = nil
@@ -803,7 +803,7 @@ function get_carryon_wield(name, id)
             "函数［ get_carryon_wield ］参数：name = "..tostring(name)..", id = "..tostring(id))
     local weapon = name..":"..string.lower(id)
     if items[weapon] ~= nil and items[weapon].group == "weapon" then
-        set.append(var.wield, weapon)
+        set.append(var.wield_scan, weapon)
     end
 end
 
@@ -867,9 +867,6 @@ function look_container()
         if var.unpack ~= nil then
             run(set.concat(var.unpack, ";"))
             var.unpack = nil
-        end
-        if true then
-            return -1
         end
     else
         carryon.container[set.last(var.container)] = {water = false, stage = 0}

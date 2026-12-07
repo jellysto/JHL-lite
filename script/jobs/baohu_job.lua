@@ -16,6 +16,7 @@ function baohu_clear_state()
     config.jobs["保护任务"].officer_id     = nil
     config.jobs["保护任务"].search_count   = 0
     config.jobs["保护任务"].wait_count     = 0
+    config.jobs["保护任务"].net_retry      = 0
     config.jobs["保护任务"].exclude        = {}
     var.baohu_win           = nil
     var.baohu_officer_down  = nil
@@ -289,8 +290,12 @@ function baohu_job_return(rc)
     baohu_clear_state()
     if not config.jobs["保护任务"].skip_statistics then
         statistics_append("保护任务")
-        if automation.statistics.processing["保护任务"] == nil and set.last(automation.statistics).result == "成功" then
-            if set.last(automation.statistics).exp < 10 then
+        local last = set.last(automation.statistics)
+        if automation.statistics.processing["保护任务"] == nil
+            and last ~= nil
+            and last.name == "保护任务"
+            and last.result == "成功" then
+            if last.exp < 10 then
                 config.jobs["保护任务"].cd_time = 1800
             end
         end
@@ -415,7 +420,8 @@ function baohu_job_p2()
     if not protect_name or not area_rooms or #area_rooms == 0 then
         return baohu_job_p4()
     end
-    local net_retry = 0
+    local job_cfg = config.jobs["保护任务"]
+    job_cfg.net_retry = job_cfg.net_retry or 0
     local pattern = "^\\s+朝廷官员\\s+" .. protect_name .. "\\((.+)\\)"
     local rc, result = search(pattern, area_rooms)
     if rc == -1 then
@@ -467,18 +473,18 @@ function baohu_job_p2()
             "^但是很显然的，" .. protect_name .. "现在的状况没有办法给你任何答覆。$|"..
             "^\\S+(?:正|)忙着呢，你等会儿在问话吧。$")
         if l == nil then
-            net_retry = net_retry + 1
-            if net_retry >= MAX_RETRY then
+            job_cfg.net_retry = job_cfg.net_retry + 1
+            if job_cfg.net_retry >= MAX_RETRY then
                 show("\n多次网络超时，放弃任务", "red")
                 run("follow none")
                 return baohu_job_p4()
             end
-            show("\n网络超时，正在重试 (" .. net_retry .. "/" .. MAX_RETRY .. ")...", "yellow")
+            show("\n网络超时，正在重试 (" .. job_cfg.net_retry .. "/" .. MAX_RETRY .. ")...", "yellow")
             wait(2)
             run("follow none")
             return baohu_job_p2()
         end
-        net_retry = 0
+        job_cfg.net_retry = 0
         if string.match(l[0], "这里没有") or string.match(l[0], "现在的状况没有办法给你任何答覆") then
             if var.baohu_officer_down then
                 run("follow none")
@@ -497,8 +503,8 @@ function baohu_job_p2()
             if l2 ~= false then
                 local fr = baohu_process_fight(protect_name, npc_id)
                 if fr == "network" then 
-                    net_retry = net_retry + 1
-                    if net_retry >= MAX_RETRY then return baohu_job_p4() end
+                    job_cfg.net_retry = job_cfg.net_retry + 1
+                    if job_cfg.net_retry >= MAX_RETRY then return baohu_job_p4() end
                     run("follow none")
                     wait(2)
                     return baohu_job_p2()
@@ -521,18 +527,18 @@ function baohu_job_p2()
                 "^但是很显然的，" .. protect_name .. "现在的状况没有办法给你任何答覆。$|"..
                 "^\\S+(?:正|)忙着呢，你等会儿在问话吧。$")
             if ls == nil then
-                net_retry = net_retry + 1
-                if net_retry >= MAX_RETRY then
+                job_cfg.net_retry = job_cfg.net_retry + 1
+                if job_cfg.net_retry >= MAX_RETRY then
                     show("\n多次网络超时，放弃任务", "red")
                     run("follow none")
                     return baohu_job_p4()
                 end
-                show("\n网络超时，正在重试 (" .. net_retry .. "/" .. MAX_RETRY .. ")...", "yellow")
+                show("\n网络超时，正在重试 (" .. job_cfg.net_retry .. "/" .. MAX_RETRY .. ")...", "yellow")
                 wait(2)
                 run("follow none")
                 return baohu_job_p2()
             end
-            net_retry = 0
+            job_cfg.net_retry = 0
             if string.match(ls[0], "这里没有") or string.match(ls[0], "现在的状况没有办法给你任何答覆") then
                 if var.baohu_officer_down then
                     run("follow none")
@@ -546,8 +552,8 @@ function baohu_job_p2()
             wait(1)
             local fr = baohu_process_fight(protect_name, npc_id, true)
             if fr == "network" then 
-                net_retry = net_retry + 1
-                if net_retry >= MAX_RETRY then return baohu_job_p4() end
+                job_cfg.net_retry = job_cfg.net_retry + 1
+                if job_cfg.net_retry >= MAX_RETRY then return baohu_job_p4() end
                 run("follow none")
                 wait(2)
                 return baohu_job_p2()

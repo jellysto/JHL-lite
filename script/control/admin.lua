@@ -20,9 +20,11 @@ end
 
 function add_yun_desc(force_name, yun, valid_desc, invalid_desc)
     local valid_name,invalid_name = "valid_"..force_name.."_"..yun,"invalid_"..force_name.."_"..yun
-    if trigger.is_exist(valid_name) or 
-       trigger.is_exist(invalid_name) then
-        show("该内功状态已存在描述记录", "orange")
+    if trigger.is_exist(valid_name) then
+        trigger.delete(valid_name)
+    end
+    if trigger.is_exist(invalid_name) then
+        trigger.delete(invalid_name)
     end
     local status_triggers = table.load(get_script_path().."game/status.lua") or {}
     status_triggers[valid_name] = {'state.buff["'..force_name.."_"..yun..'"] = true', "状态记录", {Enable=true}, 1, valid_desc}

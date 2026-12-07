@@ -851,7 +851,7 @@ function plan()
             end
         end
         if (list[k] or 0) > 0 then
-            money = money + ((set.max(items[k].price) or 0) * list[k])
+            money = money + ((set.max(items[k].price or {}) or 0) * list[k])
         end
         if list[k] == 0 then
             list[k] = nil
@@ -868,7 +868,7 @@ function prepare_items()
         return rc
     end
     local jiudai_box = carryon.container["jiudai 1"]
-    if is_own("牛皮酒袋:jiudai") == true and jiudai_box ~= nil and (jiudai_box.water == false or jiudai_box.stage < 5) then
+    if is_own("牛皮酒袋:jiudai") == true and jiudai_box ~= nil and (jiudai_box.water == false or (jiudai_box.stage or 0) < 5) then
         if go(959) ~= 0 then
             return -1
         end
@@ -909,9 +909,10 @@ function prepare_items()
     return 0
 end
 
-function prepare_items_obtain()
+function prepare_items_obtain(visited)
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ prepare_items_obtain ］")
+    visited = visited or {}
     local obtain, trash, expense = plan()
     if type(obtain) ~= "table" then
         return -1
@@ -941,12 +942,16 @@ function prepare_items_obtain()
         local fallback_map = {}
         local has_fallback = false
         for k, v in pairs(obtain) do
-            if items[k] ~= nil and items[k].group == "weapon" and items[k].spare ~= nil then
+            if items[k] ~= nil and items[k].group == "weapon" and items[k].spare ~= nil
+               and visited[items[k].spare] ~= true then
                 fallback_map[k] = items[k].spare
                 has_fallback = true
             end
         end
         if has_fallback then
+            for old_w, new_w in pairs(fallback_map) do
+                visited[new_w] = true
+            end
             for _, job_cfg in pairs(config.fight) do
                 if type(job_cfg) == "table" and job_cfg.weapon ~= nil then
                     for i = 1, #job_cfg.weapon do
@@ -963,7 +968,7 @@ function prepare_items_obtain()
                     config.lian.weapon[old_type] = new_w
                 end
             end
-            return prepare_items_obtain()
+            return prepare_items_obtain(visited)
         else
             return -1
         end

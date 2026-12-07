@@ -93,15 +93,20 @@ function table.copy(t)
     return setmetatable(copy, getmetatable(t))
 end
 
-function table.deepcopy(t)
+function table.deepcopy(t, seen)
     local orig_type = type(t)
     local copy
     if orig_type == 'table' then
-        copy = {}
-        for orig_key, orig_value in next, t, nil do
-            copy[table.deepcopy(orig_key)] = table.deepcopy(orig_value)
+        seen = seen or {}
+        if seen[t] ~= nil then
+            return seen[t]
         end
-        setmetatable(copy, table.deepcopy(getmetatable(t)))
+        copy = {}
+        seen[t] = copy
+        for orig_key, orig_value in next, t, nil do
+            copy[table.deepcopy(orig_key, seen)] = table.deepcopy(orig_value, seen)
+        end
+        setmetatable(copy, table.deepcopy(getmetatable(t), seen))
     else
         copy = t
     end
@@ -286,8 +291,9 @@ function table.save(f, t)
 end
 
 function table.load(f)
-    local tbl,err = loadfile(f)()
-    if err then return _,err end
+    local chunk,err = loadfile(f)
+    if not chunk then return nil,err end
+    local tbl = chunk()
     return tbl
 end
 

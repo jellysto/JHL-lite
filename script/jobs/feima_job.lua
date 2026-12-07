@@ -510,6 +510,9 @@ function feima_job_get_dir()
                     return -1
                 end
                 dir = feima_job_get_dir()
+                if dir == -1 then
+                    return -1
+                end
             else
                 if env.nextto.name == "干沟" then
                     dir = dir[1]
@@ -609,11 +612,11 @@ function feima_job_arrive()
         run("set 中断事件")
     end
     if var.job.thread ~= nil then
-        while var.job.thread_suspend == false do
-            wait(0.1)
+        feima_wait_thread_suspend(10)
+        if var.job.thread ~= nil then
+            var.job.thread_suspend = false
+            coroutine.resume(var.job.thread)
         end
-        var.job.thread_suspend = false
-        coroutine.resume(var.job.thread)
     end
     if wield(config.fight["飞马镖局"].weapon or config.fight["通用"].weapon) < 0 then
         return -1

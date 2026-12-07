@@ -139,8 +139,12 @@ function was_job_return(rc)
     config.jobs["万安寺任务"].dest = nil
     config.jobs["万安寺任务"].dest_name = nil
     statistics_append("万安寺任务")
-    if automation.statistics.processing["万安寺任务"] == nil and set.last(automation.statistics).result == "成功" then
-        if set.last(automation.statistics).exp < 10 then
+    local last = set.last(automation.statistics)
+    if automation.statistics.processing["万安寺任务"] == nil
+        and last ~= nil
+        and last.name == "万安寺任务"
+        and last.result == "成功" then
+        if last.exp < 10 then
             --如果需要刷技能，即一直做万安寺任务，请注释或者删掉下面2行
             config.jobs["万安寺任务"].active = false
             timer.add("was_cd", 1800, "config.jobs['万安寺任务'].active = true", "was_job", {Enable=true, OneShot=true})
@@ -314,7 +318,9 @@ function was_job_p2()
         local pattern = "^\\s*(?:\\S+ )*"..var.job.npc_name.."\\((.+)\\)$"
         for _, room in ipairs(rooms) do
             local rc = go(room)
-            if rc ~= 0 then
+            if rc < 0 then
+                return rc
+            elseif rc ~= 0 then
                 show("跳过房间 "..room, "red")
             else
                 for _, obj in ipairs(env.current.objs) do

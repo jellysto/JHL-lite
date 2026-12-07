@@ -526,7 +526,7 @@ function get_room_id_by_roomsfrom(roomsfrom, rooms, dir)
         for i,j in pairs(map[v].links) do
             if set.has(rooms, j) == true then
                 i = regular_dir(i)
-                if i ~= false then
+                if i ~= nil then
                     if dir == nil then
                         set.append(room_ids, j)
                     elseif dir == i then
@@ -551,7 +551,7 @@ function get_room_id_by_roomsto(roomsto, rooms, dir)
         for i,j in pairs(map[v].links) do
             if set.has(roomsto, j) == true then
                 i = regular_dir(i)
-                if i ~= false then
+                if i ~= nil then
                     if dir == nil or dir == i then
                         set.append(room_ids, v)
                         break

@@ -89,8 +89,12 @@ function duoshou_job_return(rc)
     -- 清空排除列表
     config.jobs["夺兽任务"].exclude = {}
     statistics_append("夺兽任务")
-    if automation.statistics.processing["夺兽任务"] == nil and set.last(automation.statistics).result == "成功" then
-        if set.last(automation.statistics).exp < 10 then
+    local last = set.last(automation.statistics)
+    if automation.statistics.processing["夺兽任务"] == nil
+        and last ~= nil
+        and last.name == "夺兽任务"
+        and last.result == "成功" then
+        if last.exp < 10 then
             -- 成功且经验<10时不额外冷却（由服务器控制）
             config.jobs["夺兽任务"].active = false
             timer.add("duoshou_cd", 1800, "config.jobs['夺兽任务'].active = true", "duoshou_job", {Enable=true, OneShot=true})

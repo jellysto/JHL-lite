@@ -81,8 +81,12 @@ function zhongzi_job_return(rc)
     config.jobs["种子任务"].excluded_npcs   = {}
     var.job.spare                           = nil
     statistics_append("种子任务")
-    if automation.statistics.processing["种子任务"] == nil and set.last(automation.statistics).result == "成功" then
-        if set.last(automation.statistics).exp < 10 then
+    local last = set.last(automation.statistics)
+    if automation.statistics.processing["种子任务"] == nil
+        and last ~= nil
+        and last.name == "种子任务"
+        and last.result == "成功" then
+        if last.exp < 10 then
             config.jobs["种子任务"].active = false
             timer.add("zhongzi_cd", 1800, "config.jobs['种子任务'].active = true", "zhongzi_job", {Enable=true, OneShot=true})
         end
@@ -230,7 +234,9 @@ function zhongzi_job_p2()
 
     for _, room in ipairs(rooms) do
         local rc = go(room)
-        if rc ~= 0 then
+        if rc < 0 then
+            return rc
+        elseif rc ~= 0 then
             show("\n跳过房间 "..room, "red")
         else
             for _, obj in ipairs(env.current.objs or {}) do

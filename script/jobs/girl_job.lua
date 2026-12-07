@@ -81,8 +81,12 @@ function girl_job_return(rc)
     config.jobs["美女任务"].search_count = 0
     config.jobs["美女任务"].carry = false
     statistics_append("美女任务")
-    if automation.statistics.processing["美女任务"] == nil and set.last(automation.statistics).result == "成功" then
-        if set.last(automation.statistics).exp < 10 then
+    local last = set.last(automation.statistics)
+    if automation.statistics.processing["美女任务"] == nil
+        and last ~= nil
+        and last.name == "美女任务"
+        and last.result == "成功" then
+        if last.exp < 10 then
             config.jobs["美女任务"].active = false
             timer.add("girl_cd", 1800, "config.jobs['美女任务'].active = true", "girl_job", {Enable=true, OneShot=true})
         end

@@ -245,7 +245,9 @@ function yaofan_job_p2()
     local any_success = false
     for _, rid in ipairs(room_ids) do
         local rc = go(rid)
-        if rc == 0 then
+        if rc < 0 then
+            return rc
+        elseif rc == 0 then
             any_success = true
             for _, obj in ipairs(env.current.objs or {}) do
                 if string.find(obj, xianren_name) then
@@ -328,7 +330,9 @@ function yaofan_job_p2()
     local fanren_id
     for _, rid in ipairs(search_rooms) do
         local rc = go(rid)
-        if rc == 0 then
+        if rc < 0 then
+            return rc
+        elseif rc == 0 then
             for _, obj in ipairs(env.current.objs or {}) do
                 if string.find(obj, fanren_name) then
                     local id = extract_id_from_obj(obj, fanren_name)

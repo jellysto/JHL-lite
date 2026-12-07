@@ -573,7 +573,7 @@ function qu_exec(list, index)
         end
         for k,v in pairs(carryon.inventory) do
             if v.name == l[1] then
-                l = wait_line("cun "..k,
+                l = wait_line("cun 1 "..v.id,
                               30, {StopEval=true}, 10,
                               "^你将\\S+保存了起来。$")
                 if l == false then
@@ -694,8 +694,9 @@ function drop_stack(carry)
     elseif l[0] == "你正忙着呢。" or l[0] == "你现在正忙着呢。" then
         wait(0.1)
     else
-        var.drop.count = var.drop.count - math.min(var.drop.count, carry.count)
-        carry.count = carry.count - math.min(var.drop.count, carry.count)
+        local n = math.min(var.drop.count, carry.count)
+        var.drop.count = var.drop.count - n
+        carry.count = carry.count - n
     end
     return drop_stack(carry)
 end
@@ -1043,7 +1044,15 @@ function feed_drink_exec(num)
     local msg,rc = is_own(drinks[num])
     if msg == false then
         return feed_drink_exec(num+1)
-    elseif msg ~= true then
+    end
+    msg = nil
+    if carryon.inventory[drinks[num]] == nil then
+        local drink_name = (items[drinks[num]] or {}).name or string.split(drinks[num], ":")[1]
+        if set.has(containers, drink_name) == false then
+            msg = get_item_container_key(drinks[num])
+        end
+    end
+    if msg ~= nil then
         if env.current.name == "擂台下" then
             rc = one_step()
             if rc < 0 then
@@ -1053,7 +1062,7 @@ function feed_drink_exec(num)
                 return feed_drink_exec(num+1)
             end
         end
-        rc = get_from_container(drinks[num], msg)
+        rc = feed_from_container(drinks[num], msg)
         if rc < 0 then
             return -1
         end
@@ -1137,6 +1146,30 @@ function feed_eat()
     return feed_eat()
 end
 
+function feed_from_container(item, container)
+    message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
+            "函数［ feed_from_container ］参数：item = "..tostring(item)..", container = "..tostring(container))
+    local rc = get_from_container(item, container)
+    if rc ~= 0 then
+        return rc
+    end
+    if carryon.inventory[item] ~= nil then
+        return 0
+    end
+    local box = carryon.container[container]
+    if box == nil or box[item] == nil then
+        return 1
+    end
+    carryon.inventory[item] = table.copy(box[item])
+    carryon.inventory[item].count = 1
+    carryon.inventory[item].seq = { "1" }
+    box[item].count = box[item].count - 1
+    if box[item].count <= 0 then
+        box[item] = nil
+    end
+    return 0
+end
+
 function feed_eat_exec(num)
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ feed_eat_exec ］参数：num = "..tostring(num))
@@ -1146,7 +1179,12 @@ function feed_eat_exec(num)
     local msg,rc = is_own(foods[num])
     if msg == false then
         return feed_eat_exec(num+1)
-    elseif msg ~= true then
+    end
+    msg = nil
+    if carryon.inventory[foods[num]] == nil then
+        msg = get_item_container_key(foods[num])
+    end
+    if msg ~= nil then
         if env.current.name == "擂台下" then
             rc = one_step()
             if rc < 0 then
@@ -1156,7 +1194,7 @@ function feed_eat_exec(num)
                 return feed_eat_exec(num+1)
             end
         end
-        rc = get_from_container(foods[num], msg)
+        rc = feed_from_container(foods[num], msg)
         if rc < 0 then
             return -1
         end
@@ -1165,6 +1203,9 @@ function feed_eat_exec(num)
         end
     end
     local eat_item = feed_choose_eat(foods[num])
+    if eat_item == nil then
+        return feed_eat_exec(num+1)
+    end
     rc,msg = eat(eat_item)
     if rc < 0 then
         return -1
@@ -1185,6 +1226,9 @@ function feed_choose_eat(item)
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ feed_choose_eat ］参数：item = "..tostring(item))
     local eat_item = carryon.inventory[item]
+    if eat_item == nil then
+        return nil
+    end
     if set.last(eat_item.seq) ~= "1" then
         return eat_item.id.." "..set.last(eat_item.seq)
     else
@@ -1235,14 +1279,20 @@ function aquire_plan(item, count)
         show("未定义 "..item, "orange")
         return
     end
-    if #items[item].place == 0 then
+    if #(items[item].place or {}) == 0 then
         show("无法获得 "..item, "orange")
+        var.aquire.list[item] = nil
         return
     end
     var.aquire.place[item] = var.aquire.place[item] or set.copy(items[item].place)
-    var.aquire.get[item] = var.aquire.get[item] or set.copy(items[item].get)
+    var.aquire.get[item] = var.aquire.get[item] or set.copy(items[item].get or {})
     if #var.aquire.place[item] > 0 then
         local room_id,method = set.shift(var.aquire.place[item]),set.shift(var.aquire.get[item])
+        if method == nil then
+            show("未定义获取方式 "..item, "orange")
+            var.aquire.list[item] = nil
+            return
+        end
         if method == "get" then
             method = "get "..items[item].id
         end
@@ -1257,6 +1307,7 @@ function aquire_plan(item, count)
         end
     else
         show("无法获得 "..item, "orange")
+        var.aquire.list[item] = nil
     end
     return
 end

@@ -80,8 +80,12 @@ function duobao_job_return(rc)
     config.jobs["夺宝任务"].exclude = {}   -- 新增清空排除列表
     statistics_append("夺宝任务")
     map_adjust("门派接引", "启用", "过河", "大圣", "丐帮密道", "启用")
-    if automation.statistics.processing["夺宝任务"] == nil and set.last(automation.statistics).result == "成功" then
-        if set.last(automation.statistics).exp < 10 then
+    local last = set.last(automation.statistics)
+    if automation.statistics.processing["夺宝任务"] == nil
+        and last ~= nil
+        and last.name == "夺宝任务"
+        and last.result == "成功" then
+        if last.exp < 10 then
             config.jobs["夺宝任务"].active = false
             timer.add("duobao_cd", 1800, "config.jobs['夺宝任务'].active = true", "duobao_job", {Enable=true, OneShot=true})
         end
@@ -335,7 +339,6 @@ function duobao_job_p3()
     if rc ~= 0 then return rc end
 
     local l = wait_line("give baobei to zhaixing zi", 30, nil, nil,
-        "^你给摘星子一件宝贝。$|"..
         "^摘星子拍了拍你的肩膀，然后掏出一两黄金给你。”$|"..
         "^你正忙着呢。$|"..
         "^这里没有这个人。$|"..

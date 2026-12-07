@@ -94,7 +94,8 @@ tar xf Mudlet-<version>-linux-x64.AppImage.tar
 #### 机器人配置
 
 - 下载机器人（推荐最新版，历史版本按需选择）：
-  - [v2.3](https://github.com/jellysto/JHL/archive/refs/tags/v2.3.zip) —— 业务修复版，当前版本（摸金颜色采集移植 v1.0 color_line 模块 + pinyin 改为藏经阁任务内按需加载）
+  - [v2.4](https://github.com/jellysto/JHL/archive/refs/tags/v2.4.zip) —— 业务修复版，当前版本（全量业务审查集中修复 19 处：逻辑 Bug 5 + 防御性 5 + 低级 9）
+  - [v2.3](https://github.com/jellysto/JHL/archive/refs/tags/v2.3.zip) —— 业务修复版（摸金颜色采集移植 v1.0 color_line 模块 + pinyin 改为藏经阁任务内按需加载）
   - [v2.2](https://github.com/jellysto/JHL/archive/refs/tags/v2.2.zip) —— 业务修复版（含性能线 OptimizePerformance 业务层修复移植 + v1.0 剩余业务加固九项：防崩溃守卫/防死循环/寻路增强/背包快照回滚等）
   - [v2.1](https://github.com/jellysto/JHL/archive/refs/tags/v2.1.zip) —— 业务修复版（摸金识别增强 + stat 显示对齐）
   - [v2.0](https://github.com/jellysto/JHL/archive/refs/tags/v2.0.zip) —— 最初版
@@ -165,7 +166,64 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具
 
 ## 版本与修复记录
 
-本仓库默认分支为 **mudlet**，基于最初版代码（现 tag **v2.0**）逐条移植纯业务 bug 修复，不引入任何性能框架改动（触发引擎、路径/编译缓存、GC 调优、日志惰性化均保持最初版原样），以保持最初版的资源占用特性。当前版本 tag 为 **v2.2**（随最新提交更新）。性能优化版在 **OptimizePerformance** 分支（tag v1.0），冻结维护。console 缓冲按当前配置调整为 `setConsoleBufferSize(3000, 300)`。
+本仓库默认分支为 **mudlet**，基于最初版代码（现 tag **v2.0**）逐条移植纯业务 bug 修复，不引入任何性能框架改动（触发引擎、路径/编译缓存、GC 调优、日志惰性化均保持最初版原样），以保持最初版的资源占用特性。当前版本 tag 为 **v2.4**。性能优化版在 **OptimizePerformance** 分支（tag v1.0），冻结维护。console 缓冲按当前配置调整为 `setConsoleBufferSize(3000, 300)`。
+
+> 2026-12-07：v2.4 覆盖更新（八）—— 回退 `regex.match` 的闭包写法，修复 CPU 翻倍与内存水位上涨。
+- **`regex.match` 改回表构造器（1，性能回归）**：v2.4 把它改成了"每次调用创建 `pack` 闭包 + `for i = 2, n do mch[i-1] = select(i, ...) end` 逐个取变参"。实测 10 万次调用：单次分配 168 → 208 字节（+24%），200 万次耗时 1.5s → 3.0s（**翻倍**）。该函数在每行回显 × 每个触发器上都要走，3 个号同进程时表现为 CPU 压力上升、回显消费积压；且 Lua 5.1 的堆只增不还 OS，分配率升高直接抬高 RSS 水位（实机反馈 v2.3 挂数小时约 200MB，v2.4 数分钟即 240MB）。
+- **改法**：恢复 `local mch = { rex.match(text, "("..pattern..")") }` + `set.remove(mch, 1)`，保留 v2.4 新增的 `mch[0] == nil` 守卫。安全性依据：Mudlet 可选捕获组返回 `false` 而非 `nil`，`{...}` 不会产生 nil 洞，`#mch` 与 `set.remove` 可靠；捕获组映射（`mch[0]`=整行、`mch[1..]`=各组）与闭包版逐项一致。
+- **验证**：`verify_regex_match.lua` 19 项全过（从真实源码抽取函数执行：无匹配、无捕获组、正常捕获、`false` 组在首/中/末、空串捕获、与闭包版六种返回值逐项对照一致、单次分配与耗时均不高于闭包版）；全仓 58 个 lua 语法通过。
+- **嵩山任务 p3 改用 flyto（1）**：`songshan_job_p3` 原为 `map_adjust("丐帮密道", "关闭")` + `songshan_job_go_zuolengchan("walk")`。`go(dst, mode)` 的 mode 只有三支：`keep` 不动、`walk` 禁用门派接引/过河/丐帮密道、其余（含 `flyto`/nil）全部启用。原写法先手动关闭丐帮密道，再走 walk 分支又关一次，属重复且限制了通行方式。改为注释掉该行、mode 传 `flyto`，由 `go` 统一启用门派接引/过河/大圣/丐帮密道，与 `p1`（不传 mode，落 else 分支）行为一致。
+
+> 2026-12-06：v2.4 覆盖更新（七）—— 回滚（六）对 `kill_npc` / `hit_npc` 捕获组索引的误改。
+- **捕获组索引改回 `l[2]`（2，回归修复）**：（六）把 `kill_npc_list[l[2]]` / `hit_npc_list[l[2]]` 改成 `l[1]`，依据是"模式里只有一个内层捕获组"。实际上两个 `wait_line` 模式开头都有 `^(\S+)\s+- |`，`(\S+)` 才是内层组1（`l[1]`：房间行是房间名、拦截行是 false），NPC 组 `(虚(?:明|通))` / `((?:武将|官兵|明苦|明难))` 是内层组2（`l[2]`）。改成 `l[1]` 后拦截行 `hit_npc_list[false]` 恒为 nil，`hit` 命令回退到 path step 的解析值；`hit ming ku;hit ming nan;enter` 这类多目标路径按顺序解析会停在最后一个 `hit ming nan`，被明苦拦住时反而去打明难。恢复 `l[2]` 查表，保留 `~= nil` 守卫（查不到才保留 path 解析出的原命令）。
+- **验证**：`verify_l2.lua` 13 项全过（PCRE 实测捕获分布、房间行/拦截行的 `l[1]`/`l[2]` 取值、`l[1]` 查表落空、`l[2]` 命中、多目标路径纠正、NPC 组为 false 时保留原命令）。
+
+> 2026-12-06：v2.4 覆盖更新（六）—— 全仓 26 处 `~= false` 逐条审查，修复 2 处捕获组索引错位、加固 2 处。
+- **kill_npc / hit_npc 捕获组错位（2，重要）**：`events.lua` 里 `var.go.kill_npc.kill = kill_npc_list[l[2]]`、`var.go.hit_npc.hit = hit_npc_list[l[2]]` 用的是组3，而对应 `wait_line` 模式只有一个内层捕获组（`(虚(?:明|通))` / `((?:武将|官兵|明苦|明难))`），它落在 `l[1]`；`l[2]` 恒为 nil，`nil ~= false` 放行后把 `kill`/`hit` 命令清成 nil，下一行 `wait_line(nil, 180, ...)` 里 `run(nil)` 被 `string.is_empty` 拦下，静默空等 180 秒后返回 -1，整次任务白等 3 分钟失败。改为按 `l[1]` 查表并加 `~= nil` 判断（查不到就保留 1118 行从 path step 解析出的原命令）。
+- **phase 4 上岸判断加固（1）**：`go <方向>` 后的 `if l ~= false then` 补 `and l[1] ~= false`，命中"移动暂停"时不再误切 `phase = 3` 并 `run("start")`。
+- **regular_dir 判断修正（2）**：`locate.lua` 的 `get_room_id_by_roomsfrom` / `get_room_id_by_roomsto` 里 `i = regular_dir(i)` 后写的是 `if i ~= false`，但 `regular_dir` 只返回 nil（`link_dir[dir] == false` 的特殊命令如 `climb up`、`jump wall`）或字符串，判断恒真、特殊命令没被跳过。改为 `~= nil`。四个调用点传的 `dir` 都非 nil，此前无实际影响，属清理。
+- **其余 21 处确认正确**：捕获组未参与（`l[1]`/`l[2]` 为 false 时跳过）、`timer.is_exist`/`is_own` 的 true/false、`wait_line` 的表/false、`state.buff[v]` 的三态语义（nil 表示未知要吃药）均自洽；`ftb_job` 那处本来就是 `~= nil and ~= false` 全判。`== false` 的 460 处全是配置参数，无比较类用法。
+- **验证**：2 个改动文件 luac -p 通过、全仓 58 个 lua 全量语法通过；`verify_audit_fix.lua` 15 项全过（新旧写法对照：旧写法命中目标/拦截都清空 kill，新写法分别覆盖与保留；phase4 三种取值；locate 特殊命令计入与排除）。
+
+> 2026-12-06：v2.4 覆盖更新（五）—— 回滚上一轮对 `ftb_job_get_dest` 的误改。
+- **around 判断（1，回归修复）**：上一轮把 `around ~= false` 当成死判断改成 `~= nil and ~= ""`，但 Mudlet 的 `rex.match` 在可选捕获组未参与匹配时返回的是 **false** 而不是 nil（`ftb_job_wait_info` 的模式 `(?:（该处靠近(\S+)）|)` 就是可选分支）。false 会通过新判断进入 `string.split(false, "，")`，实机报 `bad argument #1 to 'find' (string expected, got boolean)`，斧头帮任务在"目的地多于一个且任务未给靠近地点"时直接被打断。改为 `type(around) == "string" and around ~= ""`，nil / false / 空串三种全部跳过，正常字符串路径行为不变。
+- **教训**：全仓 `~= false` 有 30 余处，这是 Mudlet 捕获组返回值的通用约定（未参与匹配即 false），不能按标准 Lua `string.match` 的 nil 语义判为死代码。
+- **验证**：`verify_ftb_around.lua` 11 项全过（复现 false 放行导致 split 抛错、nil/false/空串三种非法值全部拦下、字符串正常拆分、`{ string.split(...) }` 的嵌套结构保持不变——这层嵌套是给 `set.le` 做子集比较用的）。
+
+> 2026-12-06：v2.4 覆盖更新（四）—— 复查中确认的 2 处 v2.3 遗留空字段崩溃点修复。
+- **获取清单空 place（1）**：`aquire_plan` 直接 `#items[item].place`，而 93 条物品（宝物类武器、草药、矿物、货币，均为 `treasure = true`）没有 `place` 字段，一旦进入获取规划就是 "attempt to get length of a nil value" 打断协程。改为 `#(items[item].place or {})` 走"无法获得"分支并从清单剔除；同函数 `set.copy(items[item].get)` 一并加 `or {}` 兜底。
+- **价格空 price（1）**：`prepare_items` 估算开销时 `set.max(items[k].price)`，36 条物品无 `price` 字段，`table.copy(nil)` 内 `pairs(nil)` 直接报错。改为 `set.max(items[k].price or {})`，无价格按 0 计。
+- **验证**：2 个改动文件 luac -p 通过；`verify_guard.lua` 9 项全过（旧写法在 nil 字段上确实抛错、新写法三种物品形态——无字段/有字段/空表——均正确分类，混合清单的 money 计算不崩溃）。
+
+> 2026-12-06：v2.4 覆盖更新（三）—— 以 tag v2.3（长期稳定版）为基线复查 v2.3→v2.4 全部改动，修复 5 处改错/隐患。
+- **集合比较语义（1，重要）**：`set.le` 在 v2.4 被改成"两集合互含"（末尾 `#table.keys(s)+#s == 0`），而 v2.3 的 `>= 0` 实为恒真、语义是"a 包含于 b"（子集）。语义变化影响两个调用点：`locate.lua` 的 `get_room_id_by_around`（斧头帮目的地按"该处靠近"收窄几乎恒失败，退回第一个目的地）与 `action.lua` 的 `search_room`（"当前房间挪到队尾"失效，每次搜索多跑一遍当前房间）。恢复为循环后直接 `return true`。
+- **正则未匹配返回值（1，重要）**：`regex.match` 的 `pack` 只在实参个数为 0 时返回 nil；若 `rex.match` 返回单个 nil 则得到空表（truthy），使 `trigger.lua` 的 `global.regex == nil` 守卫失效、`search_room` 把每行都当命中、`hujia`/`was`/`zhian` 对 `string.lower(nil)` 报错。改为 `mch == nil or mch[0] == nil` 一律返回 nil，两种返回个数下都与 v2.3 等价，同时保留 nil 洞不错位的修复。
+- **重试溢出挂起（1）**：`wait_line_resume` 重试超过 50 次后只清状态不唤醒协程，任务会静默永久卡死（v2.3 是空转）。超限时若协程仍 suspended 则 `coroutine.resume(thread)` 唤醒，`wait_line` 按超时返回 false。
+- **手动描述无法覆盖（1）**：`admin.lua` 的 `add_yun_desc` 遇到同名触发器直接 `return`，导致 alias `addyun` 只能新增、改错描述得先删触发器。改为先 `trigger.delete` 再重新添加，正确与错误的描述都可以覆盖。
+- **复核后未改（2）**：`duobao_job_p3` 奖励行末尾的全角引号是游戏原始回显，按实际文字保留；`events.lua` 的 `knock_lou` 两条模式是 `wait_line` 的**顺序匹配多参数**（各自独立注册触发器），v2.4 补的 `|` 已让第二个模式的三条备选正确分开，第一个模式再加 `|` 会变成"空备选匹配任意行"，故不动。
+- **验证**：5 个改动文件 luac -p 全部通过；`verify_review.lua` 29 项全过（`set.le` 六种子集场景、`regex.match` 两种未匹配返回个数 + nil 洞对齐、`add_yun_desc` 覆盖与首次添加、`wait_line_resume` 超限唤醒与未超限续排、`qu_exec` 命令格式与 `deposit` 一致性）。
+
+> 2026-12-06：v2.4 覆盖更新（二）—— 业务主干（script/game、script/control）审查后修复 8 处。
+- **不可获取装备（1）**：`items.lua` 中 9 件无法正常采购/击杀获取的装备（破军服、军服、环状甲、板状甲、锁子甲、云龙铠甲、唐猊铠甲、高筒钢靴、《金蛇秘笈》）统一改为 `place = {}`、`price = {}`（与《紫霞秘笈》一致）；`aquire_plan` 补 `get` 未定义的 nil 守卫（原来 `set.shift({})` 取到 nil，会以 `table index is nil` 直接打断协程），并把无法获取的物品从待办清单剔除，不再让 `aquire` 恒返回 1 反复触发重置。
+- **容器内食物/饮品（2）**：`feed_eat_exec` / `feed_drink_exec` 里的 `elseif msg ~= true` 是死代码（`is_own` 只返回 true/false，永不返回容器名），容器里的食物永远取不出来。新增 `get_item_container_key()` 定位所在容器、`feed_from_container()` 取出并按 `take_drugs_exec` 的既有写法补记背包与扣减容器；`feed_choose_eat` 补 nil 守卫。
+- **回存命令（1）**：`qu_exec` 回存写成 `cun 名称:id`（如 `cun 黄金:gold`），不是游戏的命令格式，改为 `cun 1 "..v.id`（与 `deposit` 的 `cun <数量> <货币id>` 两参数形式一致），不再空等 30 秒后返回 -1。
+- **nil 比较（1）**：`prepare_items` 的 `jiudai_box.stage < 5` 中 `stage` 会被 `get_item_container` 置 nil（nil 与数字比较报错），改为 `(stage or 0)`。
+- **wield 状态隔离（1）**：`info.lua` 背包扫描的临时表由 `var.wield` 改名为 `var.wield_scan`，不再与 `fight.lua` 装备流程的同名全局共用（`wield_position` 遇到"你身上没有这样东西"会调 `run_i()` 触发扫描，把 `var.wield` 清成 nil 后回读 `var.wield.weapon` 崩溃）。
+- **调试残留（1）**：删除 `look_container` 里的 `if true then return -1 end`。
+- **复核后未改（2）**：`go()` 到当前所在房间实测返回 0（`get_path` cost=0，`wait_line` 等的是 `set 移动完成` 的回显而非空指令），不会 30 秒超时；`var.wield` 冲突在常规路径不触发（`get_carryon_summary`/`get_carryon_item_end` 等触发器只在 `id` 采集期间启用），按"不误改"原则仅做改名隔离。
+- **验证**：5 个改动文件 luac -p 全部通过；`verify_biz.lua` 26 项功能模拟全过（9 件装备字段、aquire_plan 不崩且剔除清单、容器定位/取出/记账三种情形、feed_choose_eat 守卫、stage nil 比较、wield 状态隔离）。
+
+> 2026-12-06：v2.4 覆盖更新 —— 任务层（script/jobs）逐文件审查后修复 12 处 + 夺宝交付分支清理。
+- **高优先级（3）**：`duobao_job_p3` 删除中间确认行 `^你给摘星子一件宝贝。$` 备选（给物品时先输出该行，命中后落进 else 分支被误判失败走放弃）；`mojin_online` 触发器回调不再直接调用 `mojin_job_p5()`（回调跑在 Mudlet 主线程，p5 内的 wait_line 直接返回 false，等于主线程改 active/挂冷却/写统计与仍卡在 p2 的协程互相覆盖），改为置 `config.jobs["摸金任务"].number_fail` 标志，由 p2 以 3 秒粒度轮询接管，总超时仍为 30 秒；`baohu_job_p2` 的 `net_retry` 由函数局部变量改为 `config.jobs["保护任务"].net_retry` 持久化（原每次超时递归重入都归零，MAX_RETRY 保护失效、网络持续超时无限重试），`baohu_clear_state` 一并清零。
+- **中优先级（5）**：14 个任务文件共 14 处 `set.last(automation.statistics).result` 改为 `local last` + `last ~= nil` + `last.name == 任务名` 守卫（`automation.statistics` 首次运行/整点归档时可为空数组，原写法索引 nil 直接抛错中断 job_return）；`regex.match` 改为 `mch[0] = select(1, ...)` 后顺序赋值，不再用 `set.remove` 移位（遇可选捕获组形成的 nil 洞时，`#mch` 停在洞前导致洞后捕获错位，`get_matches(4)` 取到 nil）；`ftb_job_get_dest` 的 `around ~= false` 死判断改为 `~= nil and ~= ""`（`get_matches(3)` 对应触发器可选组，不参与即为 nil，`string.split(nil, "，")` 直接崩）；5 处 `go()` 返回负数被当"跳过房间"吞掉，改为 `rc < 0` 直接上抛（was_job / weekjob_yaofan ×2 / xuncheng / zhongzi）；`zhian_job` 背负目标的内层 `while true` 加 10 轮上限，超限转 p5 放弃（原三次 get 全超时会永久循环）。
+- **低优先级（5）**：`xuncheng` / `xunshan` 删除重复的 `get_enemy_id` 二次调用（两次完全相同，第二次无意义）；`xuncheng_xuncha` 巡查超时改为返回 2，由 p2 统一调一次 p4（原 xuncha 内部已调 p4 返回 1，p2 又当"战斗失败"再调一次，双重 ask 放弃 + 双重算冷却）；`zhian_job` 7 处 message 里 `tostring(rc)` 的 rc 是未定义全局（日志恒为 nil），删除该参数段并修正 `follow_target` 误写为 lost_search 的函数名；`xunzhuang_job` 删除从未被读取的 `exclude` 死字段（初始化/重置共 3 处）；`longxiang_pozhang` 注册改用遍历查找替代 `config.jobs[2]` 下标比对，重复加载不再重复插入。
+- **验证**：20 个改动文件 luac -p 全部通过；regex nil 洞捕获不错位、baohu net_retry 连续超时 3 次收敛、longxiang 幂等注册（含已存在于其它位置）、空 statistics 守卫短路、mojin 失败标志 2 轮内跳出等功能模拟全部通过。无计数空转（kunlun/duoshou/girl/chujian 等）、hujia 模式串尾锚、girl_p2 超时读行、recover/fight 递归深度属设计需要，本轮未改。
+
+> 2026-12-06：v2.4 —— 全量业务级代码审查后集中修复 19 处。
+- **逻辑 Bug（5）**：`set.le` 恒真条件 `>= 0` 改 `== 0`（search_room 区域判定与相邻房校验恢复正确过滤）；`knock_lou` 失败模式串补 `|` 分隔（"吊篮正在运转过程中，请稍候。"可正常匹配进入重试）；`table.load` 加载失败返回 nil 而非崩溃（status.lua 缺失/损坏时 `or {}` 守卫真正生效）；`drop_stack` 先算 min 再分别扣减（carry.count 不再误用已减后的 drop.count）；`add_yun_desc` 已存在记录时警告后 return（不再继续覆盖保存）。
+- **防御性（5）**：`prepare_items_obtain` 备件链递归携带 visited 集防环；`hotel` 二次取款后铜钱索引加 nil 防护；`feima_job_get_dir` 递归返回 -1 时直接上抛（不再发出 "gan che to -1" 错误命令）；`feima_job_arrive` 裸等子线程改用 `feima_wait_thread_suspend(10)`；`skills_dazuo` 局部变量改名消除全局遮蔽并加 nil 守卫、空桩 `xue()` 删除、`lian_exec` 两处 `rc` 补 local。
+- **低级（9）**：`string.similar` 未完成死代码删除；`set.extend` 补返回值；`table.deepcopy` 加 seen 循环引用保护；`regex.match` 改用 `select("#", ...)` 打包保留 nil 捕获并删除死代码 `trigger_regex`；`wait_line_resume` 0s 重试链加 50 次上限；`timer.add` OneShot 分支支持 function send；`trigger.add` order 越界收敛到 100；`family_job_select_enemy` 敌方门派缺配置时 nil 兜底；`statistics_get_range` 统计日期缺失时跳过历史归档扫描（避免 1970 起约 50 万次 io.exists 慢循环）。
+- **验证**：15 个改动文件 luac -p 全部通过；set.le 判等/子集拒绝、set.extend 返回值、deepcopy 自环与互环、table.load 缺失文件返回 nil、nil 捕获保留等功能模拟全部通过。statistics 归档注释、recover/fight 递归深度、lian_exec "正忙着呢" 重试等属设计需要，本轮未改。
 
 > 2026-12-07：v2.3 —— 摸金颜色采集移植 v1.0 color_line 模块 + pinyin 按需加载。
 - **color_line 模块入库**：从 v1.0 移植 `script/base/color_line.lua`（纯 Lua：decho/ANSI 解析、锚点背景判定 `bits_original`、单白色字符提取 `white_char`）与 `client.lua` 的 `color_line_source()`（优先 `copy2decho`，失败退 `getCurrentLine()`），Mudlet 依赖收敛到 client 一处。

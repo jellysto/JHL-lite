@@ -93,8 +93,12 @@ function hujia_job_return(rc)
     config.jobs["胡家任务"].search_retry_count = 0
     config.jobs["胡家任务"].exclude = {}
     statistics_append("胡家任务")
-    if automation.statistics.processing["胡家任务"] == nil and set.last(automation.statistics).result == "成功" then
-        if set.last(automation.statistics).exp < 10 then
+    local last = set.last(automation.statistics)
+    if automation.statistics.processing["胡家任务"] == nil
+        and last ~= nil
+        and last.name == "胡家任务"
+        and last.result == "成功" then
+        if last.exp < 10 then
             config.jobs["胡家任务"].active = false
             timer.add("hujia_job_cd", 1800, "config.jobs['胡家任务'].active = true", "hujia_job_cd", {Enable=true, OneShot=true})
         end

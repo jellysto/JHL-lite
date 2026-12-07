@@ -40,6 +40,11 @@ function timer.add(...)
 
     if not options.OneShot then
         timers[name].id = tempTimer(seconds, send, true)
+    elseif type(send) == "function" then
+        timers[name].id = tempTimer(seconds, function()
+            send()
+            timer.delete(name)
+        end)
     else
         send = send.." timer.delete('"..name.."')"
         timers[name].id = tempTimer(seconds, send)

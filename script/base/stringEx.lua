@@ -10,7 +10,6 @@
   string.concat(...)            将若干个独立字符串连接成一个字符串
   string.toset(s)               将字符串 s 转换成集合
   string.totable(s)             将字符串 s 转换成表
-  string.similar(a, b)          计算字符串 a 和 b 的相似度，以字符串 a 作为参照基准，返回百分比 0 ~ 100
 --]]
 
 string = string or {}
@@ -83,73 +82,4 @@ function string.totable(s)
     else
         return false
     end
-end
-
-function string.similar(a, b)
-    if not a or not b or a == "" or b == "" then
-        return 0
-    end
-  --[[
-  a=123456789675
-  b=8612345789987
-    1 2 3 4 5 6 7 8 9 6 7 5
-  8               8
-  6           6       6
-  1 1
-  2   2
-  3     3
-  4       4
-  5         5             5
-  7             7
-  8               8
-  9                 9
-  9                 9
-  8               8
-  7                     7
-  如果相似 肯定有中间相对集中的 45度斜线 占据80% 的字数目吧
-  ]]
-  local L = string.len(a)
-  local H = string.len(b)
-  local maze = {}
-  for x = 0, L+1 do
-    if maze[x] == nil then maze[x] = {} end
-    for y = 0, H+1 do
-      if x == 0 or y == 0 or x == L+1 or y == L+1 then
-        maze[x][y] = 0 --边框设置0
-      else
-        local ix = string.sub(a,x,x)
-        local jy = string.sub(b,y,y)
-        if string.byte(ix) == string.byte(jy) then
-          maze[x][y] = 1
-        else
-          maze[x][y] = 0
-        end
-      end
-    end
-  end
-
-  -- 去除孤点
-  for x = 1, L do
-    for y = 1, H do
-      if maze[x][y] == 1 then
-        local count = 0
-        for i=x-1,x+1 do
-          for j=y-1,y+1 do
-            count = count + maze[i][j]
-          end
-          if count == 1 then
-            maze[x][y] = 0 -- 周围九宫格加起来才 1
-          end
-
-        end
-      end
-
-    end
-  end
-
-  local maze45 = {}
-  -- 计算45度斜线的字数
-  for i = 1, L do --长度
-
-  end
 end
