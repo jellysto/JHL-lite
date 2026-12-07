@@ -637,6 +637,9 @@ end
 function get_longxiang_status(progress, need)
     message("trace", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ get_longxiang_status ］参数：progress = "..tostring(progress)..", need = "..tostring(need))
+    if config.jobs["龙象破障"] == nil then
+        return
+    end
     profile.longxiang.progress = tonumber(progress)
     profile.longxiang.target = profile.longxiang.progress + tonumber(need)
     if profile.longxiang.level == nil then
@@ -685,6 +688,9 @@ end
 function get_longxiang_progress()
     message("trace", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ get_longxiang_progress ］")
+    if config.jobs["龙象破障"] == nil then
+        return
+    end
     profile.longxiang.progress = profile.longxiang.progress + 1
     if config.jobs["龙象破障"].phase ~= nil and config.jobs["龙象破障"].phase >= 2 then
         return
@@ -704,6 +710,9 @@ end
 function get_longxiang_pozhang()
     message("trace", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ get_longxiang_pozhang ］")
+    if config.jobs["龙象破障"] == nil then
+        return
+    end
     profile.longxiang.progress = (profile.longxiang.target or 0)
     trigger.delete("get_longxiang_progress")
     if config.jobs["龙象破障"].phase == nil or config.jobs["龙象破障"].phase < 2 then

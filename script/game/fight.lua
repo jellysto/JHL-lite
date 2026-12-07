@@ -228,7 +228,7 @@ function fight()  -- 0 成功， 1 未知， 2 失败， 3 普攻
                 run("jiali "..(config.fight[job].power or config.fight["通用"].power))
             end
         end
-        if state.nl <= profile.energy * 7 and state.energy > 1 then
+        if state.jl <= profile.energy * 7 and state.energy > 1 then
             run("jiajin 1")
         elseif state.jl > profile.energy * 7 and 
                (config.fight[job].energy or config.fight["通用"].energy) ~= 1 then

@@ -560,10 +560,6 @@ function hengshan_job_win()
     end
 end
 
-function hengshan_job_npc_esc(esc)
-    var.job.esc = get_desc_dir(esc)
-end
-
 config.jobs["恒山任务"].func = hengshan_job
 config.jobs["恒山任务"].efunc = enable_hengshan_job
 config.jobs["恒山任务"].dfunc = disable_hengshan_job
