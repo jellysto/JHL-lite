@@ -411,13 +411,20 @@ function songshan_job_discuss(room, npc)
     end
     local l = wait_line("discuss "..string.lower(npc[2]).." "..tostring(var.job.num[npc[1]]),
                         60, nil, nil,
-                        "^\\S+连连摇手，喝道：“你再说下去，没的污了我耳朵。”$|"..
+                        "^"..npc[1].."\\S*连连摇手，喝道：“你再说下去，没的污了我耳朵。”$|"..
+                        "^"..npc[1].."\\S*说道：“不知左盟主所为何事？”$|"..
                         "^你要和谁商讨有关并派之事？$|"..
                         "^什么\\?$")
     if l == false then
         return -1
     elseif l[0] == "你要和谁商讨有关并派之事？" then
         var.job.num[npc[1]] = var.job.num[npc[1]] - 1
+    elseif string.match(l[0], "不知左盟主所为何事") then
+        config.jobs["嵩山任务"].discuss = true
+        if wait_no_busy("halt") < 0 then
+            return -1
+        end
+        return songshan_job_arrest(room, npc)
     elseif l[0] == "什么?" then
         config.jobs["嵩山任务"].discuss = true
         return songshan_job_arrest(room, npc)
