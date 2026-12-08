@@ -11047,6 +11047,7 @@ return {
     },
     ['name'] = "钱庄",
     ['npcs'] = { "黄真", "huangzhen" },
+    ['tags'] = { "nojob" },
     ['zone'] = "扬州"
   },
 {

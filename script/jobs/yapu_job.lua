@@ -510,7 +510,7 @@ function yapu_job_p2()
             set.append(candidates, rid)
         end
         for _, rid in ipairs(target_rooms) do
-            for _, n in ipairs(get_room_id_by_range(4, rid)) do
+            for _, n in ipairs(get_room_id_by_tag("nojob", get_room_id_by_range(4, rid), "exclude")) do
                 if set.has(candidates, n) == false then
                     set.append(candidates, n)
                 end

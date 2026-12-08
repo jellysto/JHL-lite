@@ -314,7 +314,7 @@ function was_job_p2()
         config.jobs["万安寺任务"].phase = phase["任务护送"]
         return
     else   --邪派（赵一伤）
-        local rooms = get_room_id_by_range(3, config.jobs["万安寺任务"].dest)
+        local rooms = get_room_id_by_tag("nojob", get_room_id_by_range(3, config.jobs["万安寺任务"].dest), "exclude")
         local pattern = "^\\s*(?:\\S+ )*"..var.job.npc_name.."\\((.+)\\)$"
         for _, room in ipairs(rooms) do
             local rc = go(room)

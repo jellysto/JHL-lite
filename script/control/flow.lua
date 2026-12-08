@@ -810,7 +810,7 @@ function plan()
     end
     local trash = {}
     for k,v in pairs(carryon.inventory) do
-        if list[k] == nil then
+        if list[k] == nil and string.match(k, "的头:head$") == nil then
             if items[k] == nil or items[k].reserve ~= true then
                 trash[k] = v.count
             end

@@ -237,7 +237,7 @@ function hujia_job_p2()
 
         local rooms = {}
         for _, id in ipairs(dest) do
-            for _, room in ipairs(get_room_id_by_range(4, id)) do
+            for _, room in ipairs(get_room_id_by_tag("nojob", get_room_id_by_range(4, id), "exclude")) do
                 if not set.has(rooms, room) then set.append(rooms, room) end
             end
         end

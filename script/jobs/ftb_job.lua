@@ -417,10 +417,10 @@ function ftb_job_ask_npc(room, npc)
                         "^这里没有 .+ 这个人。$")
     if l == false then
         return -1
-    elseif l[0] == "你忙着呢，你等会儿在问话吧。" then
+    elseif string.match(l[0], "你忙着呢，你等会儿在问话吧。$") then
         run("halt")
         wait(0.2)
-    elseif l[0] == "对方正忙着呢，你等会儿在问话吧。" then
+    elseif string.match(l[0], "对方正忙着呢，你等会儿在问话吧。$") then
         set.append(config.jobs["斧头帮任务"].exclude, set.pop(npc)[1])
     elseif string.match(l[0], "这里没有") then
         var.job.refresh = true
@@ -428,7 +428,7 @@ function ftb_job_ask_npc(room, npc)
         config.jobs["斧头帮任务"].dest = set.union(set.compl(config.jobs["斧头帮任务"].dest, around), around)
         set.pop(npc)
     else
-        if l[1] ~= nil then
+        if type(l[1]) == "string" and l[1] ~= "" then
             set.last(npc)[1] = l[1]
         end
         l = wait_line(nil,
@@ -495,18 +495,18 @@ function ftb_job_kill_npc(room, npc)
         if wait_line("kill lingxu daozhang", 30, nil, nil, "^灵虚道长倒在地上，挣扎了几下就死了。$|^这里没有这个人。$") == false then
             return -1
         end
-    elseif l[0] == "你现在正忙着呢。" then
+    elseif string.match(l[0], "你现在正忙着呢。$") then
         wait(0.1)
-    elseif l[0] == "这里没有这个人。" then
+    elseif string.match(l[0], "这里没有这个人。$") then
         local around = get_room_id_by_tag("nojob", get_room_id_around(), "exclude")
         config.jobs["斧头帮任务"].dest = set.union(set.compl(config.jobs["斧头帮任务"].dest, around), around)
         return
-    elseif l[0] == "这里不准战斗。" or l[0] == "你来这是来打麻将而不是打架。" then
+    elseif string.match(l[0], "这里不准战斗。$") or string.match(l[0], "你来这是来打麻将而不是打架。$") then
         local rc = ftb_job_drive_npc(npc)
         timer.delete("ftb_job_timeout")
         return rc
     else
-        if l[1] ~= nil then
+        if type(l[1]) == "string" and l[1] ~= "" then
             npc[1] = l[1]
         end
         if profile.family == "万兽山庄" then
@@ -550,7 +550,7 @@ function ftb_job_drive_npc(npc)
                         "^这里没有 .+ 这个人。$")
     if l == false then
         return -1
-    elseif l[0] == "你忙着呢，你等会儿在问话吧。" then
+    elseif string.match(l[0], "你忙着呢，你等会儿在问话吧。$") then
         local rc = wait_no_busy("halt")
         if rc < 0 then
             return -1
@@ -558,7 +558,7 @@ function ftb_job_drive_npc(npc)
             return 1
         end
         return ftb_job_drive_npc(npc)
-    elseif l[0] == "对方正忙着呢，你等会儿在问话吧。" then
+    elseif string.match(l[0], "对方正忙着呢，你等会儿在问话吧。$") then
         wait(1)
         return ftb_job_drive_npc(npc)
     elseif string.match(l[0], "这里没有") then
@@ -566,7 +566,7 @@ function ftb_job_drive_npc(npc)
         config.jobs["斧头帮任务"].dest = set.union(set.compl(config.jobs["斧头帮任务"].dest, around), around)
         return
     end
-    if l[1] ~= nil then
+    if type(l[1]) == "string" and l[1] ~= "" then
         npc[1] = l[1]
     end
     l = wait_line(nil,

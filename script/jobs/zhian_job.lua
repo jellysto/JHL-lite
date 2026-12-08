@@ -331,7 +331,7 @@ function lost_search(id)
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline, "函数［ lost_search ］")
 
     local lost_room = id
-    local rooms = get_room_id_by_range(2, lost_room)
+    local rooms = get_room_id_by_tag("nojob", get_room_id_by_range(2, lost_room), "exclude")
     for _, room in ipairs(rooms) do
         local rc = go_room(room)
         if rc ~= 0 then

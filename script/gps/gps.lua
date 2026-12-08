@@ -633,15 +633,10 @@ function parse(dst)
     elseif type(dst) == "number" or string.find(dst, "^%d+$") then
         return {tonumber(dst)}
     else
-        -- 1. 优先按原名精确匹配（完全保留原行为）
         local parse_result = get_room_id_by_name(dst)
-        
-        -- 2. 若原名未找到，再尝试区域前缀剥离（此处增加排序）
         if #parse_result == 0 then
-            -- 获取区域键并按长度降序排序，确保 "长安城" 优先于 "长安"
             local zone_keys = table.keys(map_attr.zone)
             table.sort(zone_keys, function(a, b) return #a > #b end)
-            
             for _, v in ipairs(zone_keys) do
                 if string.match(dst, "^"..v) then
                     local name = string.gsub(dst, v, "", 1)
@@ -655,13 +650,11 @@ function parse(dst)
                         parse_result = get_room_id_by_zones({zone}, parse_result)
                     end
                     if #parse_result > 0 then
-                        break  -- 找到结果后停止
+                        break
                     end
                 end
             end
         end
-        
-        -- 3. 若仍无结果，继续尝试 NPC、Tag、物品匹配（原有后续逻辑）
         if #parse_result == 0 then
             parse_result = get_room_id_by_npc(dst)
             if #parse_result == 0 then
@@ -671,7 +664,6 @@ function parse(dst)
                 end
             end
         end
-        
         return parse_result
     end
 end

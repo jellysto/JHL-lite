@@ -10,6 +10,9 @@ if #triggers.fire == 0 then
 end
 
 function trigger_process(text)
+    if text == "0" or string.match(text, "^0[^0-9]") ~= nil then
+        text = string.sub(text, 2)
+    end
     while #global.buffer >= 100 do
         set.remove(global.buffer, 1)
     end
@@ -42,9 +45,24 @@ function trigger_process_exec(name)
     end
 
     if triggers[name].options.Multi == true then
-        global.regex = regex.match(set.concat(get_lines(-triggers[name].multilines), "\n"), triggers[name].pattern)
+        local lines = get_lines(-triggers[name].multilines)
+        global.regex = regex.match(set.concat(lines, "\n"), triggers[name].pattern)
+        if global.regex == nil then
+            local stripped = {}
+            for _,v in ipairs(lines) do
+                if string.sub(v, 1, 1) == "0" then
+                    v = string.sub(v, 2)
+                end
+                set.append(stripped, v)
+            end
+            global.regex = regex.match(set.concat(stripped, "\n"), triggers[name].pattern)
+        end
     else
-        global.regex = regex.match(get_lines(-1)[1], triggers[name].pattern)
+        local line = get_lines(-1)[1]
+        global.regex = regex.match(line, triggers[name].pattern)
+        if global.regex == nil and string.sub(line, 1, 1) == "0" then
+            global.regex = regex.match(string.sub(line, 2), triggers[name].pattern)
+        end
     end
     if global.regex == nil then
         return false

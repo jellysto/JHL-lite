@@ -204,7 +204,7 @@ function lingjiu_job_p2()
     map_adjust("门派接引", "禁用", "过河", "大圣", "丐帮密道", "禁用")
     local rooms = {}
     for _, center in ipairs(center_rooms) do
-        local range = get_room_id_by_range(4, center)
+        local range = get_room_id_by_tag("nojob", get_room_id_by_range(4, center), "exclude")
         if range then
             for _, r in ipairs(range) do
                 if not set.has(rooms, r) then

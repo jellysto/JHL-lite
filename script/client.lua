@@ -72,7 +72,7 @@ end
 local reset_modules = {
     "alias", "trigger", "timer", "client", "common", "config",
     "gps", "info", "action", "general", "recover", "fight",
-    "items", "skills", "admin", "statistics", "pinyin", "flow"
+    "items", "skills", "admin", "statistics", "flow"
 }
 
 function soft_reset()
@@ -150,14 +150,6 @@ end
 
 function simulate(msg)
     return feedTriggers(msg.."\n")
-end
-
-function color_line_source()
-    if type(copy2decho) == "function" then
-        local ok, ret = pcall(copy2decho)
-        if ok and type(ret) == "string" then return ret end
-    end
-    return getCurrentLine()
 end
 
 function send_cmd(...)

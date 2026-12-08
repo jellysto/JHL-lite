@@ -640,6 +640,9 @@ function walk_ice()
     elseif var.go.pause ~= nil then
         return 1,"移动暂停"
     elseif l[0] == "松花江化冻了，你喊(yell)条船过江吧。" then
+        if var.go.path[3036].next == nil then
+            return -1
+        end
         if calibration["过河"][1] == "大圣" then
             var.go.path[var.go.path[3036].last].next = var.go.path[3036].next
             if var.go.path[3036].next ~= nil then
@@ -659,6 +662,9 @@ function walk_ice()
         end
     end
     env.current.id = {3036}
+    if var.go.path[3036].next == nil then
+        return 0
+    end
     l = wait_line(var.go.path[var.go.path[3036].next].step,
                   30, {StopEval=true}, 20,
                   "^(?:船厂|大门坎子) - |"..

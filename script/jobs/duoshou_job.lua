@@ -196,7 +196,7 @@ function duoshou_job_p2()
 
     local rooms = {}
     for _, center in ipairs(center_rooms) do
-        local range = get_room_id_by_range(4, center)
+        local range = get_room_id_by_tag("nojob", get_room_id_by_range(4, center), "exclude")
         if range then
             for _, r in ipairs(range) do
                 if not set.has(rooms, r) then

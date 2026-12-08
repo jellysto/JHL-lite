@@ -371,7 +371,7 @@ function hengshan_job_ask_npc(room, npc)
         var.job.num = {}
         var.job.num[set.last(npc)[1]] = num
         return hengshan_job_rescue_npc(room, set.last(npc))
-    elseif l[0] == "你忙着呢，你等会儿在问话吧。" then
+    elseif string.match(l[0], "你忙着呢，你等会儿在问话吧。$") then
         if wait_no_busy("halt") < 0 then
             return -1
         end
@@ -473,12 +473,12 @@ function hengshan_job_order_npc(room, npc)
         else
             var.job.num[npc[1]] = var.job.num[npc[1]] + var.job.delta
         end
-    elseif l[0] == "你忙着呢，你等会儿在问话吧。" then
+    elseif string.match(l[0], "你忙着呢，你等会儿在问话吧。$") then
         if wait_no_busy("halt") < 0 then
             return -1
         end
     else
-        if l[0] ~= "对方正忙着呢，你等会儿在问话吧。" then
+        if string.match(l[0], "对方正忙着呢，你等会儿在问话吧。$") == nil then
             var.job.delta = -1 -- heal
         end
         var.job.num[npc[1]] = var.job.num[npc[1]] + var.job.delta
@@ -505,13 +505,13 @@ function hengshan_job_next_info(room, npc)
                                                                                                                       "^这里没有 .+ 这个人。$")
     if l == false then
         return -1
-    elseif l[0] == "你忙着呢，你等会儿在问话吧。" then
+    elseif string.match(l[0], "你忙着呢，你等会儿在问话吧。$") then
         if wait_no_busy("halt") < 0 then
             return -1
         end
-    elseif l[0] == "对方正忙着呢，你等会儿在问话吧。" then
+    elseif string.match(l[0], "对方正忙着呢，你等会儿在问话吧。$") then
         wait(0.1) -- heal
-    elseif l[1] ~= nil then
+    elseif type(l[1]) == "string" and l[1] ~= "" then
         var.job.npc = {}
         return
     else
