@@ -94,7 +94,8 @@ tar xf Mudlet-<version>-linux-x64.AppImage.tar
 #### 机器人配置
 
 - 下载机器人（精简版：不含摸金、藏经阁、要犯三任务，推荐最新版，历史版本按需选择）：
-  - [v2.6](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.6.zip) —— 精简版，当前版本（同步 v2.6：新增日月神教平叛任务）
+  - [v2.6.1](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.6.1.zip) —— 精简版，当前版本（同步 v2.6.1：钱庄标记 nojob，任务搜索范围统一排除特殊房间）
+  - [v2.6](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.6.zip) —— 精简版（同步 v2.6：新增日月神教平叛任务）
   - [v2.5.2](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.5.2.zip) —— 精简版（同步 v2.5.2：嵩山任务抓捕时机优化）
   - [v2.5.1](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.5.1.zip) —— 精简版（同步 v2.5.1：稳定性修复）
   - [v2.5](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.5.zip) —— 精简版（同步 v2.5：嵩山任务优化）
