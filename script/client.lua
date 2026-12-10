@@ -112,6 +112,7 @@ function soft_reset()
         end
     end
     package.loaded["longxiang_pozhang"] = nil
+    package.loaded["dulong_job"] = nil
 
     local ok, err = pcall(function()
         local chunk = loadfile(get_script_path().."main.lua")

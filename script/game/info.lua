@@ -117,8 +117,8 @@ trigger.add("get_room_exits", "get_room_exits(get_matches(1))", "信息采集", 
                                                                                              "^\\s+这里没有任何明显的出路。$")
 trigger.add("get_room_end", "get_room_end()", "信息采集", {Enable=false}, 3, "^> $")
 trigger.add("get_room_desc", "get_room_desc(get_matches(1))", "信息采集", {Enable=false}, 4, "^\\s*(.+)\\s*$")
-trigger.add("get_room_name", "get_room_name(get_matches(1))", "信息采集", {Enable=true}, 5, "^(?:0|)(\\S+)\\s+- $")
-trigger.add("get_room_abst", "get_room_abst(get_matches(1), get_matches(2))", "信息采集", {Enable=true}, 5, "^(?:0|)(\\S+)\\s+- ([、a-z0-9]+)$")
+trigger.add("get_room_name", "get_room_name(get_matches(1))", "信息采集", {Enable=true}, 5, "^(\\S+)\\s+- $")
+trigger.add("get_room_abst", "get_room_abst(get_matches(1), get_matches(2))", "信息采集", {Enable=true}, 5, "^(\\S+)\\s+- ([、a-z0-9]+)$")
 trigger.add("mud_time", "env.mud_time = {get_matches(1), get_matches(2), get_matches(3), get_matches(4), get_matches(5)}", "信息采集", {Enable=true}, 5, "^现在泥潭时间是(\\S+)年(\\S+)月(\\S+)日(\\S+)时(\\S+)。$")
 trigger.add("war_start", "map_adjust('南阳城', '关闭')", "信息采集", {Enable=true}, 5, "^【闲聊】太守\\(Tai shou\\)：蒙古大军即将入境，多亏\\S+几位江湖豪杰愿为我大宋效力抵抗蒙古。在下先行谢过。$")
 trigger.add("war_end", "map_adjust('南阳城', '开放')", "信息采集", {Enable=true}, 5, "^【闲聊】诏示天下：蒙古元帅被已被\\S+消灭，蒙古鞑子撤退啦！$|^【谣言】某人：蒙古大军攻陷了南阳！$")
@@ -166,7 +166,7 @@ trigger.add("get_profile_l6", "get_profile_l6(get_matches(1), get_matches(2), ge
 trigger.add("get_profile_l7", "get_profile_l7(get_matches(1))", "信息采集", {Enable=true}, 5, "^│\\s+在线时间：(\\S*)(?:整|多|钟|秒|钟多)\\s+│$")
 trigger.add("get_profile_l8", "get_profile_l8(get_matches(1), get_matches(2), get_matches(3))", "信息采集", {Enable=true}, 5, "^│(\\S+)：(\\d+)\\s*(?:|经验(?:增加|减少)：([-\\d]+))\\s+│$")
 trigger.add("get_profile_l9", "get_profile_l9(get_matches(1), get_matches(2), get_matches(3))", "信息采集", {Enable=true}, 5, "^│格斗经验：([,\\d]+)\\s+等级限制：\\s*(\\d+)\\s+\\(\\+差\\s*(\\d+)\\s*\\)\\s*│$")
-trigger.add("get_profile_l10", "get_profile_l10(get_matches(1), get_matches(2), get_matches(3))", "信息采集", {Enable=true}, 5, "^│江湖贡献：(\\d+)\\s+江湖潜力：\\s*(\\d+)\\s+\\(\\+存\\s*([.\\d]+)\\s*(?:|万|亿)\\s*\\)\\s*│$")
+trigger.add("get_profile_l10", "get_profile_l10(get_matches(1), get_matches(2), get_matches(3), get_matches(4))", "信息采集", {Enable=true}, 5, "^│江湖贡献：(\\d+)\\s+江湖潜力：\\s*(\\d+)\\s+\\(\\+存\\s*([.\\d]+)\\s*(万|亿)?\\s*\\)\\s*│$")
 trigger.add("get_profile_l11", "get_profile_l11(get_matches(1), get_matches(2))", "信息采集", {Enable=true}, 5, "^│江湖伴侣：(\\S+)\\s+含恨入土：\\s+(\\d+)\\s+\\(\\+真\\s+\\d+\\s*\\)\\s*│$")
 trigger.add("get_profile_l12", "get_profile_l12(get_matches(1), get_matches(2))", "信息采集", {Enable=true}, 5, "^│江湖门派：(\\S+)\\s+手下冤魂：\\s+(\\d+)\\s+\\(\\+敌\\s+\\d+\\s*\\)\\s*│$")
 trigger.add("get_profile_l13", "get_profile_l13(get_matches(1))", "信息采集", {Enable=true}, 5, "^│授业师父：(\\S+)\\s+前生仇敌：(?:已经遗忘|\\S+\\([ \\w]+\\))\\s*│$")
@@ -575,12 +575,21 @@ function get_profile_l9(exp, level, expgap)
     profile.expgap = tonumber(expgap)
 end
 
-function get_profile_l10(contribute, pot, spot)
+function get_profile_l10(contribute, pot, spot, unit)
     message("trace", debug.getinfo(1).source, debug.getinfo(1).currentline,
-            "函数［ get_profile_l10 ］参数：contribute = "..tostring(contribute)..", pot = "..tostring(pot)..", spot = "..tostring(spot))
+            "函数［ get_profile_l10 ］参数：contribute = "..tostring(contribute)..", pot = "..tostring(pot)..", spot = "..tostring(spot)..", unit = "..tostring(unit))
     profile.contribute = tonumber(contribute)
     state.pot = tonumber(pot)
-    profile.pot = chs2num(spot)
+    -- 储存潜能带「万/亿」单位且可能为小数，chs2num 无法解析小数点（会返回 0），此处专门处理
+    local n = tonumber(spot)
+    if n == nil then
+        n = chs2num(spot) or 0
+    elseif unit == "万" then
+        n = n * 10000
+    elseif unit == "亿" then
+        n = n * 100000000
+    end
+    profile.pot = n
 end
 
 function get_profile_l11(spouse, death)

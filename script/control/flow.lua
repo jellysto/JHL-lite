@@ -331,6 +331,9 @@ function start()
     if config.jobs["龙象破障"] then
         config.jobs["龙象破障"].active = false
     end
+    if config.jobs["毒龙任务"] then
+        config.jobs["毒龙任务"].active = false
+    end
     var.job = nil
     minimal_resources()
     automation.thread = automation.thread or coroutine.running()
@@ -365,6 +368,14 @@ function start()
     elseif config.jobs["龙象破障"] ~= nil then
         config.jobs["龙象破障"] = nil
         table.delete(config.jobs, "龙象破障")
+    end
+    local dulong_dafa = ((skills or {}).special or {})["dulong-dafa"]
+    local dulong_pot = tonumber(profile.pot) or 0
+    if dulong_dafa ~= nil and dulong_dafa.level ~= nil and dulong_dafa.level >= 120 and dulong_pot > 100000 then
+        require "dulong_job"
+    elseif config.jobs["毒龙任务"] ~= nil then
+        config.jobs["毒龙任务"] = nil
+        table.delete(config.jobs, "毒龙任务")
     end
     run("halt")
     if env.current and env.current.name == "鬼门关" then
