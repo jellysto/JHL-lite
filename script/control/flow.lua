@@ -485,7 +485,7 @@ function flow_prepare_job()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ flow_prepare_job ］")
     automation.phase = global.phase["准备"]
-    if not automation.last_arm_check or time.epoch() - automation.last_arm_check >= 60 then
+    if not automation.last_arm_check or time.epoch() - automation.last_arm_check >= 60 * 1000 then
         automation.last_arm_check = time.epoch()
         if check_arm() < 0 then
             return -1

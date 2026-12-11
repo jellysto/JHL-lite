@@ -94,7 +94,8 @@ tar xf Mudlet-<version>-linux-x64.AppImage.tar
 #### 机器人配置
 
 - 下载机器人（精简版：不含摸金、藏经阁、要犯三任务，推荐最新版，历史版本按需选择）：
-  - [v2.7.1](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.7.1.zip) —— 精简版，当前版本（同步 v2.7.1：修复房间物品采集模式，多段名称 NPC 不再漏采）
+  - [v2.7.2](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.7.2.zip) —— 精简版，当前版本（同步 v2.7.2：修复臂力检查间隔单位错误，不再每轮多打 score）
+  - [v2.7.1](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.7.1.zip) —— 精简版（同步 v2.7.1：修复房间物品采集模式，多段名称 NPC 不再漏采）
   - [v2.7.0](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.7.0.zip) —— 精简版（同步 v2.7.0：新增毒龙任务）
   - [v2.6.1](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.6.1.zip) —— 精简版（同步 v2.6.1：钱庄标记 nojob，任务搜索范围统一排除特殊房间）
   - [v2.6.0](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.6.0.zip) —— 精简版（同步 v2.6.0：新增日月神教平叛任务）
@@ -169,7 +170,15 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具
 
 ## 版本与修复记录
 
-本仓库默认分支为 **mudlet**，基于最初版代码（现 tag **v2.0.0**）逐条移植纯业务 bug 修复，不引入任何性能框架改动（触发引擎、路径/编译缓存、GC 调优、日志惰性化均保持最初版原样），以保持最初版的资源占用特性。当前版本 tag 为 **v2.7.1**。性能优化版在 **OptimizePerformance** 分支（tag v1.0.0），冻结维护。console 缓冲按当前配置调整为 `setConsoleBufferSize(3000, 300)`。
+本仓库默认分支为 **mudlet**，基于最初版代码（现 tag **v2.0.0**）逐条移植纯业务 bug 修复，不引入任何性能框架改动（触发引擎、路径/编译缓存、GC 调优、日志惰性化均保持最初版原样），以保持最初版的资源占用特性。当前版本 tag 为 **v2.7.2**。性能优化版在 **OptimizePerformance** 分支（tag v1.0.0），冻结维护。console 缓冲按当前配置调整为 `setConsoleBufferSize(3000, 300)`。
+
+> 2026-12-11
+- **修复房间物品采集**：get_room_objs 触发模式放宽带英文括号条目的名称/英文段数上限，三段中文（如「倾城美女 灵鹫宫少宫主 公冶珞(Gongye luo)」）及以上 NPC 不再漏采；无括号的描述行与出口行匹配行为保持不变。
+- **美女任务搜索方式统一**：遍历找美女改为与其他任务一致——到房间后从 env.current.objs（get_room_objs 采集结果）用名字括号匹配取英文 ID，不再用 id here 逐行解析。
+- **stat 任务排序**：统计概览的任务顺序改为按 config.jobs 中的定义顺序排列（原先按本时段首次完成顺序），配置中已移除但仍有记录的任务追加到末尾。
+- **皮帽获取方式**：万兽山庄皮帽改为到达地点（2731）即自动获得，不再发送 ask guan jia about 皮帽；aquire 新增 arrive 获取方式，到房间后直接刷新背包确认持有。
+- **臂力检查间隔修复**：flow_prepare_job 中 last_arm_check 判定间隔原写成 60（毫秒），而 time.epoch() 单位为毫秒，导致每轮任务准备都重复检查臂力、多打一次 score；改为 60 * 1000（60 秒）恢复预期频率。
+- **黑木令获取超时**：aquire_other 的等待回显模式补齐「贾布从身上拿出一块黑木令交给你。」（原只有天鹰令/铁焰令），背包缺黑木令触发实际获取时不再 30 秒超时被当成失败、一路冒泡触发脚本自动重置。
 
 > 2026-12-10
 1. 毒龙任务九阳散功（`exert sangong`）回显「你没有运用九阳神功。」时视同散功成功、任务继续，不再等待超时重置。
