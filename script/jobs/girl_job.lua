@@ -225,39 +225,22 @@ function girl_job_p2()
     if #rooms == 0 then rooms = center_rooms end
 
     local found = false
+    local pattern = npc_name .. "%((.+)%)"
     for _, room in ipairs(rooms) do
         local rc = go(room)
         if rc ~= 0 then
             show("\n跳过房间 "..room, "red")
         else
-            send_cmd("id here")
-            local l = nil
-            -- 匹配格式：颜瑰巾               = yan guijin, yan
-            local pattern = "^%s*" .. npc_name .. "%s*=%s*(.-)%s*,"
-            while true do
-                local raw = wait_line(nil, 0.5, nil, nil, ".*")
-                if raw then
-                    local line = raw[0] or raw
-                    if type(line) ~= "string" then line = tostring(line) end
-                    local id = string.match(line, pattern)
-                    if id then
-                        l = { [0] = line, [1] = npc_name, [2] = id }
-                        break
-                    end
-                else
+            for _, obj in ipairs(env.current.objs or {}) do
+                local id = string.match(obj, pattern)
+                if id then
+                    config.jobs["美女任务"].npc_id = string.lower(id)
+                    show("\n找到目标 " .. npc_name .. " ID: " .. config.jobs["美女任务"].npc_id, "green")
+                    found = true
                     break
                 end
             end
-
-            if l then
-                local id = l[2]
-                config.jobs["美女任务"].npc_id = string.lower(id)
-                show("\n找到目标 " .. npc_name .. " ID: " .. config.jobs["美女任务"].npc_id, "green")
-                found = true
-                break
-            else
-                show("\n当前房间未找到目标对象（id here 无匹配）", "yellow")
-            end
+            if found then break end
         end
     end
 

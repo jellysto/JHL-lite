@@ -94,16 +94,22 @@ function statistics_summary(list)
     local font_color,back_color = "yellow","dimgray"
     local span = list.end_time - list.begin_time
     local summary = { total = {exp = 0, pot = 0, elapsed = 0} }
+    local recorded = {}
+    for _,i in ipairs(list) do
+        if i.name ~= nil then recorded[i.name] = true end
+    end
+    -- 按 config.jobs 中任务的定义顺序排列：有统计记录的任务 + 已启用的空任务
+    for _,v in ipairs(config.jobs) do
+        if summary[v] == nil and (recorded[v] or (config.jobs[v] and config.jobs[v].enable == true)) then
+            set.append(summary, { name = v, exp = 0, pot = 0, elapsed = 0, success = 0, fail = 0 })
+            summary[v] = set.last(summary)
+        end
+    end
+    -- config.jobs 中已移除但本时段仍有记录的任务追加到末尾，避免统计丢失
     for _,i in ipairs(list) do
         if i.name ~= nil and summary[i.name] == nil then
             set.append(summary, { name = i.name, exp = 0, pot = 0, elapsed = 0, success = 0, fail = 0 })
             summary[i.name] = set.last(summary)
-        end
-    end
-    for _,v in ipairs(config.jobs) do
-        if config.jobs[v] and config.jobs[v].enable == true and summary[v] == nil then
-            set.append(summary, { name = v, exp = 0, pot = 0, elapsed = 0, success = 0, fail = 0 })
-            summary[v] = set.last(summary)
         end
     end
     for _,i in ipairs(list) do

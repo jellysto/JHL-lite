@@ -112,7 +112,7 @@ trigger.add("invalid_fu_renshenguo", "invalid_fu_renshenguo()", "状态记录", 
 trigger.add("invalid_fu_xuelian", "invalid_fu_xuelian()", "状态记录", {Enable=true}, 2, "^你吃下一支雪莲，(?:一股秋菊似的幽香沁入心肺，顿觉神清气爽。|只觉得头重脚轻，摇摇欲倒，原来服食太急太多，药效适得其反！)$")
 
 -- 信息采集
-trigger.add("get_room_objs", "get_room_objs(get_matches(1))", "信息采集", {Enable=false}, 3, "^  ((?:\\S+ \\S+|\\S+)(?:\\((?:\\w+ \\w+|\\w+)\\)|))(?:| <\\S+>)$")
+trigger.add("get_room_objs", "get_room_objs(get_matches(1))", "信息采集", {Enable=false}, 3, "^  ((?:\\S+ )*\\S+\\((?:\\w+ )*\\w+\\)|(?:\\S+ \\S+|\\S+))(?:| <\\S+>)$")
 trigger.add("get_room_exits", "get_room_exits(get_matches(1))", "信息采集", {Enable=true}, 3, "^\\s+这里(?:明显|唯一)的出口是 (.*)。$|"..
                                                                                              "^\\s+这里没有任何明显的出路。$")
 trigger.add("get_room_end", "get_room_end()", "信息采集", {Enable=false}, 3, "^> $")

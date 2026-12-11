@@ -1347,7 +1347,9 @@ function aquire_exec(list)
             end
         end
         for x,y in pairs(var.aquire.plan[v]) do
-            if string.match(x, "kill ") then
+            if x == "arrive" then
+                rc = aquire_arrive(y)
+            elseif string.match(x, "kill ") then
                 rc = aquire_kill(x, y)
             else
                 rc = aquire_other(x, y)
@@ -1401,6 +1403,17 @@ function aquire_qu(list)
         else
             var.aquire.list = table.minus(var.aquire.list, list)
         end
+    end
+    var.aquire.refresh = true
+    return
+end
+
+function aquire_arrive(list)
+    message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
+            "函数［ aquire_arrive ］参数：list = "..table.tostring(list))
+    -- 到达指定地点即自动获得：无需发送命令，物品视为已获取，并刷新背包以更新持有状态
+    for k,v in pairs(list) do
+        var.aquire.list[k] = nil
     end
     var.aquire.refresh = true
     return
