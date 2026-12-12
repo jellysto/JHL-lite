@@ -286,7 +286,9 @@ function songshan_job_exec()
         if env.current.id[1] ~= k then
             rc = go(k)
             if rc < 0 then
-                return -1
+                -- 单个 NPC 房间不可达，跳过该房间，避免 -1 冒泡触发全局 reset
+                show("\n房间 "..tostring(k).." 不可达，跳过", "yellow")
+                rc = 1
             end
         end
         if (rc or 0) == 0 then

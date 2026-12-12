@@ -32,6 +32,16 @@ local phase = {
     ["任务放弃"] = 4,
 }
 
+-- 冷却计时器处理
+if automation.timer["feima_job_cd"] ~= nil then
+    config.jobs["飞马镖局"].active = false
+    local seconds = math.max(0.001, automation.timer["feima_job_cd"].remain - (time.epoch() - automation.epoch) / 1000 )
+    timer.add(automation.timer["feima_job_cd"], seconds)
+    automation.timer["feima_job_cd"] = nil
+else
+    config.jobs["飞马镖局"].active = true
+end
+
 function enable_feima_job()
     trigger.delete_group("feima_job")
     trigger.delete_group("feima_job_active")
@@ -95,6 +105,16 @@ function feima_job_return(rc)
     config.jobs["飞马镖局"].recover = nil
     config.jobs["飞马镖局"].path = nil
     statistics_append("飞马镖局")
+    local last = set.last(automation.statistics)
+    if automation.statistics.processing["飞马镖局"] == nil
+       and last ~= nil
+       and last.name == "飞马镖局"
+       and last.result == "成功" then
+        if last.exp < 10 then
+            config.jobs["飞马镖局"].active = false
+            timer.add("feima_job_cd", 3600, "config.jobs['飞马镖局'].active = true", "feima_job", {Enable=true, OneShot=true})
+        end
+    end
     if var.job.weapon_ori ~= nil then
         var.job.weapon_ori[1] = var.job.weapon[1]
         var.job.weapon_ori[2] = var.job.weapon[2]

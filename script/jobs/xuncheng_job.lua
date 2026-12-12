@@ -209,9 +209,8 @@ function xuncheng_job_p2()
     for _, room_id in ipairs(SEARCH_LOCATIONS) do
         show("\n前往房间：" .. tostring(room_id), "yellow")
         local rc = go(room_id)
-        if rc < 0 then
-            return rc
-        elseif rc ~= 0 then
+        if rc ~= 0 then
+            -- 单个巡查点不可达/需调整，跳过，避免 -1 冒泡触发全局 reset
             show("无法前往房间 " .. tostring(room_id) .. "，跳过", "yellow")
         else
             local r = xuncheng_xuncha(room_id)

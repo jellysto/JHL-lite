@@ -547,7 +547,8 @@ function yapu_job_p2()
                     end
                 end
             elseif rc < 0 then
-                return rc
+                -- 单个候选房间不可达（如泉州新门夜间关闭），跳过继续搜索
+                -- 不 return，避免 -1 冒泡到 flow 触发全局 reset
             end
         end
         if reachable == false then

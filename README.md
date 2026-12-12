@@ -94,7 +94,8 @@ tar xf Mudlet-<version>-linux-x64.AppImage.tar
 #### 机器人配置
 
 - 下载机器人（精简版：不含摸金、藏经阁、要犯三任务，推荐最新版，历史版本按需选择）：
-  - [v2.7.3](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.7.3.zip) —— 精简版，当前版本（同步 v2.7.3：新增「海」地点 3383 并标记 nojob，黯然销魂掌到该处练习）
+  - [v2.7.4](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.7.4.zip) —— 精简版，当前版本（同步 v2.7.4：任务遍历遇不可达房间时跳过该房间，不再触发全局脚本重载）
+  - [v2.7.3](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.7.3.zip) —— 精简版（同步 v2.7.3：新增「海」地点 3383 并标记 nojob，黯然销魂掌到该处练习）
   - [v2.7.2](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.7.2.zip) —— 精简版（同步 v2.7.2：修复臂力检查间隔单位错误，不再每轮多打 score）
   - [v2.7.1](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.7.1.zip) —— 精简版（同步 v2.7.1：修复房间物品采集模式，多段名称 NPC 不再漏采）
   - [v2.7.0](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.7.0.zip) —— 精简版（同步 v2.7.0：新增毒龙任务）
@@ -171,7 +172,11 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具
 
 ## 版本与修复记录
 
-本仓库默认分支为 **mudlet**，基于最初版代码（现 tag **v2.0.0**）逐条移植纯业务 bug 修复，不引入任何性能框架改动（触发引擎、路径/编译缓存、GC 调优、日志惰性化均保持最初版原样），以保持最初版的资源占用特性。当前版本 tag 为 **v2.7.3**。性能优化版在 **OptimizePerformance** 分支（tag v1.0.0），冻结维护。console 缓冲按当前配置调整为 `setConsoleBufferSize(3000, 300)`。
+本仓库默认分支为 **mudlet**，基于最初版代码（现 tag **v2.0.0**）逐条移植纯业务 bug 修复，不引入任何性能框架改动（触发引擎、路径/编译缓存、GC 调优、日志惰性化均保持最初版原样），以保持最初版的资源占用特性。当前版本 tag 为 **v2.7.4**。性能优化版在 **OptimizePerformance** 分支（tag v1.0.0），冻结维护。console 缓冲按当前配置调整为 `setConsoleBufferSize(3000, 300)`。
+
+> 2026-12-12
+1. 修复哑仆等任务遍历候选房间时，单个房间不可达（如泉州新门夜间关闭导致乱石岗一带断开）直接返回 -1、冒泡到 flow 触发全局脚本重载的问题：遍历中 `go()` 失败改为跳过该房间继续搜索，全不可达时才走原有放弃流程。涉及哑仆、恒山、嵩山、万安寺（邪派搜索）、巡城任务（周常任务仅完整版有）。
+2. 修复飞马镖局任务 enable 打开后不执行（做完其它任务直接去练功）的问题：feima_job.lua 顶层缺少 `active` 赋值，导致 `config.jobs["飞马镖局"].active` 永远为 false、任务函数从不被调度。按其它任务的冷却计时器模式在顶层补上 `feima_job_cd` 判断（无冷却时置 `active=true`），并在成功结算处加入「经验增加 < 10 则停用 3600 秒」的冷却；`feima_job_cd` 已加入 main.lua 的 jobcd 列表以便重载恢复。
 
 > 2026-12-11
 - **修复房间物品采集**：get_room_objs 触发模式放宽带英文括号条目的名称/英文段数上限，三段中文（如「倾城美女 灵鹫宫少宫主 公冶珞(Gongye luo)」）及以上 NPC 不再漏采；无括号的描述行与出口行匹配行为保持不变。
