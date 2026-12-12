@@ -35,6 +35,7 @@ map[2401].links["south"] = nil
 
 map_attr = map_attr or {}
 map_attr.cost = map_attr.cost or {
+    ["jump down"] = 3,
     ["yell boat;enter"] = 15,              ["kill nv lang;northdown"] = 4,        ["kill jielv seng;north"] = 4,
     ["knock lou;enter"] = 12,              ["kill jiading;westup"] = 4,           ["kill yideng shiwei;north"] = 4,
     ["qu murong"] = 19,                    ["kill lao denuo;west"] = 4,           ["kill caihua zi;enter"] = 4,

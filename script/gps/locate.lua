@@ -7,6 +7,7 @@ local link_dir = {
     ["time"]                                                                                      = false,
     ["climb up"]                                                                                  = false,
     ["climb down"]                                                                                = false,
+    ["jump down"]                                                                                 = false,
     ["jump fubing"]                                                                               = false,
     ["jump bingshan"]                                                                             = false,
     ["look"]                                                                                      = false,

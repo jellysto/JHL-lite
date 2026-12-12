@@ -94,7 +94,8 @@ tar xf Mudlet-<version>-linux-x64.AppImage.tar
 #### 机器人配置
 
 - 下载机器人（精简版：不含摸金、藏经阁、要犯三任务，推荐最新版，历史版本按需选择）：
-  - [v2.7.2](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.7.2.zip) —— 精简版，当前版本（同步 v2.7.2：修复臂力检查间隔单位错误，不再每轮多打 score）
+  - [v2.7.3](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.7.3.zip) —— 精简版，当前版本（同步 v2.7.3：新增「海」地点 3383 并标记 nojob，黯然销魂掌到该处练习）
+  - [v2.7.2](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.7.2.zip) —— 精简版（同步 v2.7.2：修复臂力检查间隔单位错误，不再每轮多打 score）
   - [v2.7.1](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.7.1.zip) —— 精简版（同步 v2.7.1：修复房间物品采集模式，多段名称 NPC 不再漏采）
   - [v2.7.0](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.7.0.zip) —— 精简版（同步 v2.7.0：新增毒龙任务）
   - [v2.6.1](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.6.1.zip) —— 精简版（同步 v2.6.1：钱庄标记 nojob，任务搜索范围统一排除特殊房间）
@@ -170,7 +171,7 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具
 
 ## 版本与修复记录
 
-本仓库默认分支为 **mudlet**，基于最初版代码（现 tag **v2.0.0**）逐条移植纯业务 bug 修复，不引入任何性能框架改动（触发引擎、路径/编译缓存、GC 调优、日志惰性化均保持最初版原样），以保持最初版的资源占用特性。当前版本 tag 为 **v2.7.2**。性能优化版在 **OptimizePerformance** 分支（tag v1.0.0），冻结维护。console 缓冲按当前配置调整为 `setConsoleBufferSize(3000, 300)`。
+本仓库默认分支为 **mudlet**，基于最初版代码（现 tag **v2.0.0**）逐条移植纯业务 bug 修复，不引入任何性能框架改动（触发引擎、路径/编译缓存、GC 调优、日志惰性化均保持最初版原样），以保持最初版的资源占用特性。当前版本 tag 为 **v2.7.3**。性能优化版在 **OptimizePerformance** 分支（tag v1.0.0），冻结维护。console 缓冲按当前配置调整为 `setConsoleBufferSize(3000, 300)`。
 
 > 2026-12-11
 - **修复房间物品采集**：get_room_objs 触发模式放宽带英文括号条目的名称/英文段数上限，三段中文（如「倾城美女 灵鹫宫少宫主 公冶珞(Gongye luo)」）及以上 NPC 不再漏采；无括号的描述行与出口行匹配行为保持不变。
@@ -179,6 +180,11 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具
 - **皮帽获取方式**：万兽山庄皮帽改为到达地点（2731）即自动获得，不再发送 ask guan jia about 皮帽；aquire 新增 arrive 获取方式，到房间后直接刷新背包确认持有。
 - **臂力检查间隔修复**：flow_prepare_job 中 last_arm_check 判定间隔原写成 60（毫秒），而 time.epoch() 单位为毫秒，导致每轮任务准备都重复检查臂力、多打一次 score；改为 60 * 1000（60 秒）恢复预期频率。
 - **黑木令获取超时**：aquire_other 的等待回显模式补齐「贾布从身上拿出一块黑木令交给你。」（原只有天鹰令/铁焰令），背包缺黑木令触发实际获取时不再 30 秒超时被当成失败、一路冒泡触发脚本自动重置。
+- **地图新增「海」地点**：新增房间 3383（福建泉州，无出口），海滨绝壁（2344）执行 jump down 可到达、在海 climb up 回到 2344；同步更新 map.db / map.lua、link_dir 标记 jump down 为非方向命令、cost 设为 3；房间标记 nojob，避免任务把该无出口海面当作目的地。
+- **黯然销魂掌练习地点**：练习 strike 时若回显「你必须借助外物的帮助方可继续修练黯然销魂掌。」（同时兼容「炼」「消」写法），参照龙象般若功流程自动前往「海」（3383）并重新练习该基础技能；非练功阶段只跳过该技能、不做移动。
+- **海地点移动繁忙处理**：新增 sea 地图事件并注册到 jump down / climb up3383，busy 回显（你还在忙着呢等 7 种变体）先 wait_no_busy 等待解除再认定到达，不再因普通移动流程误判「移动失败」而放弃练习。
+- **海地点 climb up 命令键修复**：map.db / map.lua 中 3383 房间的 links 键名从 `climb up` 改为 `climb up3383`，使 go_exec 能正确匹配到 sea() 地图事件处理器，解决 climb up 时 busy 回显导致循环重试的问题。
+- **海地点 sea 事件处理器完善**：wait_no_busy 统一加 halt 参数（look 后的调用是同步点，必须保留，否则 locate() 抢在回显前执行导致重复 jump down）；回显匹配补齐「海滨绝壁」和「海」的无 dash 写法；links 键最终恢复为 `climb up` 并在 gps.lua 注册 `["climb up"] = sea` 兜底，确保游戏收到正确命令且 map_event 始终可匹配。
 
 > 2026-12-10
 1. 毒龙任务九阳散功（`exert sangong`）回显「你没有运用九阳神功。」时视同散功成功、任务继续，不再等待超时重置。

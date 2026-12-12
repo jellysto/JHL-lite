@@ -1803,7 +1803,7 @@ function quanzhen_cliff()
         return 1,"移动调整"
     elseif l[0] == "你还在忙着呢。" then
         wait(0.1)
-        if wait_no_busy() < 0 then
+        if wait_no_busy("halt") < 0 then
             return -1
         end
         if var.go.pause ~= nil then
@@ -1812,7 +1812,7 @@ function quanzhen_cliff()
         return quanzhen_cliff()
     else
         run("look")
-        if wait_no_busy() < 0 then
+        if wait_no_busy("halt") < 0 then
             return -1
         end
         if locate() < 0  then
@@ -1820,6 +1820,53 @@ function quanzhen_cliff()
         end
         if set.has(env.current.id, var.go.path[msg].next) then
             env.current.id = { var.go.path[msg].next }
+            return 0
+        else
+            return 1,"移动调整"
+        end
+    end
+end
+
+function sea()
+    message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
+            "函数［ sea ］")
+    local rc,msg = event_locate()
+    if rc > 0 then
+        return rc,msg
+    end
+    local l = wait_line(var.go.path[var.go.path[msg].next].step,
+                        30, {StopEval=true}, 20,
+                        "^海$|^海\\s+- |^海滨绝壁|"..
+                        "^你还在忙着呢。$|"..
+                        "^你正忙着呢，先忍忍吧。$|"..
+                        "^你正忙着呢。$|"..
+                        "^你现在正忙着呢。$|"..
+                        "^你现在很忙，停不下来。$|"..
+                        "^你的动作还没有完成，不能移动。$|"..
+                        "^你正忙着呢！$")
+    if l == false then
+        return -1
+    elseif var.go.pause ~= nil then
+        return 1,"移动暂停"
+    elseif string.find(l[0], "忙着") or string.find(l[0], "不能移动") then
+        wait(0.1)
+        if wait_no_busy("halt") < 0 then
+            return -1
+        end
+        if var.go.pause ~= nil then
+            return 1,"移动暂停"
+        end
+        return sea()
+    else
+        run("look")
+        if wait_no_busy("halt") < 0 then
+            return -1
+        end
+        if locate() < 0 then
+            return -1
+        end
+        if set.has(env.current.id, var.go.path[msg].next) then
+            env.current.id = {var.go.path[msg].next}
             return 0
         else
             return 1,"移动调整"

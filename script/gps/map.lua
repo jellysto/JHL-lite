@@ -25723,6 +25723,7 @@ return {
 {
     ['room_id'] = 2344,
     ['links'] = {
+      ['jump down'] = 3383,
       ['northwest'] = 66
     },
     ['name'] = "海滨绝壁",
@@ -37245,5 +37246,15 @@ return {
     ['name'] = "武林大会大广场",
     ['tags'] = { "nojob" },
     ['zone'] = ""
+  },
+{
+    ['room_id'] = 3383,
+    ['desc'] = "茫茫然一望无际的碧蓝，潮汐汹涌澎湃，这里是海。",
+    ['links'] = {
+      ['climb up'] = 2344
+    },
+    ['name'] = "海",
+    ['tags'] = { "nojob" },
+    ['zone'] = "福建泉州"
   }
 }

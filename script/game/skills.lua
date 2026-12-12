@@ -457,6 +457,7 @@ function lian_exec(i, j)
                         "^\\S+，再难更上一层楼。$|"..
                         "^你的内功水平有限，无法领会更高深的\\S+。$|"..
 			            "^你手中没有龙象般若经做参照，再怎么练也没用！$|"..
+			            "^你必须借助外物的帮助方可继续修|"..
 			            "^你阴柔之气不足，无法练习更高等级的辟邪剑法。$|"..
                         "^你无凭无据，如何练习紫霞功？$|"..
                         "^你没有任何参照，如果修炼太极神功。$|"..
@@ -588,6 +589,21 @@ function lian_exec(i, j)
             if go(1853) < 0 then
                 return -1
             elseif env.current.name == "鹿野苑" then
+                return lian_num_i(i)
+            end
+        end
+        return lian_num_i(i, j+1)
+    elseif string.match(l[0], "你必须借助外物的帮助方可继续修") then
+        if wait_line(nil, 30, {Gag=true}, 30, "^> $") == false then
+            return -1
+        end
+        if break_event() == true then
+            return 1
+        end
+        if automation.phase > global.phase["任务"] then
+            if go(3383) < 0 then
+                return -1
+            elseif env.current.name == "海" then
                 return lian_num_i(i)
             end
         end

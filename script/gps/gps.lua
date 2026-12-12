@@ -18,6 +18,7 @@ local map_events = {
     ["qu mantuo"] = murong,   ["qu xiaozhu"] = murong,  ["tan qin"] = murong,
     ["sand1090"] = quicksand, ["sand2980"] = quicksand, ["sand3004"] = quicksand,
     ["jump valley"] = busy,   ["climb up889"] = busy,   ["jump wall"] = busy,
+    ["jump down"] = sea,      ["climb up3383"] = sea,   ["climb up"] = sea,
     ["climb cliff"] = fall,   ["northup1069"] = fall,   ["southdown1067"] = fall, ["southup413"] = fall, ["southdown1449"] = fall,
     ["southdown1527"] = fall,
 
