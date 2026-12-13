@@ -485,3 +485,5 @@ end
 config.jobs["平叛任务"].func = pingpan_job
 config.jobs["平叛任务"].efunc = enable_pingpan_job
 config.jobs["平叛任务"].dfunc = disable_pingpan_job
+
+show(string.format("%-.40s%-1s", "加载 "..string.match(debug.getinfo(1).source, "script/(.*lua)$").." ..............................", " 成功"), "chartreuse")

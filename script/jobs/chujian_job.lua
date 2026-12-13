@@ -582,6 +582,4 @@ config.jobs["锄奸任务"].func = chujian_job
 config.jobs["锄奸任务"].efunc = enable_chujian_job
 config.jobs["锄奸任务"].dfunc = disable_chujian_job
 
-show(string.format("%-.40s%-1s",
-    "加载 "..string.match(debug.getinfo(1).source, "script/(.*lua)$")
-    .." ..............................", " 成功"), "chartreuse")
+show(string.format("%-.40s%-1s", "加载 "..string.match(debug.getinfo(1).source, "script/(.*lua)$").." ..............................", " 成功"), "chartreuse")

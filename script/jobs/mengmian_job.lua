@@ -452,6 +452,4 @@ config.jobs["蒙面人任务"].func = mengmian_job
 config.jobs["蒙面人任务"].efunc = enable_mengmian_job
 config.jobs["蒙面人任务"].dfunc = disable_mengmian_job
 
-show(string.format("%-.40s%-1s",
-    "加载 "..string.match(debug.getinfo(1).source, "script/(.*lua)$").." ..............................",
-    " 成功"), "chartreuse")
+show(string.format("%-.40s%-1s", "加载 "..string.match(debug.getinfo(1).source, "script/(.*lua)$").." ..............................", " 成功"), "chartreuse")

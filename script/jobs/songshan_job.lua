@@ -579,7 +579,7 @@ function songshan_job_order_npc(room, npc)
             end
             config.jobs["嵩山任务"].phase = phase["任务结算"]
             return
-        elseif string.match(l[0], "我现在正忙") then
+        elseif string.match(l[0], "我现在正忙") or string.match(l[0], "没有办法给你任何答覆") then
             wait(1)
         else
             var.job.num[npc[1]] = var.job.num[npc[1]] - 1

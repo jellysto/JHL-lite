@@ -386,4 +386,4 @@ end
 
 config.jobs["龙象破障"] = config.jobs["龙象破障"] or { name = "longxiang_pozhang", active = true, enable = true }
 config.jobs["龙象破障"].func = longxiang_pozhang
-show(string.format("%-.40s%-1s", "加载 "..string.match(debug.getinfo(1).source, "script/(.*lua)$").." ..............................", " 成功"), "chartreuse")
+show("\n"..string.format("%-.40s%-1s", "加载 "..string.match(debug.getinfo(1).source, "script/(.*lua)$").." ..............................", " 成功"), "chartreuse")

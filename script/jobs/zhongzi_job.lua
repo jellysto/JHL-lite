@@ -7,7 +7,6 @@ local phase = {
 
 config.jobs["种子任务"] = config.jobs["种子任务"] or {}
 
--- 冷却计时器处理
 if automation.timer["zhongzi_cd"] ~= nil then
     config.jobs["种子任务"].active = false
     local seconds = math.max(0.001, automation.timer["zhongzi_cd"].remain - (time.epoch() - automation.epoch) / 1000 )
@@ -17,7 +16,6 @@ else
     config.jobs["种子任务"].active = true
 end
 
--- 初始化配置字段
 if config.jobs["种子任务"].phase and config.jobs["种子任务"].phase >= 2 then
     config.jobs["种子任务"].phase = 1
     config.jobs["种子任务"].npc_name = nil
@@ -36,8 +34,6 @@ function disable_zhongzi_job()
     trigger.delete_group("zhongzi_job")
 end
 
---===========================================================================
--- 主任务函数
 function zhongzi_job()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ zhongzi_job ］")
@@ -47,11 +43,9 @@ function zhongzi_job()
     var.job.statistics.begin_time = var.job.statistics.begin_time or time.epoch()
     var.job.statistics.exp = var.job.statistics.exp or state.exp
     var.job.statistics.pot = var.job.statistics.pot or state.pot
-
     if config.jobs["种子任务"].phase == nil then
         config.jobs["种子任务"].phase = phase["任务获取"]
     end
-
     if config.jobs["种子任务"].phase == phase["任务获取"] then
         local rc = zhongzi_job_p1()
         if rc ~= nil then return zhongzi_job_return(rc) end
@@ -95,19 +89,15 @@ function zhongzi_job_return(rc)
     return rc
 end
 
--- ============ Phase 1: 任务获取 ============
 function zhongzi_job_p1()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ zhongzi_job_p1 ］")
-
     local rc = zhongzi_go_ban()
     if rc ~= 0 then return rc end
-
     local l = wait_line("ask ban shuxian about job", 30, nil, nil,
         "^你向班淑娴打听有关「job」的消息。$|"..
         "^这里没有 ban shuxian 这个人。$|"..
         "^(\\S+)忙着呢，你等会儿在问话吧。$")
-
     if l == false then return -1
     elseif string.match(l[0], "忙着") then
         if l[1] == "你" then run("halt") end
@@ -150,7 +140,6 @@ function zhongzi_job_p1()
                 return zhongzi_job_p1()
             end
         end
-
         if not dest_room then
             return zhongzi_job_p4()
         end
@@ -163,7 +152,6 @@ function zhongzi_job_p1()
     end
 end
 
--- ============ Phase 2 区域构建（参照 ftb_job_get_area） ============
 function zhongzi_job_get_area(dest)
     if dest == nil or #dest == 0 then
         return
@@ -187,18 +175,14 @@ function zhongzi_job_get_area(dest)
         get_room_id_by_tag("nojob", config.jobs["种子任务"].dest, "exclude")
 end
 
--- ============ Phase 2: 搜索并战斗 NPC ============
 function zhongzi_job_p2()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ zhongzi_job_p2 ］")
-
     local dest_core = config.jobs["种子任务"].dest_room_name
     if not dest_core then
         show("\n目标地名为空，放弃任务", "yellow")
         return zhongzi_job_p4()
     end
-
-    -- 首次进入或切换备用点时，dest 为空则重新构建
     if config.jobs["种子任务"].dest == nil then
         local center_rooms = {}
         if get_room_id_by_name then
@@ -219,19 +203,16 @@ function zhongzi_job_p2()
         end
         zhongzi_job_get_area(center_rooms)
     end
-
     local rooms = config.jobs["种子任务"].dest or {}
     if #rooms == 0 then
         show("\n无可搜索房间，放弃任务", "yellow")
         return zhongzi_job_p4()
     end
-
     local found = false
     local npc_name = nil
     local npc_id = nil
     local pattern = "江湖异士%s*(.-)%((.+)%)"
     local excluded = config.jobs["种子任务"].excluded_npcs or {}
-
     for _, room in ipairs(rooms) do
         local rc = go(room)
         if rc < 0 then
@@ -242,10 +223,8 @@ function zhongzi_job_p2()
             for _, obj in ipairs(env.current.objs or {}) do
                 local name, id = string.match(obj, pattern)
                 if name and id then
-                    -- 修改点：保留完整 ID，仅去除首尾空白并转小写
                     local full_id = string.match(id, "^%s*(.-)%s*$")
                     local temp_id = string.lower(full_id)
-
                     if set.has(excluded, temp_id) then
                         show("\n跳过已排除的 NPC "..name.." ID: "..full_id, "yellow")
                     else
@@ -262,13 +241,11 @@ function zhongzi_job_p2()
             if found then break end
         end
     end
-
     if not found then
         config.jobs["种子任务"].search_count = (config.jobs["种子任务"].search_count or 0) + 1
         if config.jobs["种子任务"].search_count >= 3 then
             return zhongzi_job_p4()
         end
-        -- 尝试切换到远距离备用点
         if var.job.spare ~= nil and #var.job.spare > 0 then
             local spare = var.job.spare
             var.job.spare = nil
@@ -277,8 +254,6 @@ function zhongzi_job_p2()
         wait(2)
         return zhongzi_job_p2()
     end
-
-    -- 询问 seed 触发战斗对话
     local l = wait_line("ask "..npc_id.." about seed", 30, nil, nil,
         "^\\S+(?:正|)忙着呢，你等会儿在问话吧。$|"..
         "^这里没有 .+ 这个人。$|"..
@@ -299,7 +274,6 @@ function zhongzi_job_p2()
         wait(2)
         return zhongzi_job_p2()
     elseif string.match(l[0], "你是谁呀") then
-        -- 加入排除列表
         if not set.has(excluded, npc_id) then
             set.append(excluded, npc_id)
         end
@@ -307,16 +281,12 @@ function zhongzi_job_p2()
         show("\nNPC "..npc_name.." 不是目标，加入排除列表", "yellow")
         return zhongzi_job_p2()
     end
-
-    -- 直接 follow + kill（参照昆仑任务战斗流程）
     run("follow "..npc_id)
-
     local kill_resp = wait_line("kill "..npc_id, 30, nil, nil,
         "^你对著"..npc_name.."喝道：「.*」$|"..
         "^这里没有这个人。$|"..
         "^你现在正忙着呢。$|"..
         "^这里不准战斗。$")
-
     if kill_resp == false then
         return zhongzi_job_p2()
     elseif string.match(kill_resp[0], "这里没有这个人") then
@@ -339,14 +309,12 @@ function zhongzi_job_p2()
         var.zhongzi_win = false
         trigger.add("zhongzi_get_seed", "zhongzi_get_seed()", "zhongzi_fight", {Enable=true}, 99,
             "^只见一粒种子飞了过来，你伸手一接，手中已多了一粒.*$")
-
         local fc = fight()
         if fc == 0 then
             wait(1)
             wait_no_busy("halt")
             recover(config.job_nl)
         end
-
         trigger.disable_group("zhongzi_fight")
         if var.zhongzi_win or fc == 0 then
             show("\n战斗胜利！", "green")
@@ -368,14 +336,11 @@ function zhongzi_get_seed()
     jia_min()
 end
 
--- ============ Phase 3: 交付任务 ============
 function zhongzi_job_p3()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ zhongzi_job_p3 ］")
-
     local rc = zhongzi_go_ban()
     if rc ~= 0 then return rc end
-
     local l = wait_line("give seed to ban shuxian", 30, nil, nil,
         "^你给班淑娴一.*种子。$|"..
         "^班淑娴说道：你做的很好，我昆仑瑶圃又增光辉，辛苦了。$|"..
@@ -405,14 +370,11 @@ function zhongzi_job_p3()
     end
 end
 
--- ============ Phase 4: 任务失败 ============
 function zhongzi_job_p4()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ zhongzi_job_p4 ］")
-
     local rc = zhongzi_go_ban()
     if rc ~= 0 then return rc end
-
     local l = wait_line("ask ban shuxian about 放弃", 30, nil, nil,
         "^这里没有 .+ 这个人。$|"..
         "^班淑娴说道：你又没有任务在身呀。$|"..
@@ -443,7 +405,6 @@ function zhongzi_job_p4()
     return 1
 end
 
--- ============ 辅助函数 ============
 function zhongzi_go_ban()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ zhongzi_go_ban ］")
@@ -454,7 +415,6 @@ function zhongzi_go_ban()
     end
 end
 
--- 注册任务
 config.jobs["种子任务"].func = zhongzi_job
 config.jobs["种子任务"].efunc = enable_zhongzi_job
 config.jobs["种子任务"].dfunc = disable_zhongzi_job

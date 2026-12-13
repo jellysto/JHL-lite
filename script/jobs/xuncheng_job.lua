@@ -400,6 +400,4 @@ config.jobs["巡城任务"].func  = xuncheng_job
 config.jobs["巡城任务"].efunc = enable_xuncheng_job
 config.jobs["巡城任务"].dfunc = disable_xuncheng_job
 
-show(string.format("%-.40s%-1s",
-    "加载 "..string.match(debug.getinfo(1).source, "script/(.*lua)$").." ..............................",
-    " 成功"), "chartreuse")
+show(string.format("%-.40s%-1s", "加载 "..string.match(debug.getinfo(1).source, "script/(.*lua)$").." ..............................", " 成功"), "chartreuse")

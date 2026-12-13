@@ -47,7 +47,7 @@ function enable_was_job()
     trigger.delete_group("was_job")
     trigger.add("was_enemy_appear", "was_enemy_appear()", "was_job", {Enable=false}, 99, "^(\\S+)大声吼道：(\\S+)你这个臭贼还想跑，乖乖的.+回去。$")
     trigger.add("was_enemy_esc", "was_enemy_esc()", "was_job", {Enable=false}, 99, "^(\\S+)远远对(\\S+)叫道：「\\S+，\\S+在这给你把风，否则你给人乱刀分尸，没人报讯，未免死得太冤。」$")
-    trigger.add("was_npc_esc", "was_npc_esc()", "was_job", {Enable=false}, 99, "^(\\S+)被蒙古高手带走了。$") 
+    trigger.add("was_npc_esc", "was_npc_esc()", "was_job", {Enable=false}, 99, "^(\\S+)被蒙古高手带走了。$")
     trigger.add("was_enemy_appear_1", "was_enemy_appear()", "was_job", {Enable=false}, 99, "^(\\S+)大声吼道：为虎作伥的汉奸，马上把(\\S+)壮士给放了。$")
     trigger.add("was_npc_esc_1", "was_npc_esc_1()", "was_job", {Enable=false}, 99, "^(\\S+)被迫开始跟随你一起行动。$")
 end
@@ -56,7 +56,6 @@ function disable_was_job()
     trigger.delete_group("was_job")
 end
 
---触发回调
 function was_enemy_appear()
     local target_cn = get_matches(2)
     if target_cn ~= config.jobs["万安寺任务"].npc then
@@ -90,11 +89,10 @@ function was_npc_esc_1()
     if get_matches(1) ~= config.jobs["万安寺任务"].npc then
         return
     end
-    if var.fight ~= nil then var.fight.stop = 0 end   
+    if var.fight ~= nil then var.fight.stop = 0 end
 end
 
 
---===========================================================================
 function was_job()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ was_job ］")
@@ -104,11 +102,9 @@ function was_job()
     var.job.statistics.begin_time = var.job.statistics.begin_time or time.epoch()
     var.job.statistics.exp = var.job.statistics.exp or state.exp
     var.job.statistics.pot = var.job.statistics.pot or state.pot
-
     if config.jobs["万安寺任务"].phase == nil then
         config.jobs["万安寺任务"].phase = phase["任务获取"]
     end
-
     if config.jobs["万安寺任务"].phase == phase["任务获取"] then
         local rc = was_job_p1()
         if rc ~= nil then return was_job_return(rc) end
@@ -145,7 +141,6 @@ function was_job_return(rc)
         and last.name == "万安寺任务"
         and last.result == "成功" then
         if last.exp < 10 then
-            --如果需要刷技能，即一直做万安寺任务，请注释或者删掉下面2行
             config.jobs["万安寺任务"].active = false
             timer.add("was_cd", 1800, "config.jobs['万安寺任务'].active = true", "was_job", {Enable=true, OneShot=true})
         end
@@ -154,20 +149,16 @@ function was_job_return(rc)
     return rc
 end
 
--- ============ Phase 1: 任务获取 ============
-function was_job_p1() 
+function was_job_p1()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ was_job_p1 ］")
-
     local rc = was_go_yuanzhang()
     if rc ~= 0 then return rc end
-
-    if profile.mole > 0 then   --朱元璋
+    if profile.mole > 0 then
         local l = wait_line("ask zhu yuanzhang about job", 10, nil, nil,
             "^你向朱元璋打听有关「job」的消息。$|"..
             "^这里没有 zhu yuanzhang 这个人。$|"..
             "^(\\S+)(?:正|)忙着呢，你等会儿在问话吧。$")
-
         if l == false then return -1
         elseif string.match(l[0], "忙着") then
             if l[1] == "你" then run("halt") end
@@ -189,14 +180,13 @@ function was_job_p1()
             l = wait_line(nil, 10, nil, nil,
                 "^朱元璋说道：目前我等暂时未能救出中原好汉，请\\S+耐心等待。$|"..
                 "^朱元璋说道：你重任在肩，还是专心的好。$|"..
-                '^朱元璋说道：“我光明圣教竭尽全力，数探万安寺，才由蝙王大人救出(' .. set.concat(faction, '|') .. ')\\S+。”|'.. 
+                '^朱元璋说道：“我光明圣教竭尽全力，数探万安寺，才由蝙王大人救出(' .. set.concat(faction, '|') .. ')\\S+。”|'..
                 "^朱元璋说道：贱人乃恶贯满盈之徒，安能轻信！$")
-
             if l == false then return -1
             elseif string.match(l[0], "竭尽全力") then
                 config.jobs["万安寺任务"].faction = l[1]
                 if config.jobs["万安寺任务"].faction == "少林派" then
-                    return was_job_p5() 
+                    return was_job_p5()
                 end
                 l = wait_line(nil, 10, nil, nil,
                     "^朱元璋说道：此刻，(\\S+)正藏身于(\\S+)，你快去那里营救。$")
@@ -213,7 +203,7 @@ function was_job_p1()
             else
                 return was_job_p5()
             end
-        end  --朱元璋结束
+        end
     else
         local l = wait_line("ask zhao yishang about job", 10, nil, nil,
             "^你向赵一伤打听有关「job」的消息。$|"..
@@ -240,14 +230,13 @@ function was_job_p1()
             l = wait_line(nil, 10, nil, nil,
                 "^赵一伤说道：你重任在肩，还是专心的好。$|"..
                 "^赵一伤说道：当下没有值得捉拿的中原逆贼，在下已经加紧派人打探情报，请\\S+耐心等待。$|"..
-                '^赵一伤说道：“前不久探子传来消息，(' .. set.concat(faction, '|') .. ')(\\S+)正在.*附近。”$|'.. 
+                '^赵一伤说道：“前不久探子传来消息，(' .. set.concat(faction, '|') .. ')(\\S+)正在.*附近。”$|'..
                 "^赵一伤说道：\\S+乃中原大侠，不知可否愿意前往万安寺共商大计？$")
-            
             if l == false then return -1
             elseif string.match(l[0], "探子传来消息") then
                 config.jobs["万安寺任务"].faction = l[1]
                 if config.jobs["万安寺任务"].faction == "灵鹫宫" then
-                    return was_job_p5() 
+                    return was_job_p5()
                 end
                 config.jobs["万安寺任务"].npc = l[2]
                 config.jobs["万安寺任务"].dest = home_id[l[1]]
@@ -259,25 +248,22 @@ function was_job_p1()
             else
                 return was_job_p5()
             end
-        end --赵一伤结束
+        end
     end
 end
 
--- ============ Phase 2: 找人 ============
 function was_job_p2()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ was_job_p2 ］")
     var.job.npc_name = config.jobs["万安寺任务"].npc
     var.job.npc_faction = config.jobs["万安寺任务"].faction
     var.job.npc_id = nil
-
     if config.jobs["万安寺任务"].phase > phase["任务执行"] then
         return was_job()
     end
-    if profile.mole > 0 then   --朱元璋（正派）
+    if profile.mole > 0 then
         local rc = was_go(config.jobs["万安寺任务"].dest)
         if rc ~= 0 then return rc end
-
         local l = wait_line("look", 10, nil, nil, "^\\s+(\\S+)高手\\s+(\\S+)\\((.+)\\)$")
         if l == false then return -1
         elseif l[1] ~= config.jobs["万安寺任务"].faction or l[2] ~= config.jobs["万安寺任务"].npc then
@@ -286,7 +272,6 @@ function was_job_p2()
             return was_job_p5()
         end
         var.job.npc_id = string.lower(l[3])
-
         while true do
             l = wait_line("yun lifeheal "..var.job.npc_id, 120, nil, nil, "^你真气运行一个周天，将真气还合丹田，站起身来。$|"..
                                                                           "^对方并未受到内伤。$|"..
@@ -313,13 +298,12 @@ function was_job_p2()
         wait(2)
         config.jobs["万安寺任务"].phase = phase["任务护送"]
         return
-    else   --邪派（赵一伤）
+    else
         local rooms = get_room_id_by_tag("nojob", get_room_id_by_range(3, config.jobs["万安寺任务"].dest), "exclude")
         local pattern = "^\\s*(?:\\S+ )*"..var.job.npc_name.."\\((.+)\\)$"
         for _, room in ipairs(rooms) do
             local rc = go(room)
             if rc ~= 0 then
-                -- 单个候选房间不可达/需调整，跳过，避免 -1 冒泡触发全局 reset
                 show("跳过房间 "..room, "red")
             else
                 for _, obj in ipairs(env.current.objs) do
@@ -328,7 +312,6 @@ function was_job_p2()
                         var.job.npc_id = string.lower(id_match[1])
                         show("找到 "..var.job.npc_name.." ID: "..var.job.npc_id, "red")
                         send_cmd("follow " .. var.job.npc_id)
-                        -- 调用 was_xiepai_fight，成功则返回，失败继续搜索
                         local success = was_xiepai_fight()
                         if success then
                             return
@@ -339,7 +322,6 @@ function was_job_p2()
                 end
             end
         end
-        -- 所有房间搜索完毕未成功
         var.job.found = (var.job.found or 0) + 1
         if var.job.found > 2 then return was_job_p5() end
         wait(1)
@@ -348,13 +330,12 @@ function was_job_p2()
     end
 end
 
--- 邪派战斗询问归顺（已处理离开情况）
 function was_xiepai_fight()
     trigger.enable("was_npc_esc_1")
     local l = wait_line("look;ask " .. var.job.npc_id .. " about 归顺", 10, nil, nil,
         "^你向(\\S+)打听有关「归顺」的消息。$|"..
         "^这里没有 .+ 这个人。$")
-    if l == false then 
+    if l == false then
         trigger.disable("was_npc_esc_1")
         return false
     end
@@ -364,10 +345,9 @@ function was_xiepai_fight()
         run("look")
         return false
     end
-    -- 成功询问
     if var.job.npc_name == l[1] then
         local fc = fight()
-        if fc == 0 then 
+        if fc == 0 then
             wait_no_busy("halt")
             recover(config.job_nl)
         else
@@ -384,20 +364,15 @@ function was_xiepai_fight()
     return true
 end
 
--- ============ Phase 3: 护送 + 战斗 ============
 function was_job_p3()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline, "函数［ was_job_p3 ］")
-
     local home = nil
     var.job.got_enemy = false
     var.job.fight_count = 0
-    --trigger.enable("was_enemy_appear")
     trigger.enable("was_enemy_esc")
-    --trigger.enable("was_npc_esc")
-    
     if profile.mole > 0 then
         trigger.enable("was_enemy_appear")
-        trigger.enable("was_npc_esc")                                     --只有正派才开，邪派NPC不会被抓走！~
+        trigger.enable("was_npc_esc")
         home = home_id[config.jobs["万安寺任务"].faction]
     else
         trigger.enable("was_enemy_appear_1")
@@ -416,7 +391,6 @@ function was_job_p3()
         end
         if rc ~= 0 then return rc end
     end
-
     if profile.mole > 0 then
         var.job.fight_numall = 5
     else
@@ -446,23 +420,19 @@ function was_job_p3()
     trigger.disable("was_enemy_esc")
     trigger.disable("was_npc_esc")
     trigger.disable("was_enemy_appear_1")
-
     rc = was_go(home)
     if rc ~= 0 then
         config.jobs["万安寺任务"].phase = phase["任务失败"]
         return
     end
-
-    -- 提取公共等待逻辑，增加尝试次数限制
-    local attempts = 0   -- 新增：连续尝试计数器
+    local attempts = 0
     local function wait_for_event(pattern)
         while true do
-            attempts = attempts + 1   -- 每次循环递增
-            if attempts >= 10 then    -- 连续 10 次未成功，判定失败
+            attempts = attempts + 1
+            if attempts >= 10 then
                 config.jobs["万安寺任务"].phase = phase["任务失败"]
                 return
             end
-
             local l = wait_line("jiaojie", 5, nil, nil, pattern)
             if l == false or l[0] == "什么?" then
                 config.jobs["万安寺任务"].phase = phase["任务失败"]
@@ -485,16 +455,12 @@ function was_job_p3()
                         return rc
                     end
                 end
-                -- 继续循环，attempts 已递增，不影响计数
             elseif l[1] == config.jobs["万安寺任务"].npc then
                 config.jobs["万安寺任务"].phase = phase["任务完成"]
                 return was_job_p4()
             end
-            -- 其他情况（匹配到不关心的行）继续循环，attempts 继续递增
         end
     end
-
-    -- 根据 profile.mole 选择模式，并返回处理结果
     if profile.mole > 0 then
         return wait_for_event("^(\\S+)回门派了。$|" ..
                              "^什么\\?$|" ..
@@ -508,19 +474,15 @@ function was_job_p3()
     return
 end
 
--- ============ Phase 4: 任务完成 ============
 function was_job_p4()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ was_job_p4 ］")
     if profile.mole > 0 then
-        -- 修改：判断 rc ~= 0
         local rc = was_go_yuanzhang()
         if rc ~= 0 then return rc end
-
         local l = wait_line("ask zhu yuanzhang about 岳家枪法", 10, nil, nil, "^你向朱元璋打听有关「岳家枪法」的消息。$")
         if l == false then return -1 end
     end
-
     if recover(config.job_nl) < 0 then return -1 end
     if run_score() < 0 then return -1 end
     jia_min()
@@ -532,17 +494,15 @@ function was_job_p4()
     return 0
 end
 
--- ============ Phase 5: 任务失败 ============
 function was_job_p5()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline, "函数［ was_job_p5 ］")
-    -- 修改：判断 rc ~= 0
     local rc = was_go_yuanzhang()
     if rc ~= 0 then return rc end
     local l = nil
     jia_min()
     if profile.mole > 0 then
         l = wait_line("ask zhu yuanzhang about 放弃", 10, nil, nil, "^你向朱元璋打听有关「放弃」的消息。$")
-    else 
+    else
         l = wait_line("ask zhao yishang about 放弃", 10, nil, nil, "^你向赵一伤打听有关「放弃」的消息。$")
     end
     if l == false then return -1 end
@@ -558,31 +518,29 @@ function was_job_p5()
     return 1
 end
 
--- ============ 辅助函数 ============
--- 修改：返回 0 表示成功，非0表示失败，与 go 保持一致
 function was_go_yuanzhang()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ was_go_yuanzhang ］")
     local dst
     if profile.mole > 0 then
-        dst = 2582   -- 朱元璋
+        dst = 2582
     else
-        dst = 2836   -- 赵一伤
+        dst = 2836
     end
     if env.current.id[1] ~= dst then
         local rc = go(dst, "flyto")
         if rc ~= 0 then return rc end
     end
-    return 0   -- 已在目标或移动成功
+    return 0
 end
 
 function was_go(dst)
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ was_go ］参数：dst = "..tostring(dst))
     if env.current.id[1] ~= dst then
-        return go(dst, "walk")   -- 直接返回 go 的返回值（0成功，负数失败，1特殊状态）
+        return go(dst, "walk")
     else
-        return 0                 -- 已在目标，视为成功，返回 0
+        return 0
     end
 end
 

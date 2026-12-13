@@ -7,7 +7,6 @@ local phase = {
 
 config.jobs["美女任务"] = config.jobs["美女任务"] or {}
 
--- 冷却计时器处理
 if automation.timer["girl_cd"] ~= nil then
     config.jobs["美女任务"].active = false
     local seconds = math.max(0.001, automation.timer["girl_cd"].remain - (time.epoch() - automation.epoch) / 1000)
@@ -17,7 +16,6 @@ else
     config.jobs["美女任务"].active = true
 end
 
--- 初始化
 if config.jobs["美女任务"].phase and config.jobs["美女任务"].phase >= 2 then
     config.jobs["美女任务"].phase = 1
     config.jobs["美女任务"].npc_name = nil
@@ -31,7 +29,6 @@ end
 function enable_girl_job() trigger.delete_group("girl_job") end
 function disable_girl_job() trigger.delete_group("girl_job") end
 
--- 晕倒触发器回调
 function girl_faint()
     if var.fight ~= nil then
         var.fight.stop = 0
@@ -39,7 +36,6 @@ function girl_faint()
     jia_min()
 end
 
---===========================================================================
 function girl_job()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline, "函数［ girl_job ］")
     automation.idle = false
@@ -48,11 +44,9 @@ function girl_job()
     var.job.statistics.begin_time = var.job.statistics.begin_time or time.epoch()
     var.job.statistics.exp = var.job.statistics.exp or state.exp
     var.job.statistics.pot = var.job.statistics.pot or state.pot
-
     if config.jobs["美女任务"].phase == nil then
         config.jobs["美女任务"].phase = phase["任务获取"]
     end
-
     if config.jobs["美女任务"].phase == phase["任务获取"] then
         local rc = girl_job_p1()
         if rc ~= nil then return girl_job_return(rc) end
@@ -95,18 +89,14 @@ function girl_job_return(rc)
     return rc
 end
 
--- ============ Phase 1: 任务获取（精简匹配） ============
 function girl_job_p1()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline, "函数［ girl_job_p1 ］")
-
     local rc = girl_go_ma()
     if rc ~= 0 then return rc end
-
     local l = wait_line("ask ma guangzuo about girl", 30, nil, nil,
         "^你向马光佐打听有关「girl」的消息。$|"..
         "^这里没有 ma guangzuo 这个人。$|"..
         "^(\\S+)忙着呢，你等会儿在问话吧。$")
-
     if l == false then return -1
     elseif string.match(l[0], "忙着") then
         if l[1] == "你" then run("halt") end
@@ -140,9 +130,7 @@ function girl_job_p1()
                 show("\n等待任务信息超时", "red")
                 return girl_job_p4()
             else
-                -- 调试：显示匹配到的行
                 show("\n匹配行: " .. line[0], "yellow")
-                -- 异常处理
                 if string.match(line[0], "上次的美女你请来了吗？") or
                    string.match(line[0], "你替少庄主抓的美女呢？") or
                    string.match(line[0], "马光佐现在的状况没有办法给你任何答覆。") then
@@ -153,7 +141,6 @@ function girl_job_p1()
                     show("\n马光佐要求印度神油，等待后重试", "yellow")
                     wait(10)
                     return girl_job_p1()
-                -- 正常任务信息收集
                 elseif string.match(line[0], "一带游山玩水") then
                     if not got_name then
                         npc_name = line[1]
@@ -166,20 +153,15 @@ function girl_job_p1()
                         show("\n提取地点: " .. dest_desc, "cyan")
                     end
                 end
-                -- 其他行忽略
             end
         end
-
         if not npc_name or not dest_desc then
             show("\n未获取完整任务信息（姓名或地点缺失），放弃", "red")
             return girl_job_p4()
         end
-
         show("\n目标美女：" .. npc_name .. "，地点：" .. dest_desc, "green")
         config.jobs["美女任务"].npc_name = npc_name
         config.jobs["美女任务"].dest_desc = dest_desc
-
-        -- 解析地点
         local dest_rooms = {}
         if parse then
             local parsed = parse(dest_desc)
@@ -204,7 +186,6 @@ function girl_job_p1()
     end
 end
 
--- ============ Phase 2: 搜索并捕获（通过 id here 获取英文 ID） ============
 function girl_job_p2()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline, "函数［ girl_job_p2 ］")
     local npc_name = config.jobs["美女任务"].npc_name
@@ -223,7 +204,6 @@ function girl_job_p2()
         end
     end
     if #rooms == 0 then rooms = center_rooms end
-
     local found = false
     local pattern = npc_name .. "%((.+)%)"
     for _, room in ipairs(rooms) do
@@ -243,7 +223,6 @@ function girl_job_p2()
             if found then break end
         end
     end
-
     if not found then
         config.jobs["美女任务"].search_count = (config.jobs["美女任务"].search_count or 0) + 1
         if config.jobs["美女任务"].search_count >= 3 then
@@ -253,19 +232,13 @@ function girl_job_p2()
         wait(2)
         return girl_job_p2()
     end
-
-    -- ========== 后续逻辑 ==========
     local npc_id = config.jobs["美女任务"].npc_id
     if not npc_id then
         show("\n未获取到英文ID，放弃任务", "red")
         return girl_job_p4()
     end
-
-    -- 添加晕倒触发器
     trigger.delete_group("girl_fight")
     trigger.add("girl_faint", "girl_faint()", "girl_fight", {Enable=true}, 99, "^"..npc_name.."脚下一个不稳，跌在地上昏了过去。$")
-
-    -- 邀请
     local l = wait_line("look;yaoqing " .. npc_id, 30, nil, nil,
         "^看起来" .. npc_name .. "想杀死你！$|"..
         "^什么\\?$")
@@ -283,8 +256,6 @@ function girl_job_p2()
         end
         return girl_job_p2()
     end
-
-    -- 战斗
     local fc = fight()
     if fc == 0 then
         wait(1)
@@ -294,16 +265,13 @@ function girl_job_p2()
         trigger.disable_group("girl_fight")
         return girl_job_p4()
     end
-
-    -- ★★★ 背人确认：将 get 命令直接放在 wait_line 的第一个参数，处理四种结果 ★★★
     local carry_success = false
-    for attempt = 1, 5 do  -- 最多尝试 5 次
+    for attempt = 1, 5 do
         local result = wait_line("get " .. npc_id, 3, nil, nil,
             "^你将" .. npc_name .. "扶了起来背在背上。$|" ..
             "^你附近没有这样东西。$|" ..
             "^" .. npc_name .. "对你而言太重了。$|" ..
             "^对方还没有完全昏迷，先等等吧。$")
-        
         if result then
             local line = result[0]
             if string.match(line, "^你将" .. npc_name .. "扶了起来背在背上。$") then
@@ -312,32 +280,27 @@ function girl_job_p2()
                 break
             elseif string.match(line, "^你附近没有这样东西。$") then
                 show("\n背人失败：目标不在身边", "yellow")
-                break  -- 目标已消失，放弃
+                break
             elseif string.match(line, "^" .. npc_name .. "对你而言太重了。$") then
                 show("\n背人失败：太重了", "yellow")
-                break  -- 无法背起，放弃
+                break
             elseif string.match(line, "^对方还没有完全昏迷，先等等吧。$") then
                 show("\n目标尚未完全昏迷，等待 1 秒后重试 (" .. attempt .. "/5)", "yellow")
-                wait(1)  -- 等待后继续尝试
-                -- 不 break，继续下一次循环
+                wait(1)
             end
         else
             show("\n背人超时，尝试重试 (" .. attempt .. "/5)", "yellow")
         end
-        -- 若不是失败情况，继续循环
     end
-
     if not carry_success then
         show("\n无法背起 " .. npc_name .. "，放弃任务", "red")
         return girl_job_p4()
     end
-
     config.jobs["美女任务"].carry = true
     config.jobs["美女任务"].phase = phase["任务完成"]
     return
 end
 
--- ============ Phase 3: 交付（增加马不在和上次美女检测） ============
 function girl_job_p3()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline, "函数［ girl_job_p3 ］")
     if not config.jobs["美女任务"].carry then
@@ -345,23 +308,20 @@ function girl_job_p3()
         config.jobs["美女任务"].phase = phase["任务获取"]
         return 0
     end
-
     local rc = girl_go_ma()
     if rc ~= 0 then return rc end
-
     local l = wait_line("ask ma guangzuo about girl", 30, nil, nil,
         "^但是很显然的，马光佐现在的状况没有办法给你任何答覆。$|"..
         "^马光佐说道：.+，你真懂少庄主的心思。$|"..
         "^马光佐说道：上次的美女你请来了吗？$|"..
         "^马光佐说道：你替少庄主抓的美女呢？$|"..
         "^这里没有 ma guangzuo 这个人。$")
-
     if l == false then return -1
     elseif string.match(l[0], "这里没有 ma guangzuo 这个人。") then
         show("\n马光佐不在，转入失败处理", "yellow")
         return girl_job_p4()
     elseif string.match(l[0], "马光佐说道：上次的美女你请来了吗？") or
-           string.match(l[0], "马光佐说道：你替少庄主抓的美女呢？") or 
+           string.match(l[0], "马光佐说道：你替少庄主抓的美女呢？") or
            string.match(l[0], "马光佐现在的状况没有办法给你任何答覆。") then
         show("\n交付失败：上次的美女未完成", "yellow")
         return girl_job_p4()
@@ -383,13 +343,10 @@ function girl_job_p3()
     end
 end
 
--- ============ Phase 4: 失败（按灵鹫任务模式） ============
 function girl_job_p4()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline, "函数［ girl_job_p4 ］")
-
     local rc = girl_go_ma()
     if rc ~= 0 then return rc end
-
     local l = wait_line("ask ma about 放弃", 30, nil, nil,
         "^这里没有 .+ 这个人。$|"..
         "^马光佐说道：我又没吩咐你去做事，这话从何说起？$|"..
@@ -420,7 +377,6 @@ function girl_job_p4()
     return 1
 end
 
--- ============ 辅助 ============
 function girl_go_ma()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline, "函数［ girl_go_ma ］")
     if env.current.id[1] ~= 925 then
@@ -430,7 +386,6 @@ function girl_go_ma()
     end
 end
 
--- 注册任务
 config.jobs["美女任务"].func = girl_job
 config.jobs["美女任务"].efunc = enable_girl_job
 config.jobs["美女任务"].dfunc = disable_girl_job
