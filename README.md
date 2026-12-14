@@ -94,7 +94,8 @@ tar xf Mudlet-<version>-linux-x64.AppImage.tar
 #### 机器人配置
 
 - 下载机器人（精简版：不含摸金、藏经阁、要犯三任务，推荐最新版，历史版本按需选择）：
-  - [v2.7.5](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.7.5.zip) —— 精简版，当前版本（同步 v2.7.5：平叛任务加载提示，清理夺宝等任务脚本的注释与空行）
+  - [v2.7.6](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.7.6.zip) —— 精简版，当前版本（同步 v2.7.6：新增 jifa dodge 轻功有效等级异常检查，为 0 或负数时自动 quit 重连）
+  - [v2.7.5](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.7.5.zip) —— 精简版（同步 v2.7.5：平叛任务加载提示，清理夺宝等任务脚本的注释与空行）
   - [v2.7.4](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.7.4.zip) —— 精简版（同步 v2.7.4：任务遍历遇不可达房间时跳过该房间，不再触发全局脚本重载；飞马镖局 enable 修复与经验冷却）
   - [v2.7.3](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.7.3.zip) —— 精简版（同步 v2.7.3：新增「海」地点 3383 并标记 nojob，黯然销魂掌到该处练习）
   - [v2.7.2](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.7.2.zip) —— 精简版（同步 v2.7.2：修复臂力检查间隔单位错误，不再每轮多打 score）
@@ -173,7 +174,10 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具
 
 ## 版本与修复记录
 
-本仓库默认分支为 **mudlet**，基于最初版代码（现 tag **v2.0.0**）逐条移植纯业务 bug 修复，不引入任何性能框架改动（触发引擎、路径/编译缓存、GC 调优、日志惰性化均保持最初版原样），以保持最初版的资源占用特性。当前版本 tag 为 **v2.7.5**。性能优化版在 **OptimizePerformance** 分支（tag v1.0.0），冻结维护。console 缓冲按当前配置调整为 `setConsoleBufferSize(3000, 300)`。
+本仓库默认分支为 **mudlet**，基于最初版代码（现 tag **v2.0.0**）逐条移植纯业务 bug 修复，不引入任何性能框架改动（触发引擎、路径/编译缓存、GC 调优、日志惰性化均保持最初版原样），以保持最初版的资源占用特性。当前版本 tag 为 **v2.7.6**。性能优化版在 **OptimizePerformance** 分支（tag v1.0.0），冻结维护。console 缓冲按当前配置调整为 `setConsoleBufferSize(3000, 300)`。
+
+> 2026-12-14
+- **新增 jifa dodge 异常检查**：参照臂力检查，在 flow_prepare_job 中每 60 秒检查一次轻功（enable dodge）有效等级，若为 0 或负数（如 -1341）则 quit 并重连，复用 arm 的 quit/recover 流程；同时将 enable 技能采集正则由 `(\d+)` 改为 `(-?\d+)`，使负数等级能被正确采集。
 
 > 2026-12-13
 - **平叛任务加载提示**：参照保护任务，在 pingpan_job.lua 末尾补上脚本加载成功提示（「加载 script/jobs/pingpan_job.lua …… 成功」），便于确认该任务脚本已正常载入。

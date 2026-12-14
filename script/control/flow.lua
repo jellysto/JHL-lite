@@ -251,6 +251,37 @@ function check_arm()
     return 0
 end
 
+-- jifa dodge（enable 有效等级）异常检查：<=0 时 quit 并重连。
+-- 复用 arm 的 quit/recover 机制（arm_quit_started / automation_reset_arm / arm_recover），
+-- 因为两者的恢复流程完全一致（quit → 断开 → 重连 → 登录 → 初始化）。
+function check_dodge()
+    message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
+            "函数［ check_dodge ］")
+    if automation.arm_quit_started then
+        return -1
+    end
+    if run_enable() < 0 then
+        return 0
+    end
+    if skills == nil or skills.enable == nil or skills.enable["dodge"] == nil then
+        return 0
+    end
+    local dodge = tonumber(skills.enable["dodge"].level) or 0
+    if dodge <= 0 then
+        show(string.format("检测到轻功有效等级异常 (jifa dodge=%s)，quit 并重连...",
+             tostring(dodge)), "orange")
+        automation.arm_quit_started = true
+        automation.reconnect = "automation_reset_arm()"
+        wait(2)
+        table.save(get_work_path().."log/automation.tmp", automation)
+        table.save(get_work_path().."log/global.tmp", (global.buffer or { "" }))
+        timer.add("arm_recover", 30, "arm_recover()", nil, {Enable=true, OneShot=true})
+        run("quit")
+        return -1
+    end
+    return 0
+end
+
 function automation_reset_heal()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ automation_reset_heal ］")
@@ -488,6 +519,12 @@ function flow_prepare_job()
     if not automation.last_arm_check or time.epoch() - automation.last_arm_check >= 60 * 1000 then
         automation.last_arm_check = time.epoch()
         if check_arm() < 0 then
+            return -1
+        end
+    end
+    if not automation.last_dodge_check or time.epoch() - automation.last_dodge_check >= 60 * 1000 then
+        automation.last_dodge_check = time.epoch()
+        if check_dodge() < 0 then
             return -1
         end
     end
