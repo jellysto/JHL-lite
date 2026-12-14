@@ -429,7 +429,7 @@ state = {
     js = 0, js_max = 0, js_pct = 0, jl = 0, jl_max = 0, energy = 1,
     qx = 0, qx_max = 0, qx_pct = 0, nl = 0, nl_max = 0, power = 0,
     food = 0, food_max = 0, pot = 0, pot_max = 0,
-    drink = 0, drink_max = 0, exp = 0, buff = {},
+    drink = 0, drink_max = 0, exp = 0, buff = {}, debuff = {},
 }
 
 function get_state_l1(js, js_max, js_pct, jl, jl_max, energy)

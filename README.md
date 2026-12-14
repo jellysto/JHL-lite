@@ -94,7 +94,8 @@ tar xf Mudlet-<version>-linux-x64.AppImage.tar
 #### 机器人配置
 
 - 下载机器人（精简版：不含摸金、藏经阁、要犯三任务，推荐最新版，历史版本按需选择）：
-  - [v2.7.6](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.7.6.zip) —— 精简版，当前版本（同步 v2.7.6：新增 jifa dodge 轻功有效等级异常检查，为 0 或负数时自动 quit 重连）
+  - [v2.8.0](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.8.0.zip) —— 精简版，当前版本（同步 v2.8.0：软重置只保留任务 cd 与统计信息，清空全部任务状态并在重建后重新采集数据，仍走软重置路径）
+  - [v2.7.6](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.7.6.zip) —— 精简版（同步 v2.7.6：新增 jifa dodge 轻功有效等级异常检查，为 0 或负数时自动 quit 重连）
   - [v2.7.5](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.7.5.zip) —— 精简版（同步 v2.7.5：平叛任务加载提示，清理夺宝等任务脚本的注释与空行）
   - [v2.7.4](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.7.4.zip) —— 精简版（同步 v2.7.4：任务遍历遇不可达房间时跳过该房间，不再触发全局脚本重载；飞马镖局 enable 修复与经验冷却）
   - [v2.7.3](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.7.3.zip) —— 精简版（同步 v2.7.3：新增「海」地点 3383 并标记 nojob，黯然销魂掌到该处练习）
@@ -165,7 +166,7 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具
   - `-f`        可选参数，归零本次会话的重置、重连、死亡、发呆次数统计，并清空任务暂存状态后重新开始
 
 - `reset [-f]` 重置机器人，机器人出错或希望终止全自动时可使用
-  - `-f`        可选参数，彻底清空机器人状态（不保留断点续跑信息）；不带参数则保留断点
+  - `-f`        可选参数，彻底清空机器人状态（连任务 cd 与统计一并丢弃）；不带参数则与自动重置一致，只保留任务 cd、药效与统计
 
 - `stat [-l|-s] [NUMBER]` 全自动任务信息统计
   - `-l`        可选参数，详细显示统计时间段内完成的所有任务清单
@@ -174,9 +175,12 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具
 
 ## 版本与修复记录
 
-本仓库默认分支为 **mudlet**，基于最初版代码（现 tag **v2.0.0**）逐条移植纯业务 bug 修复，不引入任何性能框架改动（触发引擎、路径/编译缓存、GC 调优、日志惰性化均保持最初版原样），以保持最初版的资源占用特性。当前版本 tag 为 **v2.7.6**。性能优化版在 **OptimizePerformance** 分支（tag v1.0.0），冻结维护。console 缓冲按当前配置调整为 `setConsoleBufferSize(3000, 300)`。
+本仓库默认分支为 **mudlet**，基于最初版代码（现 tag **v2.0.0**）逐条移植纯业务 bug 修复，不引入任何性能框架改动（触发引擎、路径/编译缓存、GC 调优、日志惰性化均保持最初版原样），以保持最初版的资源占用特性。当前版本 tag 为 **v2.8.0**。性能优化版在 **OptimizePerformance** 分支（tag v1.0.0），冻结维护。console 缓冲按当前配置调整为 `setConsoleBufferSize(3000, 300)`。
 
 > 2026-12-14
+- **软重置改为只保留 cd 与统计**：死亡、断线、疗伤等自动重置统一走精简快照，仅保留任务 cd（`jobcd`）、药效、统计信息（`automation.statistics`）及重建必需的 `reconnect`/`epoch`，清空任务进度、携带/技能/物品采集数据、`var` 等其余状态；重建后由 `init()` 重新采集数据、任务从零开始。精简快照抽为 `snapshot_automation(reconnect, keep_cd)` 供复用，臂力/轻功异常 quit 也改走该快照（不再携带任务进度），两处重复的 quit 流程合并为 `quit_and_recover()`；软重置失败兜底补写 `log/global.tmp`，与其余快照保持一致。
+- **重置后保留用药冷却**：快照补入 `state.buff`/`state.debuff` 及对应计时器（九花玉露丸、三黄宝蜡丸、大血藤、人参果、雪莲、气血/精神丹药、平一指大力丸），仅保留值为 `false` 的冷却标记（运功类增益随重连失效，交由重建后重新采集），重建时按剩余秒数重新挂表；修复重置后 `state.buff` 为空、`take_drugs` 的 `~= false` 判定成立而重复嗑药、浪费库存的问题；`state` 同时补上 `debuff` 空表，避免减益计时恢复时索引 nil。
+- **手动 reset 与软重置统一**：手动 `reset` 不再走旧的重量级快照，与自动重置一致只保留任务 cd、药效与统计后重新采集；`reset -f` 在此基础上再把任务 cd 与统计一并丢弃（彻底重置）。
 - **新增 jifa dodge 异常检查**：参照臂力检查，在 flow_prepare_job 中每 60 秒检查一次轻功（enable dodge）有效等级，若为 0 或负数（如 -1341）则 quit 并重连，复用 arm 的 quit/recover 流程；同时将 enable 技能采集正则由 `(\d+)` 改为 `(-?\d+)`，使负数等级能被正确采集。
 
 > 2026-12-13

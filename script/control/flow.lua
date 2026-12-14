@@ -75,7 +75,7 @@ function automation_reset(func)
             config.jobs["飞马镖局"].phase = 4
         end
     end
-    reset()
+    reset(nil, true)
 end
 
 function automation_reset_faint()
@@ -220,6 +220,20 @@ function arm_recover()
     end)()
 end
 
+-- 臂力/轻功异常共用的恢复入口：写精简快照（只留 cd、药效与统计）→ quit → 断开 → 重连 → 登录 → 初始化
+function quit_and_recover()
+    message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
+            "函数［ quit_and_recover ］")
+    automation.arm_quit_started = true
+    automation.reconnect = "automation_reset_arm()"
+    wait(2)
+    table.save(get_work_path().."log/automation.tmp", snapshot_automation("automation_reset_arm()"))
+    table.save(get_work_path().."log/global.tmp", (global.buffer or { "" }))
+    timer.add("arm_recover", 30, "arm_recover()", nil, {Enable=true, OneShot=true})
+    run("quit")
+    return -1
+end
+
 function check_arm()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ check_arm ］")
@@ -239,14 +253,7 @@ function check_arm()
     if str < str_in or str <= 0 then
         show(string.format("检测到后天臂力异常 (后天=%s, 先天=%s)，quit 并重连...",
              tostring(str), tostring(str_in)), "orange")
-        automation.arm_quit_started = true
-        automation.reconnect = "automation_reset_arm()"
-        wait(2)
-        table.save(get_work_path().."log/automation.tmp", automation)
-        table.save(get_work_path().."log/global.tmp", (global.buffer or { "" }))
-        timer.add("arm_recover", 30, "arm_recover()", nil, {Enable=true, OneShot=true})
-        run("quit")
-        return -1
+        return quit_and_recover()
     end
     return 0
 end
@@ -270,14 +277,7 @@ function check_dodge()
     if dodge <= 0 then
         show(string.format("检测到轻功有效等级异常 (jifa dodge=%s)，quit 并重连...",
              tostring(dodge)), "orange")
-        automation.arm_quit_started = true
-        automation.reconnect = "automation_reset_arm()"
-        wait(2)
-        table.save(get_work_path().."log/automation.tmp", automation)
-        table.save(get_work_path().."log/global.tmp", (global.buffer or { "" }))
-        timer.add("arm_recover", 30, "arm_recover()", nil, {Enable=true, OneShot=true})
-        run("quit")
-        return -1
+        return quit_and_recover()
     end
     return 0
 end

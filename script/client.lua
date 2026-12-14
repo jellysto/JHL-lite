@@ -127,6 +127,7 @@ function soft_reset()
     if ok == false then
         show("软重置失败，改用整包重载："..tostring(err), "red")
         pcall(table.save, get_work_path().."log/automation.tmp", automation)
+        pcall(table.save, get_work_path().."log/global.tmp", (global.buffer or { "" }))
         reset_env()
         return false
     end
