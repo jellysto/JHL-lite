@@ -177,7 +177,7 @@ function trigger.delete(name)
     end
 
     trigger.disable(name)
-    if triggers[name].group ~= nil then
+    if triggers[name].group ~= nil and triggers.group[triggers[name].group] ~= nil then
         triggers.group[triggers[name].group][name] = nil
         if table.is_empty(triggers.group[triggers[name].group]) then
             triggers.group[triggers[name].group] = nil

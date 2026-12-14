@@ -94,7 +94,8 @@ tar xf Mudlet-<version>-linux-x64.AppImage.tar
 #### 机器人配置
 
 - 下载机器人（精简版：不含摸金、藏经阁、要犯三任务，推荐最新版，历史版本按需选择）：
-  - [v2.8.0](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.8.0.zip) —— 精简版，当前版本（同步 v2.8.0：软重置只保留任务 cd 与统计信息，清空全部任务状态并在重建后重新采集数据，仍走软重置路径）
+  - [v2.8.1](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.8.1.zip) —— 精简版，当前版本（同步 v2.8.1：修复同名计时器重复添加崩溃，加固计时器组操作、一次性自续与触发器组表清理）
+  - [v2.8.0](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.8.0.zip) —— 精简版（同步 v2.8.0：软重置只保留任务 cd 与统计信息，清空全部任务状态并在重建后重新采集数据，仍走软重置路径）
   - [v2.7.6](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.7.6.zip) —— 精简版（同步 v2.7.6：新增 jifa dodge 轻功有效等级异常检查，为 0 或负数时自动 quit 重连）
   - [v2.7.5](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.7.5.zip) —— 精简版（同步 v2.7.5：平叛任务加载提示，清理夺宝等任务脚本的注释与空行）
   - [v2.7.4](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.7.4.zip) —— 精简版（同步 v2.7.4：任务遍历遇不可达房间时跳过该房间，不再触发全局脚本重载；飞马镖局 enable 修复与经验冷却）
@@ -175,9 +176,12 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具
 
 ## 版本与修复记录
 
-本仓库默认分支为 **mudlet**，基于最初版代码（现 tag **v2.0.0**）逐条移植纯业务 bug 修复，不引入任何性能框架改动（触发引擎、路径/编译缓存、GC 调优、日志惰性化均保持最初版原样），以保持最初版的资源占用特性。当前版本 tag 为 **v2.8.0**。性能优化版在 **OptimizePerformance** 分支（tag v1.0.0），冻结维护。console 缓冲按当前配置调整为 `setConsoleBufferSize(3000, 300)`。
+本仓库默认分支为 **mudlet**，基于最初版代码（现 tag **v2.0.0**）逐条移植纯业务 bug 修复，不引入任何性能框架改动（触发引擎、路径/编译缓存、GC 调优、日志惰性化均保持最初版原样），以保持最初版的资源占用特性。当前版本 tag 为 **v2.8.1**。性能优化版在 **OptimizePerformance** 分支（tag v1.0.0），冻结维护。console 缓冲按当前配置调整为 `setConsoleBufferSize(3000, 300)`。
 
 > 2026-12-14
+- **修复同名计时器重复添加报错**：`timer.add` 原在删除同名旧计时器之前建组，而 `timer.delete` 会把变空的 `timers.group[group]` 整表清掉，导致同名计时器带组二次添加（如破障 cd 重挂）在索引 `timers.group[group][name]` 时崩溃（日志 `timer.lua:53: attempt to index field '?' (a nil value)`，破障免死分支挂 cd 时中断、任务卡在当轮）；改为删除旧计时器之后再重建组，并在 `timer.delete` 清理组时对已缺失的组做空值保护。
+- **计时器框架审计**：`timer.enable_group`/`disable_group`/`delete_group` 原写作 `rc = rc and f(k)`，首个成员失败后其余成员被短路跳过，改为逐个执行并聚合返回值；一次性计时器在回调里重挂同名计时器（如 keepalive 自续）时，回调末尾按名字自删会误删刚建的新计时器，改为按实例代号自删（代号不符即跳过），字符串与函数两种 send 路径统一。
+- **触发器组表空值保护**：`trigger.delete` 清理所属组时未判断组表是否还在，组被清空后再次删除会在 `triggers.group[group][name]` 索引 nil（与计时器同类隐患），补 `triggers.group[group] ~= nil`；`trigger.add` 本身是「先删同名旧项、后建组」的正确顺序，无同名带组重挂崩溃。
 - **软重置改为只保留 cd 与统计**：死亡、断线、疗伤等自动重置统一走精简快照，仅保留任务 cd（`jobcd`）、药效、统计信息（`automation.statistics`）及重建必需的 `reconnect`/`epoch`，清空任务进度、携带/技能/物品采集数据、`var` 等其余状态；重建后由 `init()` 重新采集数据、任务从零开始。精简快照抽为 `snapshot_automation(reconnect, keep_cd)` 供复用，臂力/轻功异常 quit 也改走该快照（不再携带任务进度），两处重复的 quit 流程合并为 `quit_and_recover()`；软重置失败兜底补写 `log/global.tmp`，与其余快照保持一致。
 - **重置后保留用药冷却**：快照补入 `state.buff`/`state.debuff` 及对应计时器（九花玉露丸、三黄宝蜡丸、大血藤、人参果、雪莲、气血/精神丹药、平一指大力丸），仅保留值为 `false` 的冷却标记（运功类增益随重连失效，交由重建后重新采集），重建时按剩余秒数重新挂表；修复重置后 `state.buff` 为空、`take_drugs` 的 `~= false` 判定成立而重复嗑药、浪费库存的问题；`state` 同时补上 `debuff` 空表，避免减益计时恢复时索引 nil。
 - **手动 reset 与软重置统一**：手动 `reset` 不再走旧的重量级快照，与自动重置一致只保留任务 cd、药效与统计后重新采集；`reset -f` 在此基础上再把任务 cd 与统计一并丢弃（彻底重置）。
