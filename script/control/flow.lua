@@ -492,21 +492,31 @@ function flow()
     repeat
         automation.idle = false
         local rc = flow_prepare_job()
-        if rc ~= nil then
-            return rc
-        end
-        rc = flow_do_job()
         if rc ~= nil and rc < 0 then
-            return -1
-        elseif rc ~= 0 then
-            local last_rc = rc or 1
+            return rc
+        elseif rc == 1 then
+            -- 准备阶段判定无法疗伤或气血过低：本轮先练功恢复，下一轮再回来做任务
             rc = flow_full_skill()
             if rc == -1 then
                 return -1
-            end
-            if rc == 1 and last_rc == 1 then
+            elseif rc == 1 then
                 automation.phase = global.phase["挂起"]
                 flow_suspend()
+            end
+        else
+            rc = flow_do_job()
+            if rc ~= nil and rc < 0 then
+                return -1
+            elseif rc ~= 0 then
+                local last_rc = rc or 1
+                rc = flow_full_skill()
+                if rc == -1 then
+                    return -1
+                end
+                if rc == 1 and last_rc == 1 then
+                    automation.phase = global.phase["挂起"]
+                    flow_suspend()
+                end
             end
         end
     until false
@@ -627,20 +637,32 @@ function flow_prepare_job()
             return -1
         end
     end
+    var.flow = var.flow or {}
     local rc = recover(config.job_nl)
     if rc < 0 then
         return -1
     elseif rc == 1 then
-        var.flow = var.flow or {}
         var.flow.recover_retry = (var.flow.recover_retry or 0) + 1
         if var.flow.recover_retry > 5 then
-            var.flow.recover_retry = 0
-            return
+            -- 疗伤反复失败（多为节流期、平一指 CD 或仓库无药）：本轮不再带着不满的血去做任务，
+            -- 返回 1 让上层转练功（练功走 yun_regenerate/yun_recover，不受疗伤节流影响）。
+            -- 计数不清零，后续每轮只再试一次疗伤，避免每轮都空跑 5 遍准备流程。
+            show("疗伤未能完成，暂停任务转练功", "orange")
+            return 1
         end
         wait(0.5)
         return flow_prepare_job()
     else
         var.flow.recover_retry = 0
+    end
+    -- 气血过低时不接任务、不进战斗，先去练功把血补回来（避免带伤送死）
+    local min_qx = config.fight_min_qx
+    if type(min_qx) ~= "number" then
+        min_qx = 60
+    end
+    if (state.qx_max or 0) > 0 and (state.qx_pct or 0) < min_qx then
+        show("气血过低（"..tostring(state.qx_pct).."%），暂停任务转练功", "orange")
+        return 1
     end
     return
 end

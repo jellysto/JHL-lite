@@ -403,7 +403,13 @@ function take(drug)
         -- 递归重试只会拿到「你已经吃过一颗了，多吃无益。」并被上层判定为治疗失败）
         return take_return(0, l[0])
     elseif l[0] == "什么?" then
-        -- 「什么?」是角色 busy（正忙）时 fu 被吞掉的表现：先用 halt 反复试探脱忙，再重新服药
+        -- 「什么?」是角色 busy（正忙）时 fu 被吞掉的表现：先用 halt 反复试探脱忙，再重新服药。
+        -- 若「什么?」并非 busy 引起（命令被其他状态吞掉），wait_no_busy 会立即返回 0，
+        -- 而这里的递归又不是尾调用，旧逻辑会约 0.3 秒一轮无限递归并持续增长栈；故限重试 5 次
+        var.take.retry = (var.take.retry or 0) + 1
+        if var.take.retry > 5 then
+            return take_return(1, "服药重试超限")
+        end
         local rc = wait_no_busy("halt")
         if rc < 0 then
             return take_return(-1)

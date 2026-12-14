@@ -8,6 +8,7 @@ config = {
     mole_limit  = 0,            -- 控制神上限
     job_nl      = "double",     -- 任务所需内力, 可添写 具体数字(如: 10000) 或 "double"(表示最大内力值的双倍)
     beat_killer = false,        -- 遇到 NPC 杀手时是否战斗
+    fight_min_qx = 60,          -- 任务战斗的最低气血百分比，低于该值不接任务/不战斗，先去练功回血
     soft_reset  = true,         -- 重置时只重建脚本状态，不重载 profile（false 为整包重载）
     jobs = {
         "门派任务",     ["门派任务"]     = { name = "family_job", active = false, enable = true },         --公共任务

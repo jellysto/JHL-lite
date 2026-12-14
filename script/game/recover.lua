@@ -1395,7 +1395,8 @@ function heal_recover(pct, layer)
     if (layer or 0) > 50 then
         return heal_recover_return(1, "恢复次数过多")
     end
-    if state.qx_pct >= (pct or 100) then
+    -- 气血默认恢复到 95% 即视为达标：留 5% 余量，避免「差一点就判失败」反复空转
+    if state.qx_pct >= (pct or 95) then
         return heal_recover_return(0)
     end
     if timer.is_exist("recover_throttle") then
@@ -1508,8 +1509,11 @@ function dazuo_exec(target)
     end
     if var.dazuo.param[1] == 0 then
         -- 已无可用打坐量：固定目标仍未达成时必须明确失败，否则调用方见 0 就无条件重入，
-        -- 而 state.nl 不再增长，形成无 wait 的纯 CPU 死循环（linjizhuang/wuji/dulong powerup）
-        if var.dazuo.goal ~= nil and state.nl < var.dazuo.goal then
+        -- 而 state.nl 不再增长，形成无 wait 的纯 CPU 死循环（linjizhuang/wuji/dulong powerup）。
+        -- normal 模式（recover_dazuo 任务前补内力）不能在这里判失败：差额小于一次基础打坐量时
+        -- dazuo_analysis 本就返回 0，须交回 recover_dazuo 补满 js/qx/jl 后再决定，
+        -- 否则 nl 卡在 target-base 区间会永久判失败，任务永远无法准备完成
+        if var.dazuo.mode ~= "normal" and var.dazuo.goal ~= nil and state.nl < var.dazuo.goal then
             return 1, "打坐无法推进"
         end
         return 0
