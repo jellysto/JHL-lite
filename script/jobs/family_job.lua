@@ -978,11 +978,17 @@ function family_job_post_recover()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ family_job_post_recover ］")
     var.move = false
-    if heal_regenerate(70) < 0  then
+    local rc = heal_regenerate(70)
+    if rc < 0 then
         return -1
+    elseif rc == 1 then
+        return recover_throttle()
     end
-    if heal_recover() < 0  then
+    rc = heal_recover()
+    if rc < 0 then
         return -1
+    elseif rc == 1 then
+        return recover_throttle()
     end
     var.move = nil
     return

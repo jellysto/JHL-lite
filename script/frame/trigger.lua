@@ -117,8 +117,18 @@ function trigger.add(name, send, group, options, order, pattern)
     if options.Enable == nil then
         options.Enable = true
     end
+    -- 空串组视同无组，避免建出 triggers.group[""] 这种取不到的组
+    if group == "" then
+        group = nil
+    end
+    -- order 必须是 1..100 的整数：小数/NaN 会索引 triggers.fire[n] 的 nil 档位
     order = order or 100
-    if type(order) ~= "number" or order < 1 or order > 100 then
+    if type(order) ~= "number" or order ~= order then
+        order = 100
+    else
+        order = math.floor(order)
+    end
+    if order < 1 or order > 100 then
         order = 100
     end
 

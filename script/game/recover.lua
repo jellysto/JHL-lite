@@ -173,6 +173,9 @@ function yun_refresh(layer)
         end
         var.yun_refresh.layer = var.yun_refresh.layer + 1
     end
+    if (layer or 0) > 50 then
+        return yun_refresh_return(-1, "恢复次数过多")
+    end
     local l,rc,msg
     if env.current.name == "擂台下" or 
        env.current.name == "讲玄室" then
@@ -300,6 +303,9 @@ function yun_jiexue(layer)
         end
         var.yun_jiexue.layer = var.yun_jiexue.layer + 1
     end
+    if (layer or 0) > 50 then
+        return yun_jiexue_return(-1, "解穴次数过多")
+    end
     if var.fight ~= nil then
         return yun_jiexue_return(1, "治疗失败")
     end
@@ -378,6 +384,9 @@ function yun_bidu(layer)
         end
         var.yun_bidu.layer = var.yun_bidu.layer + 1
     end
+    if (layer or 0) > 50 then
+        return yun_bidu_return(-1, "逼毒次数过多")
+    end
     if var.fight ~= nil then
         return yun_bidu_return(1, "治疗失败")
     end
@@ -409,6 +418,11 @@ function yun_bidu_exec()
         local rc,msg = dazuo()
         if rc ~= 0 then
             return rc,msg
+        end
+        -- 打完坐仍够不到门槛（「内力不足」回显把 base 提到 nl+1，而 nl 已到上限）时
+        -- 必须放弃，否则 dazuo 每轮立即返回 0，形成无 wait 的纯 CPU 死循环
+        if state.nl < var.yun_bidu.base then
+            return 1, "内力不足以逼毒"
         end
         return yun_bidu_exec()
     end
@@ -464,6 +478,9 @@ function yun_forceheal(layer)
         end
         var.yun_forceheal.layer = var.yun_forceheal.layer + 1
     end
+    if (layer or 0) > 50 then
+        return yun_forceheal_return(-1, "疗伤次数过多")
+    end
     if var.fight ~= nil then
         return yun_forceheal_return(1, "治疗失败")
     end
@@ -491,6 +508,11 @@ end
 function yun_forceheal_exec()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ yun_forceheal_exec ］")
+    -- 每次运功疗伤成功都会再确认一轮，正常几次即结束；上限兜住「回显一直成功但内伤不解」的循环
+    var.yun_forceheal.exec = (var.yun_forceheal.exec or 0) + 1
+    if var.yun_forceheal.exec > 50 then
+        return 1, "疗伤次数过多"
+    end
     local rc,msg
     if state.qx_pct < 50 then
         rc,msg = heal_recover(50)
@@ -527,6 +549,10 @@ function yun_forceheal_exec()
         rc,msg = dazuo()
         if rc ~= 0 then
             return rc,msg
+        end
+        -- 打坐返回成功但内力仍不到 50（nemesis：内力上限本身 < 50）时放弃，避免立即重入
+        if state.nl < 50 then
+            return 1, "内力不足"
         end
         return yun_forceheal_exec()
     end
@@ -622,6 +648,9 @@ function yun_heal(layer)
         end
         var.yun_heal.layer = var.yun_heal.layer + 1
     end
+    if (layer or 0) > 50 then
+        return yun_heal_return(-1, "疗伤次数过多")
+    end
     if var.fight ~= nil then
         return yun_heal_return(1, "治疗失败")
     end
@@ -649,6 +678,11 @@ end
 function yun_heal_exec()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ yun_heal_exec ］")
+    -- 同 yun_forceheal_exec：兜住「疗伤回显一直成功」的无限确认
+    var.yun_heal.exec = (var.yun_heal.exec or 0) + 1
+    if var.yun_heal.exec > 50 then
+        return 1, "疗伤次数过多"
+    end
     local rc,msg
     if state.qx_pct < 50 then
         return 1,"治疗失败"
@@ -685,6 +719,9 @@ function yun_heal_exec()
         rc,msg = dazuo()
         if rc ~= 0 then
             return rc,msg
+        end
+        if state.nl < 50 then
+            return 1, "内力不足"
         end
         return yun_heal_exec()
     end
@@ -761,13 +798,14 @@ function take_drugs(drugs, layer)
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ take_drugs ］参数：drugs = "..table.tostring(drugs)..", layer = "..tostring(layer))
     if var.take_drugs == nil then
-        var.take_drugs = { layer = 0 }
+        var.take_drugs = { layer = 0, tried = {} }
     else
         if var.take_drugs.layer + 1 ~= (layer or 0) then
             return take_drugs_return(1, "重复循环")
         end
         var.take_drugs.layer = var.take_drugs.layer + 1
     end
+    var.take_drugs.tried = var.take_drugs.tried or {}
     for _,v in ipairs(drugs) do
         if state.buff[v] ~= false then
             local rc = take_drugs_exec(v)
@@ -811,10 +849,25 @@ function take_drugs_exec(drug)
         end
     elseif msg == false then
         if var.move == nil then
+            -- 同一次服药会话内每种药最多尝试获取一次，避免拿不到药时反复原地重试
+            if var.take_drugs ~= nil and var.take_drugs.tried[drug] == true then
+                return 1, "无法获得"
+            end
             rc = aquire({[drug] = 1})
             if rc < 0 then
                 return -1
+            elseif rc == 2 then
+                if var.take_drugs ~= nil then
+                    var.take_drugs.tried[drug] = true
+                end
+                return 1, "无法获得"
             elseif rc == 0 then
+                if is_own(drug) ~= true then
+                    if var.take_drugs ~= nil then
+                        var.take_drugs.tried[drug] = true
+                    end
+                    return 1, "无法获得"
+                end
                 return take_drugs_exec(drug)
             end
         end
@@ -853,6 +906,9 @@ end
 function ask_ping()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ ask_ping ］")
+    if timer.is_exist("recover_throttle") then
+        return 1, "疗伤节流"
+    end
     if var.ask_ping == nil then
         var.ask_ping = { layer = 0 }
     else
@@ -1062,7 +1118,9 @@ function linjizhuang_yun_daxiao()
                         "^你已经受伤过重，只怕一运真气便有生命危险！$")
     if l == false then
         return -1
-    elseif l[0] == "你已经运功调节精气大小了。" or l[0] == "以你现在的状态，不需要运功调节精气大小。" then
+    elseif l[0] == "你已经运功调节精气大小了。" or 
+           l[0] == "以你现在的状态，不需要运功调节精气大小。" or
+           l[0] == "你的内力不够。" then
         return 1,"治疗失败"
     else
         if run_hp() < 0 then
@@ -1124,7 +1182,8 @@ function dulong_yun_powerup()
                         "^你已经受伤过重，只怕一运真气便有生命危险！$")
     if l == false then
         return -1
-    elseif l[0] == "你已经在运功中了。" then
+    elseif l[0] == "你已经在运功中了。" or 
+           l[0] == "你的内力不够。" then
         return 1,"治疗失败"
     else
         if run_hp() < 0 then
@@ -1240,7 +1299,8 @@ function wuji_yun_wuji()
                         "^你的内力不足。$")
     if l == false then
         return -1
-    elseif l[0] == "你已经在运功中了。" then
+    elseif l[0] == "你已经在运功中了。" or 
+           l[0] == "你的内力不足。" then
         return 1,"治疗失败"
     else
         if run_hp() < 0 then
@@ -1254,6 +1314,22 @@ function wuji_yun_wuji()
     end
 end
 
+-- 疗伤失败节流：任务层收到 recover 返回 1（治疗失败）后调用，
+-- 在 seconds 秒内 heal_regenerate/heal_recover 直接返回 1，不再空转重试
+function recover_throttle(seconds)
+    message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
+            "函数［ recover_throttle ］参数：seconds = "..tostring(seconds))
+    seconds = seconds or 300
+    if timer.is_exist("recover_throttle") then
+        return 1
+    end
+    timer.add("recover_throttle", seconds,
+              function () timer.delete("recover_throttle") end,
+              "state", {Enable=true, OneShot=true})
+    show("疗伤未能完成，暂停疗伤 "..seconds.." 秒", "orange")
+    return 1
+end
+
 function heal_regenerate(pct, layer)
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ heal_regenerate ］参数：pct = "..tostring(pct)..", layer = "..tostring(layer))
@@ -1265,8 +1341,14 @@ function heal_regenerate(pct, layer)
         end
         var.heal_regenerate.layer = var.heal_regenerate.layer + 1
     end
+    if (layer or 0) > 50 then
+        return heal_regenerate_return(1, "恢复次数过多")
+    end
     if state.js_pct >= (pct or 100) then
         return heal_regenerate_return(0)
+    end
+    if timer.is_exist("recover_throttle") then
+        return heal_regenerate_return(1, "疗伤节流")
     end
     local rc = force_regenerate()
     if rc < 0 then
@@ -1310,8 +1392,14 @@ function heal_recover(pct, layer)
         end
         var.heal_recover.layer = var.heal_recover.layer + 1
     end
+    if (layer or 0) > 50 then
+        return heal_recover_return(1, "恢复次数过多")
+    end
     if state.qx_pct >= (pct or 100) then
         return heal_recover_return(0)
+    end
+    if timer.is_exist("recover_throttle") then
+        return heal_recover_return(1, "疗伤节流")
     end
     local rc
     if state.qx_pct < 80 then
@@ -1394,6 +1482,7 @@ function dazuo(target, mode)
             target = math.floor(state.nl_max * 1.2)
         end
     end
+    var.dazuo.goal = target
     var.dazuo.param = { dazuo_analysis(target, mode) }
     return dazuo_return(dazuo_exec(target))
 end
@@ -1411,7 +1500,18 @@ end
 function dazuo_exec(target)
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ dazuo_exec ］参数：target = "..tostring(target))
+    -- 递归轮次上限：正常打坐每轮都有 wait，只有「状态不推进」的异常循环才会撞到，
+    -- 兜住忙/回显异常/参数不变等所有无进展重算
+    var.dazuo.retry = (var.dazuo.retry or 0) + 1
+    if var.dazuo.retry > 1000 then
+        return 1, "打坐次数过多"
+    end
     if var.dazuo.param[1] == 0 then
+        -- 已无可用打坐量：固定目标仍未达成时必须明确失败，否则调用方见 0 就无条件重入，
+        -- 而 state.nl 不再增长，形成无 wait 的纯 CPU 死循环（linjizhuang/wuji/dulong powerup）
+        if var.dazuo.goal ~= nil and state.nl < var.dazuo.goal then
+            return 1, "打坐无法推进"
+        end
         return 0
     end
     if carryon.inventory["炼心石:lianxin shi"] == nil then
@@ -1423,11 +1523,32 @@ function dazuo_exec(target)
         target = math.min(state.nl + var.dazuo.param[2], state.nl_max * 2 - 1)
     end
     if state.nl > target - var.dazuo.param[2] then
-        if var.dazuo.mode ~= "normal" then
+        if var.dazuo.mode == "normal" then
+            if state.nl + var.dazuo.param[2] >= state.nl_max * 2 then
+                return 0
+            end
+        elseif var.dazuo.goal == nil or state.nl >= var.dazuo.goal then
             return 0
-        end
-        if state.nl + var.dazuo.param[2] >= state.nl_max * 2 then
-            return 0
+        else
+            -- 固定目标：差额已小于一次最大打坐量时按差额收缩（最少 10 点），
+            -- 把 nl 顶过目标，避免「只差几点却判定完成」后调用方原地重入
+            local outcome = math.max(var.dazuo.goal - state.nl - 1, 10)
+            outcome = math.min(outcome, var.dazuo.param[3], state.qx - 1)
+            if outcome < 10 then
+                return 1, "打坐无法推进"
+            end
+            var.dazuo.param[1] = outcome
+            var.dazuo.param[3] = outcome
+            local income
+            if carryon.inventory["炼心石:lianxin shi"] == nil then
+                income = outcome + 1
+            else
+                income = (outcome + 1) * 2
+            end
+            if state.nl + income > state.nl_max * 2 then
+                return 1, "打坐无法推进"
+            end
+            var.dazuo.param[2] = income
         end
     end
     local rc,msg
@@ -1473,7 +1594,10 @@ function dazuo_exec(target)
             if rc ~= 0 then
                 return rc,msg
             end
-        elseif var.dazuo.param[1] == 0 then
+        else
+            -- nl < 20 无法运功，只能等自然恢复；原来这里写的是 param[1] == 0，
+            -- 而 param[1] 在上方已保证非 0，条件恒假 → 既不运功也不等待，
+            -- 直接重算参数并递归，形成无 wait 的纯 CPU 死循环（qx 低于一次基础打坐量时必现）
             rc = wait_recover()
             if rc < 0 then
                 return -1
@@ -1681,9 +1805,12 @@ function recover(nl)
     return recover_dazuo(nl)
 end
 
-function recover_dazuo(nl)
+function recover_dazuo(nl, layer)
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ recover_dazuo ］参数：nl = "..tostring(nl))
+    if (layer or 0) > 50 then
+        return 1, "打坐恢复次数过多"
+    end
     local rc,msg = dazuo(nl or "double", "normal")
     if rc ~= 0 then
         return rc,msg
@@ -1711,5 +1838,5 @@ function recover_dazuo(nl)
             return rc,msg
         end
     end
-    return recover_dazuo(nl)
+    return recover_dazuo(nl, (layer or 0) + 1)
 end

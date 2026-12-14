@@ -387,7 +387,7 @@ end
 function take(drug)
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ take ］参数：drug = "..tostring(drug))
-    var.take = var.take or { halt = false }
+    var.take = var.take or {}
     local l = wait_line("fu "..drug,
                         30, {StopEval=true}, 10,
                         "^你吃下一\\S+|"..
@@ -398,11 +398,17 @@ function take(drug)
         return take_return(-1)
     elseif run_hp() < 0 then
         return take_return(-1)
-    elseif l[0] == "什么?" or string.match(l[0], "你吃下一") then
-        wait(0.1)
-        if var.take.halt == false then
-            var.take.halt = true
-            run("halt")
+    elseif string.match(l[0], "你吃下一") then
+        -- 服药成功，直接返回 0；不再 halt 后重发 fu（旧逻辑把成功回显当成命令无效，
+        -- 递归重试只会拿到「你已经吃过一颗了，多吃无益。」并被上层判定为治疗失败）
+        return take_return(0, l[0])
+    elseif l[0] == "什么?" then
+        -- 「什么?」是角色 busy（正忙）时 fu 被吞掉的表现：先用 halt 反复试探脱忙，再重新服药
+        local rc = wait_no_busy("halt")
+        if rc < 0 then
+            return take_return(-1)
+        elseif rc ~= 0 then
+            return take_return(1, "无法解除繁忙")
         end
         return take_return(take(drug))
     else
@@ -1243,13 +1249,14 @@ function aquire(list)
         return aquire_return(0)
     end
     if var.aquire == nil then
-        var.aquire = var.aquire or { layer = 0, list = list, place = {}, get = {}, plan = {} }
+        var.aquire = var.aquire or { layer = 0, list = list, place = {}, get = {}, plan = {}, fail = {} }
     else
         if var.aquire.layer + 1 > 0 then
             return aquire_return(1, "重复循环")
         end
         var.aquire.layer = var.aquire.layer + 1
     end
+    var.aquire.fail = var.aquire.fail or {}
     return aquire_return(aquire_exec(list))
 end
 
@@ -1277,10 +1284,13 @@ function aquire_plan(item, count)
     end
     if items[item] == nil then
         show("未定义 "..item, "orange")
+        var.aquire.fail[item] = true
+        var.aquire.list[item] = nil
         return
     end
     if #(items[item].place or {}) == 0 then
         show("无法获得 "..item, "orange")
+        var.aquire.fail[item] = true
         var.aquire.list[item] = nil
         return
     end
@@ -1290,6 +1300,7 @@ function aquire_plan(item, count)
         local room_id,method = set.shift(var.aquire.place[item]),set.shift(var.aquire.get[item])
         if method == nil then
             show("未定义获取方式 "..item, "orange")
+            var.aquire.fail[item] = true
             var.aquire.list[item] = nil
             return
         end
@@ -1307,6 +1318,7 @@ function aquire_plan(item, count)
         end
     else
         show("无法获得 "..item, "orange")
+        var.aquire.fail[item] = true
         var.aquire.list[item] = nil
     end
     return
@@ -1366,6 +1378,10 @@ function aquire_exec(list)
         end
     end
     if table.is_empty(var.aquire.list) then
+        -- 0：全部获得；2：有物品无法获得而放弃（调用方不得据此重试，避免无 wait 的尾递归死循环）
+        if next(var.aquire.fail or {}) ~= nil then
+            return 2,var.aquire.fail
+        end
         return 0
     else
         return 1,var.aquire.list

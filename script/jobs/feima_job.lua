@@ -775,12 +775,14 @@ function feima_job_start_sub_thread()
     if rc < 0 then
         return -1
     elseif rc == 1 then
+        recover_throttle()
         return feima_job_pause_sub_thread()
     end
     rc = heal_recover()
     if rc < 0 then
         return -1
     elseif rc == 1 then
+        recover_throttle()
         return feima_job_pause_sub_thread()
     end
     rc = feima_job_dazuo()

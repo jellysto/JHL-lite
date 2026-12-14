@@ -1479,6 +1479,7 @@ function valid_ask_yuluwan()
     end
 end
 
+-- 气血丹药/精神丹药只有第一次服用有效，第二次及以后只浪费不回复，故只置标记、不设复位
 function invalid_fu_qixuedanyao()
     state.buff["气血丹药:qixue danyao"] = false
 end

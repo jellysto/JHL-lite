@@ -94,7 +94,8 @@ tar xf Mudlet-<version>-linux-x64.AppImage.tar
 #### 机器人配置
 
 - 下载机器人（精简版：不含摸金、藏经阁、要犯三任务，推荐最新版，历史版本按需选择）：
-  - [v2.8.1](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.8.1.zip) —— 精简版，当前版本（同步 v2.8.1：修复同名计时器重复添加崩溃，加固计时器组操作、一次性自续与触发器组表清理）
+  - [v2.8.2](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.8.2.zip) —— 精简版，当前版本（同步 v2.8.2：修疗伤链路取药/服药/打坐/运功多处死循环与递归失控，补疗伤失败节流，触发器参数归一）
+  - [v2.8.1](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.8.1.zip) —— 精简版（同步 v2.8.1：修复同名计时器重复添加崩溃，加固计时器组操作、一次性自续与触发器组表清理）
   - [v2.8.0](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.8.0.zip) —— 精简版（同步 v2.8.0：软重置只保留任务 cd 与统计信息，清空全部任务状态并在重建后重新采集数据，仍走软重置路径）
   - [v2.7.6](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.7.6.zip) —— 精简版（同步 v2.7.6：新增 jifa dodge 轻功有效等级异常检查，为 0 或负数时自动 quit 重连）
   - [v2.7.5](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.7.5.zip) —— 精简版（同步 v2.7.5：平叛任务加载提示，清理夺宝等任务脚本的注释与空行）
@@ -176,9 +177,10 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具
 
 ## 版本与修复记录
 
-本仓库默认分支为 **mudlet**，基于最初版代码（现 tag **v2.0.0**）逐条移植纯业务 bug 修复，不引入任何性能框架改动（触发引擎、路径/编译缓存、GC 调优、日志惰性化均保持最初版原样），以保持最初版的资源占用特性。当前版本 tag 为 **v2.8.1**。性能优化版在 **OptimizePerformance** 分支（tag v1.0.0），冻结维护。console 缓冲按当前配置调整为 `setConsoleBufferSize(3000, 300)`。
+本仓库默认分支为 **mudlet**，基于最初版代码（现 tag **v2.0.0**）逐条移植纯业务 bug 修复，不引入任何性能框架改动（触发引擎、路径/编译缓存、GC 调优、日志惰性化均保持最初版原样），以保持最初版的资源占用特性。当前版本 tag 为 **v2.8.2**。性能优化版在 **OptimizePerformance** 分支（tag v1.0.0），冻结维护。console 缓冲按当前配置调整为 `setConsoleBufferSize(3000, 300)`。
 
 > 2026-12-14
+- **触发器参数归一**：`trigger.add` 的 `group` 传入空串时按无组处理（原会建出 `triggers.group[""]` 这种只能按空串取回的组）；`order` 归一为 1..100 的整数，小数向下取整、NaN/非数字/越界一律回落 100（原小数会索引 `triggers.fire[1.5]` 的 nil 档位报错）。
 - **修复同名计时器重复添加报错**：`timer.add` 原在删除同名旧计时器之前建组，而 `timer.delete` 会把变空的 `timers.group[group]` 整表清掉，导致同名计时器带组二次添加（如破障 cd 重挂）在索引 `timers.group[group][name]` 时崩溃（日志 `timer.lua:53: attempt to index field '?' (a nil value)`，破障免死分支挂 cd 时中断、任务卡在当轮）；改为删除旧计时器之后再重建组，并在 `timer.delete` 清理组时对已缺失的组做空值保护。
 - **计时器框架审计**：`timer.enable_group`/`disable_group`/`delete_group` 原写作 `rc = rc and f(k)`，首个成员失败后其余成员被短路跳过，改为逐个执行并聚合返回值；一次性计时器在回调里重挂同名计时器（如 keepalive 自续）时，回调末尾按名字自删会误删刚建的新计时器，改为按实例代号自删（代号不符即跳过），字符串与函数两种 send 路径统一。
 - **触发器组表空值保护**：`trigger.delete` 清理所属组时未判断组表是否还在，组被清空后再次删除会在 `triggers.group[group][name]` 索引 nil（与计时器同类隐患），补 `triggers.group[group] ~= nil`；`trigger.add` 本身是「先删同名旧项、后建组」的正确顺序，无同名带组重挂崩溃。
@@ -186,6 +188,12 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具
 - **重置后保留用药冷却**：快照补入 `state.buff`/`state.debuff` 及对应计时器（九花玉露丸、三黄宝蜡丸、大血藤、人参果、雪莲、气血/精神丹药、平一指大力丸），仅保留值为 `false` 的冷却标记（运功类增益随重连失效，交由重建后重新采集），重建时按剩余秒数重新挂表；修复重置后 `state.buff` 为空、`take_drugs` 的 `~= false` 判定成立而重复嗑药、浪费库存的问题；`state` 同时补上 `debuff` 空表，避免减益计时恢复时索引 nil。
 - **手动 reset 与软重置统一**：手动 `reset` 不再走旧的重量级快照，与自动重置一致只保留任务 cd、药效与统计后重新采集；`reset -f` 在此基础上再把任务 cd 与统计一并丢弃（彻底重置）。
 - **新增 jifa dodge 异常检查**：参照臂力检查，在 flow_prepare_job 中每 60 秒检查一次轻功（enable dodge）有效等级，若为 0 或负数（如 -1341）则 quit 并重连，复用 arm 的 quit/recover 流程；同时将 enable 技能采集正则由 `(\d+)` 改为 `(-?\d+)`，使负数等级能被正确采集。
+- **疗伤取药死循环**：`aquire` 原用返回 0 同时表示「全部获得」与「无途径放弃」，`take_drugs_exec` 见 0 就重新取药，平一指 cd 未到且仓库无药时陷入无 wait 的尾递归（Mudlet 界面卡死）。现 `aquire` 无法获得物品时记入 `var.aquire.fail` 并返回 2（带回明细），`take_drugs_exec` 遇 2 立即放弃，另有 `is_own` 二次确认与会话内 `var.take_drugs.tried` 去重兜底。
+- **服药成功被误判**：`take()` 的 `wait_line` 已匹配到 `^你吃下一\S+`（服药成功），却和 `^什么\?$`（角色 busy 时 `fu` 被吞）走同一分支——先 `halt` 再重发 `fu`，第二次必然拿到「你已经吃过一颗了，多吃无益。」并返回 1，`take_drugs` 于是一律判为「治疗失败」，连带触发疗伤节流。现服药成功直接返回 0（带回原始回显）；`什么?` 改用 `wait_no_busy("halt")` 循环 `halt;eat busy` 探测到脱忙后再重新服药（原来只 `halt` 一次就重发，忙时仍会连吃失败）。
+- **疗伤失败节流**：`heal_regenerate`、`heal_recover`、`ask_ping` 入口检查 `recover_throttle` 计时器，门派任务与飞马镖局在疗伤返回 1（治疗失败）时调用 `recover_throttle()` 暂停疗伤 300 秒，避免 cd 未到或无药时反复空转；气血/精神已满仍优先返回 0。
+- **疗伤链路死循环复查**：逐函数排查递归后修掉三处——① `dazuo_exec` 在「可用打坐量小于一次基础量」时判的是 `param[1] == 0`，而上一行已保证 `param[1] ~= 0`，条件恒假，既不运功也不等待，直接重算参数并递归，`qx` 低于基础打坐量且 `nl < 20` 时纯 CPU 死循环（Mudlet 冻结），改为 `else` 走 `wait_recover`；② `yun_bidu_exec` 的「内力不足」把门槛抬到 `nl+1`，若门槛高于内力上限，`dazuo` 每轮立即返回成功却永不达标，同样纯 CPU 死循环，补「打完仍不达标即放弃」；③ `linjizhuang_yun_daxiao`/`dulong_yun_powerup`/`wuji_yun_wuji` 收到「你的内力不够/不足」时落到重试分支无限刷命令，改为直接返回 1。
+- **疗伤递归加界**：`yun_refresh`/`yun_jiexue`/`yun_bidu`/`yun_forceheal`/`yun_heal`/`heal_regenerate`/`heal_recover`/`recover_dazuo` 补 50 层上限（原来只有 `yun_regenerate`/`yun_recover`/`wait_recover`/`dulong_yun_cure` 有），`yun_forceheal_exec`/`yun_heal_exec` 补 50 轮上限（防止「疗伤回显一直成功」的无限确认），`dazuo_exec` 补 1000 轮上限兜住忙/回显异常等无进展重算；`yun_forceheal_exec`/`yun_heal_exec` 的 `nl < 50` 打坐分支补「打完仍不足即返回 1」。
+- **打坐死循环**：`dazuo_exec` 在「已无可用打坐量」（`param[1] == 0`）和非 normal 模式「距目标不足一次打坐量」两处都静默 `return 0`，而 `linjizhuang_yun_daxiao`（2000）、`wuji_yun_wuji`（3500）、`dulong_yun_powerup`/`dulong_yun_cure`（300）见 0 就无条件重入、`state.nl` 却不再增长，形成无 wait 的纯 CPU 死循环（Mudlet 卡死）。现固定目标未达成一律返回 1（明确无法推进）；差额小于一次最大打坐量时把打坐量收缩到「刚好顶过目标」（最少 10 点，受 qx 与 `nl_max*2` 约束），nl=1990 能真正顶到 2000 再运功；`dazuo()` 无参行为不变。
 
 > 2026-12-13
 - **平叛任务加载提示**：参照保护任务，在 pingpan_job.lua 末尾补上脚本加载成功提示（「加载 script/jobs/pingpan_job.lua …… 成功」），便于确认该任务脚本已正常载入。
