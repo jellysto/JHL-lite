@@ -208,7 +208,7 @@ function dulong_job_dazuo()
     end
     local factor = (profile.family == "神龙教") and 1 or 1.5
     local target = math.floor((state.nl_max or 0) * factor) + 100
-    local rc = dazuo(target, "normal")
+    local rc = dazuo(target, "dulong")
     if rc < 0 then
         return -1
     elseif rc == 1 then
@@ -217,7 +217,11 @@ function dulong_job_dazuo()
     if run_hp() < 0 then
         return -1
     end
-    show("毒龙任务打坐完成：内力 "..tostring(state.nl).."/"..tostring(state.nl_max), "green")
+    if state.nl < target then
+        show("毒龙打坐未达标：内力 "..tostring(state.nl).."/"..tostring(target), "orange")
+        return 1
+    end
+    show("毒龙任务打坐完成：内力 "..tostring(state.nl).."/"..tostring(target), "green")
 end
 
 function dulong_job_convert(times)

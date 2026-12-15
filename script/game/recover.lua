@@ -1715,6 +1715,19 @@ function dazuo_exec(target)
             return 1, "中断事件"
         end
         if run_hp() < 0 then return -1 end
+        -- 第一次打坐可能已生效、只是回显丢失：
+        -- state 已刷新，必须重算本次打坐量，否则重试
+        -- 仍发旧参数（nl 已涨却按旧差额打坐），
+        -- 会触发"练内功要有间隔"被拒或白耗气血。
+        var.dazuo.param = { dazuo_analysis(target, var.dazuo.mode) }
+        if var.dazuo.param[1] == 0 then
+            -- 重算后已无需打坐：固定目标未达成才判失败，
+            -- 其余（含 normal 模式达标）按成功收尾，不再发命令。
+            if var.dazuo.mode ~= "normal" and var.dazuo.goal ~= nil and state.nl < var.dazuo.goal then
+                return 1, "打坐无法推进"
+            end
+            return 0
+        end
         show("dazuo 超时，第 " .. retry .. "/3 次重试", "yellow")
     end
     
@@ -1801,7 +1814,34 @@ function dazuo_analysis(target, mode)
             base = math.modf(base * 1.25)
         end
     end
-    if mode == "normal" then
+    if mode == "dulong" then
+        -- 毒龙目标为 nl_max×factor+100（最高 1.5 倍+100），必须严格打到达标值：
+        -- 差额大时按差额一次打满（与 normal 同样快），差额不足一次基础量时
+        -- 改用基础量收尾顶过目标；不能像 normal 那样 outcome<10 就返回 0
+        -- （那会在 nl 尚未达标时被当成打坐完成）。
+        income = math.max(target - state.nl, 0)
+        if income == 0 then
+            return 0, 0, base
+        end
+        if carryon.inventory["炼心石:lianxin shi"] == nil then
+            outcome = math.min(income - 1, math.max(state.qx - 1, 0))
+        else
+            outcome = math.min(math.max(math.modf(income / 2 - 1), 0), math.max(state.qx - 1, 0))
+        end
+        if outcome < 10 then
+            -- 差额偏小：改用一次基础打坐量收尾，让 nl 越过 target（允许略微超过）
+            outcome = math.min(base, math.max(state.qx - 1, 0))
+            if carryon.inventory["炼心石:lianxin shi"] == nil then
+                income = outcome + 1
+            else
+                income = (outcome + 1) * 2
+            end
+        end
+        if (outcome < 10) or (state.nl + income > state.nl_max * 2) then
+            outcome = 0
+            income = 0
+        end
+    elseif mode == "normal" then
         income = math.max(target - state.nl, 0)
         if carryon.inventory["炼心石:lianxin shi"] == nil then
             outcome = math.min(income - 1, math.max(state.qx - 1, 0))
