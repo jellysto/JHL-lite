@@ -333,8 +333,11 @@ end
 function yun_jiexue_exec()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ yun_jiexue_exec ］")
-    local l = wait_line("yun jiexue",
-                        300, {StopEval=true}, 10,
+    -- 超时重试：120 秒无响应则脱忙、刷新状态后重试，最多 3 次（防网络断线长时间等待）
+    local l = false
+    for retry = 1, 3 do
+        l = wait_line("yun jiexue",
+                        120, {StopEval=true}, 10,
                         "^你运功良久，终于解开了所有行气受阻的经脉窍穴。$|"..
                         "^你并未被封住穴道。$|"..
                         "^你无法在战斗中专心解穴。$|"..
@@ -343,6 +346,20 @@ function yun_jiexue_exec()
                         "^\\( 你上一个动作还没有完成，不能施用内功。\\)$|"..
                         "^\\( 你多处窍穴被封，行气线路受阻。\\)$|"..
                         "^你目前还没有任何为 中断事件 的变量设定。$")
+        if l ~= false then break end
+        if retry == 3 then break end   -- 第 3 次仍无响应，直接放弃，不再脱忙/刷新
+        -- 超时：先刷新看门狗心跳，再脱忙、刷新气血精神，然后重试
+        automation.idle = false
+        local wrc = wait_no_busy("halt")
+        if wrc < 0 then
+            return -1
+        elseif wrc == 1 then
+            return 1, "中断事件"
+        end
+        if run_hp() < 0 then return -1 end
+        show("yun jiexue 超时，第 " .. retry .. "/3 次重试", "yellow")
+    end
+    
     if l == false then
         return -1
     elseif l[0] == "你并未被封住穴道。" then
@@ -426,8 +443,11 @@ function yun_bidu_exec()
         end
         return yun_bidu_exec()
     end
-    local l = wait_line("yun bidu",
-                        300, {StopEval=true}, 10,
+    -- 超时重试：120 秒无响应则脱忙、刷新状态后重试，最多 3 次（防网络断线长时间等待）
+    local l = false
+    for retry = 1, 3 do
+        l = wait_line("yun bidu",
+                        120, {StopEval=true}, 10,
                         "^你闭目而坐，急呼缓吸，过了一顿饭工夫，脸色略复红润。$|"..
                         "^你并未中毒。$|"..
                         "^你无法在战斗中运功疗毒。$|"..
@@ -436,6 +456,20 @@ function yun_bidu_exec()
                         "^\\( 你上一个动作还没有完成，不能施用内功。\\)$|"..
                         "^你目前还没有任何为 中断事件 的变量设定。$|"..
                         "^你现在的内力不足以运使内功逼出身上毒质。$")
+        if l ~= false then break end
+        if retry == 3 then break end   -- 第 3 次仍无响应，直接放弃，不再脱忙/刷新
+        -- 超时：先刷新看门狗心跳，再脱忙、刷新气血精神，然后重试
+        automation.idle = false
+        local wrc = wait_no_busy("halt")
+        if wrc < 0 then
+            return -1
+        elseif wrc == 1 then
+            return 1, "中断事件"
+        end
+        if run_hp() < 0 then return -1 end
+        show("yun bidu 超时，第 " .. retry .. "/3 次重试", "yellow")
+    end
+    
     if l == false then
         return -1
     elseif l[0] == "你并未中毒。" then
@@ -556,8 +590,11 @@ function yun_forceheal_exec()
         end
         return yun_forceheal_exec()
     end
-    local l = wait_line("yun forceheal",
-                        300, {StopEval=true}, 10,
+    -- 超时重试：120 秒无响应则脱忙、刷新状态后重试，最多 3 次（防网络断线长时间等待）
+    local l = false
+    for retry = 1, 3 do
+        l = wait_line("yun forceheal",
+                        120, {StopEval=true}, 10,
                         "^你没有内伤。$|"..
                         "^有人正在给他疗伤。$|"..
                         "^你无法在战斗中运功疗伤。$|"..
@@ -590,6 +627,20 @@ function yun_forceheal_exec()
                         "^你渐感真气不纯，后劲不继，内息一转，迅速收气，停止了内息的运转。$|"..
                         "^你目前还没有任何为 中断事件 的变量设定。$|"..
                         "^忽然你一阵头晕目眩，你所中的\\S+发作了！$")
+        if l ~= false then break end
+        if retry == 3 then break end   -- 第 3 次仍无响应，直接放弃，不再脱忙/刷新
+        -- 超时：先刷新看门狗心跳，再脱忙、刷新气血精神，然后重试
+        automation.idle = false
+        local wrc = wait_no_busy("halt")
+        if wrc < 0 then
+            return -1
+        elseif wrc == 1 then
+            return 1, "中断事件"
+        end
+        if run_hp() < 0 then return -1 end
+        show("yun forceheal 超时，第 " .. retry .. "/3 次重试", "yellow")
+    end
+    
     if l == false then
         return -1
     elseif l[0] == "你没有内伤。" or 
@@ -725,8 +776,11 @@ function yun_heal_exec()
         end
         return yun_heal_exec()
     end
-    local l = wait_line("yun heal",
-                        300, {StopEval=true}, 10, 
+    -- 超时重试：120 秒无响应则脱忙、刷新状态后重试，最多 3 次（防网络断线长时间等待）
+    local l = false
+    for retry = 1, 3 do
+        l = wait_line("yun heal",
+                        120, {StopEval=true}, 10, 
                         "^你并未受到内伤。$|"..
                         "^战斗中运功疗伤？找死吗？$|"..
                         "^你现在正忙着呢。$|"..
@@ -758,6 +812,20 @@ function yun_heal_exec()
                         "^你渐感真气不纯，后劲不继，内息一转，迅速收气，停止了内息的运转。$|"..
                         "^你目前还没有任何为 中断事件 的变量设定。$|"..
                         "^忽然你一阵头晕目眩，你所中的\\S+发作了！$")
+        if l ~= false then break end
+        if retry == 3 then break end   -- 第 3 次仍无响应，直接放弃，不再脱忙/刷新
+        -- 超时：先刷新看门狗心跳，再脱忙、刷新气血精神，然后重试
+        automation.idle = false
+        local wrc = wait_no_busy("halt")
+        if wrc < 0 then
+            return -1
+        elseif wrc == 1 then
+            return 1, "中断事件"
+        end
+        if run_hp() < 0 then return -1 end
+        show("yun heal 超时，第 " .. retry .. "/3 次重试", "yellow")
+    end
+    
     if l == false then
         return -1
     elseif l[0] == "战斗中运功疗伤？找死吗？" then
@@ -1615,8 +1683,11 @@ function dazuo_exec(target)
         var.dazuo.param = { dazuo_analysis(target, var.dazuo.mode) }
         return dazuo_exec(target)
     end
-    local l = wait_line("dazuo "..tostring(var.dazuo.param[1]),
-                        300, nil, 10,
+    -- 超时重试：120 秒无响应则脱忙、刷新状态后重试，最多 3 次（防网络断线长时间等待）
+    local l = false
+    for retry = 1, 3 do
+        l = wait_line("dazuo "..tostring(var.dazuo.param[1]),
+                        120, nil, 10,
                         "^你运功完毕，深深吸了口气，站了起来。$|"..
                         "^你现在正忙着呢。$|"..
                         "^你正忙着呢。$|"..
@@ -1633,6 +1704,20 @@ function dazuo_exec(target)
                         "^你双掌合十作揖，脸上依然笑容可掬，缓缓收回了罗汉伏魔功。$|"..
                         "^你目前还没有任何为 中断事件 的变量设定。$|"..
                         "^练内功要有间隙，太劳累会走火入魔的。$")
+        if l ~= false then break end
+        if retry == 3 then break end   -- 第 3 次仍无响应，直接放弃，不再脱忙/刷新
+        -- 超时：先刷新看门狗心跳，再脱忙、刷新气血精神，然后重试
+        automation.idle = false
+        local wrc = wait_no_busy("halt")
+        if wrc < 0 then
+            return -1
+        elseif wrc == 1 then
+            return 1, "中断事件"
+        end
+        if run_hp() < 0 then return -1 end
+        show("dazuo 超时，第 " .. retry .. "/3 次重试", "yellow")
+    end
+    
     if l == false then
         return -1
     end
