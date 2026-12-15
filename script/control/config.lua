@@ -5,6 +5,7 @@ config = {
     skill_prior = false,        -- 是否提升技能优先于获取经验
     save_pots   = true,         -- 是否自动储存潜能
     job_zuanyan = false,        -- 任务期间是否消耗潜能钻研
+    job_dulong  = false,        -- 毒龙任务手动开关，true 开启（仍受毒龙大法等级/潜能条件约束），false 关闭
     mole_limit  = 0,            -- 控制神上限
     job_nl      = "double",     -- 任务所需内力, 可添写 具体数字(如: 10000) 或 "double"(表示最大内力值的双倍)
     beat_killer = false,        -- 遇到 NPC 杀手时是否战斗

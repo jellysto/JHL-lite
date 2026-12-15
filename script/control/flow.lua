@@ -402,7 +402,7 @@ function start()
     end
     local dulong_dafa = ((skills or {}).special or {})["dulong-dafa"]
     local dulong_pot = tonumber(profile.pot) or 0
-    if dulong_dafa ~= nil and dulong_dafa.level ~= nil and dulong_dafa.level >= 120 and dulong_pot > 100000 then
+    if config.job_dulong == true and dulong_dafa ~= nil and dulong_dafa.level ~= nil and dulong_dafa.level >= 120 and dulong_pot > 100000 then
         require "dulong_job"
     elseif config.jobs["毒龙任务"] ~= nil then
         config.jobs["毒龙任务"] = nil

@@ -94,7 +94,8 @@ tar xf Mudlet-<version>-linux-x64.AppImage.tar
 #### 机器人配置
 
 - 下载机器人（精简版：不含摸金、藏经阁、要犯三任务，推荐最新版，历史版本按需选择）：
-  - [v2.8.3](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.8.3.zip) —— 精简版，当前版本（同步 v2.8.3：运功/打坐等待超时 300→120 秒，超时脱忙刷新状态后最多重试 3 次，避开 180 秒看门狗重置）
+  - [v2.8.4](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.8.4.zip) —— 精简版，当前版本（同步 v2.8.4：新增毒龙任务手动开关 config.job_dulong（默认关闭，可在 char.cfg 开启））
+  - [v2.8.3](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.8.3.zip) —— 精简版（同步 v2.8.3：运功/打坐等待超时 300→120 秒，超时脱忙刷新状态后最多重试 3 次，避开 180 秒看门狗重置）
   - [v2.8.2](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.8.2.zip) —— 精简版（同步 v2.8.2：修疗伤链路取药/服药/打坐/运功多处死循环与递归失控，补疗伤失败节流，触发器参数归一）
   - [v2.8.1](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.8.1.zip) —— 精简版（同步 v2.8.1：修复同名计时器重复添加崩溃，加固计时器组操作、一次性自续与触发器组表清理）
   - [v2.8.0](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.8.0.zip) —— 精简版（同步 v2.8.0：软重置只保留任务 cd 与统计信息，清空全部任务状态并在重建后重新采集数据，仍走软重置路径）
@@ -178,10 +179,11 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具
 
 ## 版本与修复记录
 
-本仓库默认分支为 **mudlet**，基于最初版代码（现 tag **v2.0.0**）逐条移植纯业务 bug 修复，不引入任何性能框架改动（触发引擎、路径/编译缓存、GC 调优、日志惰性化均保持最初版原样），以保持最初版的资源占用特性。当前版本 tag 为 **v2.8.3**。性能优化版在 **OptimizePerformance** 分支（tag v1.0.0），冻结维护。console 缓冲按当前配置调整为 `setConsoleBufferSize(3000, 300)`。
+本仓库默认分支为 **mudlet**，基于最初版代码（现 tag **v2.0.0**）逐条移植纯业务 bug 修复，不引入任何性能框架改动（触发引擎、路径/编译缓存、GC 调优、日志惰性化均保持最初版原样），以保持最初版的资源占用特性。当前版本 tag 为 **v2.8.4**。性能优化版在 **OptimizePerformance** 分支（tag v1.0.0），冻结维护。console 缓冲按当前配置调整为 `setConsoleBufferSize(3000, 300)`。
 
 > 2026-12-15
 - **运功超时重试避开看门狗**：`yun_jiexue_exec`/`yun_bidu_exec`/`yun_forceheal_exec`/`yun_heal_exec`/`dazuo_exec` 五处 `wait_line` 超时由 300 秒改为 120 秒（小于 180 秒看门狗阈值，避免长时间无响应被自动重置）；超时后先置 `automation.idle = false` 刷新心跳，再用 `wait_no_busy("halt")` 脱忙、`run_hp()` 刷新气血精神后重试，最多 3 次，第 3 次仍无响应直接放弃、不再脱忙刷新，避免网络断线时反复重试把时间拖得过长；原有递归/轮次上限（50 层、`dazuo` 1000 轮）保留不变。超时后的脱忙 `wait_no_busy("halt")` 改为完整处理返回值：返回 1（中断事件）立即上抛 `1,"中断事件"` 交上层处理、返回 -1 立即退出，仅返回 0 才继续 `run_hp()` 并重试，避免中断事件被当作脱忙成功而继续重试。
+- **毒龙任务手动开关**：新增 `config.job_dulong`（默认 `false` 关闭），可在 `char.cfg` 手动设为 `true` 开启毒龙任务；开启后仍沿用原有的毒龙大法≥120 级、潜能>10 万判定，避免等级/潜能不足时空转。
 
 > 2026-12-14
 - **触发器参数归一**：`trigger.add` 的 `group` 传入空串时按无组处理（原会建出 `triggers.group[""]` 这种只能按空串取回的组）；`order` 归一为 1..100 的整数，小数向下取整、NaN/非数字/越界一律回落 100（原小数会索引 `triggers.fire[1.5]` 的 nil 档位报错）。
