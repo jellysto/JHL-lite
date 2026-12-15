@@ -1815,7 +1815,8 @@ function dazuo_analysis(target, mode)
         end
     end
     if mode == "dulong" then
-        -- 毒龙目标为 nl_max×factor+100（最高 1.5 倍+100），必须严格打到达标值：
+        -- 毒龙目标随门派而定（神龙教约 nl_max/3 且 >1100，其余 1.5×nl_max+100），
+        -- 必须严格打到达标值：
         -- 差额大时按差额一次打满（与 normal 同样快），差额不足一次基础量时
         -- 改用基础量收尾顶过目标；不能像 normal 那样 outcome<10 就返回 0
         -- （那会在 nl 尚未达标时被当成打坐完成）。

@@ -94,7 +94,8 @@ tar xf Mudlet-<version>-linux-x64.AppImage.tar
 #### 机器人配置
 
 - 下载机器人（精简版：不含摸金、藏经阁、要犯三任务，推荐最新版，历史版本按需选择）：
-  - [v2.8.4](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.8.4.zip) —— 精简版，当前版本（同步 v2.8.4：新增毒龙任务手动开关 config.job_dulong（默认关闭，可在 char.cfg 开启））
+  - [v2.8.5](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.8.5.zip) —— 精简版，当前版本（同步 v2.8.5：神龙教毒龙打坐目标下调为 max(floor(nl_max/3), 1100)+1，毒龙任务开启新增最大内力>1000 门槛）
+  - [v2.8.4](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.8.4.zip) —— 精简版（同步 v2.8.4：新增毒龙任务手动开关 config.job_dulong（默认关闭，可在 char.cfg 开启））
   - [v2.8.3](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.8.3.zip) —— 精简版（同步 v2.8.3：运功/打坐等待超时 300→120 秒，超时脱忙刷新状态后最多重试 3 次，避开 180 秒看门狗重置）
   - [v2.8.2](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.8.2.zip) —— 精简版（同步 v2.8.2：修疗伤链路取药/服药/打坐/运功多处死循环与递归失控，补疗伤失败节流，触发器参数归一）
   - [v2.8.1](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.8.1.zip) —— 精简版（同步 v2.8.1：修复同名计时器重复添加崩溃，加固计时器组操作、一次性自续与触发器组表清理）
@@ -179,9 +180,11 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具
 
 ## 版本与修复记录
 
-本仓库默认分支为 **mudlet**，基于最初版代码（现 tag **v2.0.0**）逐条移植纯业务 bug 修复，不引入任何性能框架改动（触发引擎、路径/编译缓存、GC 调优、日志惰性化均保持最初版原样），以保持最初版的资源占用特性。当前版本 tag 为 **v2.8.4**。性能优化版在 **OptimizePerformance** 分支（tag v1.0.0），冻结维护。console 缓冲按当前配置调整为 `setConsoleBufferSize(3000, 300)`。
+本仓库默认分支为 **mudlet**，基于最初版代码（现 tag **v2.0.0**）逐条移植纯业务 bug 修复，不引入任何性能框架改动（触发引擎、路径/编译缓存、GC 调优、日志惰性化均保持最初版原样），以保持最初版的资源占用特性。当前版本 tag 为 **v2.8.5**。性能优化版在 **OptimizePerformance** 分支（tag v1.0.0），冻结维护。console 缓冲按当前配置调整为 `setConsoleBufferSize(3000, 300)`。
 
 > 2026-12-15
+- **毒龙开启增加内力上限条件**：`flow.lua` 毒龙任务注册判断在 `config.job_dulong == true` 总闸之后新增 `state.nl_max > 1000`（用 `tonumber(state.nl_max) or 0` 防 nil），即开关开启、毒龙大法≥120 级、潜能>10 万之外，还要求最大内力>1000 才启用；`nl_max` 在 `start()` 前由 `init()` 的 `hp` 回显刷新，取值为真实上限。内力上限不足或读取异常时按未达标处理并移除已注册任务。验证 `verify_job_dulong_switch.lua` 扩至 16/16（新增 1000/1001 边界、nil、已注册移除用例）。
+- **调整神龙教毒龙打坐目标**：神龙教目标内力由 `nl_max+100` 降为 `max(floor(nl_max/3), 1100)+1`（超过最大内力 1/3 且绝对值 >1100 即可，取两下限较大者再加 1 保证严格大于），非神龙教仍为 `floor(nl_max×1.5)+100` 不变；`dulong` 模式不变，目标下调后同样严格达标。新增 `verify_dulong_target.lua` 参数扫描：192 组打坐组合验证返回 0 必达标，并对照确认 normal/固定目标/无目标模式行为不变，两仓各 773/773。
 - **毒龙打坐独立模式**：毒龙目标内力为 `nl_max×系数+100`（非神龙教为 1.5 倍+100），原与家族/补内力共用 `normal` 模式，而 `normal` 在差额小于一次基础打坐量时直接返回 0，会在内力尚未达标时就把毒龙打坐判为完成；新增独立的 `dulong` 模式——差额大时按差额一次打满（保持原有速度），差额不足基础量时改用基础打坐量收尾、让内力越过目标，真正达标才返回 0，气血不足或无法推进则返回 1 交上层处理；`dulong_job_dazuo` 改用新模式并补达标复核。验证 `verify_dulong_dazuo.lua` 两仓 14/14。
 - **打坐超时后重算打坐量**：`dazuo_exec` 超时重试时原只 `run_hp()` 刷新状态，仍用旧参数重发命令（如首次打坐其实已生效、只是回显丢失，内力已涨却继续按旧差额打坐，触发「练内功要有间隔」被拒或白耗气血）；改为刷新状态后重新调用 `dazuo_analysis` 重算本次打坐量，重算后已无需打坐则按目标是否达成收尾（固定目标未达成返回 1，其余返回 0），未达标则用新参数重试。验证 `verify_dazuo_timeout_recalc.lua` 两仓 7/7。
 - **运功超时重试避开看门狗**：`yun_jiexue_exec`/`yun_bidu_exec`/`yun_forceheal_exec`/`yun_heal_exec`/`dazuo_exec` 五处 `wait_line` 超时由 300 秒改为 120 秒（小于 180 秒看门狗阈值，避免长时间无响应被自动重置）；超时后先置 `automation.idle = false` 刷新心跳，再用 `wait_no_busy("halt")` 脱忙、`run_hp()` 刷新气血精神后重试，最多 3 次，第 3 次仍无响应直接放弃、不再脱忙刷新，避免网络断线时反复重试把时间拖得过长；原有递归/轮次上限（50 层、`dazuo` 1000 轮）保留不变。超时后的脱忙 `wait_no_busy("halt")` 改为完整处理返回值：返回 1（中断事件）立即上抛 `1,"中断事件"` 交上层处理、返回 -1 立即退出，仅返回 0 才继续 `run_hp()` 并重试，避免中断事件被当作脱忙成功而继续重试。

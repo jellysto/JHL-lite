@@ -206,8 +206,13 @@ function dulong_job_dazuo()
     if run_hp() < 0 then
         return -1
     end
-    local factor = (profile.family == "神龙教") and 1 or 1.5
-    local target = math.floor((state.nl_max or 0) * factor) + 100
+    local target
+    if profile.family == "神龙教" then
+        -- 神龙教只需内力 > 最大内力 1/3 且 > 1100，取两下限较大者再加 1 保证严格大于
+        target = math.max(math.floor((state.nl_max or 0) / 3), 1100) + 1
+    else
+        target = math.floor((state.nl_max or 0) * 1.5) + 100
+    end
     local rc = dazuo(target, "dulong")
     if rc < 0 then
         return -1
