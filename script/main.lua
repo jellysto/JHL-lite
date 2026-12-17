@@ -115,6 +115,7 @@ local jobcd = {
     "pingpan_job_cd",
     "dulong_job_cd",
     "feima_job_cd",
+    "nianzhu_cd",
 }
 
 state.buff = automation.buff or state.buff

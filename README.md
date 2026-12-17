@@ -94,7 +94,8 @@ tar xf Mudlet-<version>-linux-x64.AppImage.tar
 #### 机器人配置
 
 - 下载机器人（精简版：不含摸金、藏经阁、要犯三任务，推荐最新版，历史版本按需选择）：
-  - [v2.8.6](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.8.6.zip) —— 精简版，当前版本（同步 v2.8.6：新增风行丹登记，items 表按 group 对齐（同组第一个=对齐、字段间距至少 3 空格），status.lua 按武功分组聚合并支持新条目自动落位）
+  - [v2.9.0](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.9.0.zip) —— 精简版，当前版本（同步 v2.9.0：新增峨嵋念珠任务脚本并加入任务列表）
+  - [v2.8.6](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.8.6.zip) —— 精简版（同步 v2.8.6：新增风行丹登记，items 表按 group 对齐（同组第一个=对齐、字段间距至少 3 空格），status.lua 按武功分组聚合并支持新条目自动落位）
   - [v2.8.5](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.8.5.zip) —— 精简版（同步 v2.8.5：神龙教毒龙打坐目标下调为 max(floor(nl_max/3), 1100)+1，毒龙任务开启新增最大内力>1000 门槛）
   - [v2.8.4](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.8.4.zip) —— 精简版（同步 v2.8.4：新增毒龙任务手动开关 config.job_dulong（默认关闭，可在 char.cfg 开启））
   - [v2.8.3](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.8.3.zip) —— 精简版（同步 v2.8.3：运功/打坐等待超时 300→120 秒，超时脱忙刷新状态后最多重试 3 次，避开 180 秒看门狗重置）
@@ -181,9 +182,15 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具
 
 ## 版本与修复记录
 
-本仓库默认分支为 **mudlet**，基于最初版代码（现 tag **v2.0.0**）逐条移植纯业务 bug 修复，不引入任何性能框架改动（触发引擎、路径/编译缓存、GC 调优、日志惰性化均保持最初版原样），以保持最初版的资源占用特性。当前版本 tag 为 **v2.8.6**。性能优化版在 **OptimizePerformance** 分支（tag v1.0.0），冻结维护。console 缓冲按当前配置调整为 `setConsoleBufferSize(3000, 300)`。
+本仓库默认分支为 **mudlet**，基于最初版代码（现 tag **v2.0.0**）逐条移植纯业务 bug 修复，不引入任何性能框架改动（触发引擎、路径/编译缓存、GC 调优、日志惰性化均保持最初版原样），以保持最初版的资源占用特性。当前版本 tag 为 **v2.9.0**。性能优化版在 **OptimizePerformance** 分支（tag v1.0.0），冻结维护。console 缓冲按当前配置调整为 `setConsoleBufferSize(3000, 300)`。
+
+> 2026-12-18
+- **修复念珠任务报仇搜贼误 look 物品**：`nianzhu_find_bandit()` 原在无绰号候选（`others`，如房间里的「钢刀(Blade)」「二柄钢剑(Gangjian)」物品）上也执行 `look`，实机出现 `look blade` 查看钢刀的无效动作；服务端 `emei_bandit` 必定 `set_random_nickname`，short 形如「绰号」名字(ID)，故改为只检查带绰号前缀的对象、不再回退无绰号对象。新增两项回归：房间只有物品时不 look、绰号对象 look 失败后不回退物品。验证 `verify_nianzhu_job.lua` 50/50。两仓同步。
+- **优化念珠任务善人类型2（保护）处理**：接到「你与XX一路来到...纳命来」提示后立即同步 `wait_line("look")` 按敌人名捕获 look 回显中的英文 id（形如 `「霜雪霸」邬弥道(Wu midao) <战斗中>`），随即进入战斗，不再依赖 `run("look")+wait` 异步刷新房间对象；look 超时/离开善人时回退到房间对象识别。验证 `verify_nianzhu_job.lua` 46/46。两仓同步。
+- **念珠任务排序调整**：调整 `script/control/config.lua` 与 `profiles/JHL/char.cfg` 的 `config.jobs` 列表顺序，将「念珠任务」移至「寻访任务」之后；今后新增任务统一按此位置（寻访任务之后）插入。两仓同步。
 
 > 2026-12-17
+- **新增峨嵋念珠任务脚本**：新建 `script/jobs/nianzhu_job.lua`（依据服务端 `emei_nianzhu.c`/`emei_npc.c`/`emei_bandit.c`/`baoguomen.c`）——到报国寺山门(646)从北下离开触发守寺弟子发念珠，`consider` 取报点并解析区域房间，在 4 步范围搜索「峨嵋善人」；`ask <id> about emei` 后按回显识别三类：聊天等待约 20 秒自动完成、保护经剧情后与杀手战斗、报仇按线索地点找「是个狠人」的贼人击杀；成功 `recover/score/feed` 并按服务端 `emei/job_time` 300 秒冷却（经验<10 冷却 1800 秒），失败 `giveup` 放弃；`config.lua` 与 `profiles/JHL/char.cfg` 的 jobs/fight 表及 `main.lua` 的 jobcd 已登记。验证 `verify_nianzhu_job.lua` 44/44。两仓同步。
 - **status.lua 新增条目按规则自动落位**：`tableEx.lua` 新增 `table.save_status(f, t)`（`status.lua` 专用排序保存），按武功分组排列——组间顺序固定（新武功组按字母序追加末尾）、组内按招式名且 valid 在前 invalid 在后、纯状态 die/qishang/alive/faint 归一组。`add_yun_desc`（`addyun` 别名）的写入由通用 `table.save`（`pairs` 哈希序、单行）改为 `table.save_status`，今后新增内功状态会自动插入到对应武功组并保持多行格式。输出为多行 LF，加载再保存字节幂等；端到端验证新增 `ranmu-dao` 招式正确落位、语义一致。两仓同步。
 - **status.lua 按武功聚合条目顺序**：将 40 个状态触发器条目按武功名分组重排（如 `ranmu-dao` 的 `valid_`/`invalid_` 两条相邻、`linji-zhuang` 各招式成对相邻），组内先按招式名再按 valid 在前 invalid 在后排列；每个条目块内内容一字未改，仅调整块间顺序（该表经 `pairs` 遍历注册触发器，物理顺序不影响运行）。Lua 逐条目比对两仓各 40/40 一致、语法校验通过。两仓同步。
 - **status.lua 格式化为多行可读版**：将 `script/game/status.lua` 从单行紧凑表（8466 字节、0 换行）展开为与 `map.lua` 一致的多行缩进格式（条目 2 空格、字段 4 空格，282 行）；纯空白/换行调整，40 个状态触发器条目的 key 与全部字段值不变（Lua 逐字段比对两仓各 40/40 一致、语法校验通过）。两仓同步。
