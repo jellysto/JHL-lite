@@ -22,7 +22,7 @@ config.jobs["斧头帮任务"].exclude = config.jobs["斧头帮任务"].exclude 
 
 function enable_ftb_job()
     trigger.delete_group("ftb_job")
-    trigger.add("ftb_job_wait_info", "ftb_job_wait_info()", "ftb_job", {Enable=false, Multi=true}, 99, "^程金斧说道：听说有(\\S+)个家伙想对本帮不利。\\n程金斧说道：据说他们已经到了(\\S+?)(?:（该处靠近(\\S+)）|)方圆(\\S+)里之内。$")
+    trigger.add("ftb_job_wait_info", "ftb_job_wait_info()", "ftb_job", {Enable=false, Multi=true}, 99, "^程金斧说道：听说有(\\S+)个家伙想对本帮不利。\\n程金斧说道：据说他们已经到了(.+?)(?:（该处靠近(.+?)）|)方圆(\\S+)里之内。$")
 end
 
 function disable_ftb_job()
@@ -255,6 +255,46 @@ function ftb_job_refresh()
     end
 end
 
+local ftb_job_room_names = nil
+
+local function ftb_job_get_room_names()
+    if ftb_job_room_names == nil then
+        ftb_job_room_names = {}
+        for _,v in pairs(map) do
+            if type(v) == "table" and type(v.name) == "string" then
+                ftb_job_room_names[v.name] = true
+            end
+        end
+    end
+    return ftb_job_room_names
+end
+
+-- 按地图真实房间名切分「该处靠近A，B，C」，避免房间名自带的「，」被误拆（如「大，小芝云洞」）
+local function ftb_job_split_around(text)
+    local names = ftb_job_get_room_names()
+    local parts = string.split(text, "，")
+    local result = {}
+    local function dfs(i, cur)
+        if i > #parts then
+            set.append(result, set.copy(cur))
+            return
+        end
+        local seg = parts[i]
+        for j = i, #parts do
+            if j > i then
+                seg = seg .. "，" .. parts[j]
+            end
+            if names[seg] == true then
+                set.append(cur, seg)
+                dfs(j + 1, cur)
+                set.pop(cur)
+            end
+        end
+    end
+    dfs(1, {})
+    return result
+end
+
 function ftb_job_get_dest()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ ftb_job_get_dest ］")
@@ -262,8 +302,14 @@ function ftb_job_get_dest()
     if #dest == 0 then
         return ftb_job_p3()
     elseif #dest > 1 and type(config.jobs["斧头帮任务"].around) == "string" and config.jobs["斧头帮任务"].around ~= "" then
-        local arounds = { string.split(config.jobs["斧头帮任务"].around, "，") }
-        for _,v in ipairs(arounds) do
+        local arounds = ftb_job_split_around(config.jobs["斧头帮任务"].around)
+        if #arounds == 0 then
+            arounds = { string.split(config.jobs["斧头帮任务"].around, "，") }
+        end
+        local i = 1
+        while i <= #arounds do
+            local v = arounds[i]
+            i = i + 1
             local dests = get_room_id_by_around(v, dest)
             if #dests > 0 then
                 dest = dests
