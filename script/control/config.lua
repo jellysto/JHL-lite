@@ -14,6 +14,7 @@ config = {
     jobs = {
         "门派任务",     ["门派任务"]     = { name = "family_job", active = false, enable = true },         --公共任务
         "寻访任务",     ["寻访任务"]     = { name = "visit_job", active = false, enable = false },         --公共任务
+        "念珠任务",     ["念珠任务"]     = { name = "nianzhu_job", active = false, enable = false },       --峨嵋
         "斧头帮任务",   ["斧头帮任务"]   = { name = "ftb_job", active = true, enable = true },             --公共任务
         "嵩山任务",     ["嵩山任务"]     = { name = "songshan_job", active = false, enable = false },      --负神公共任务
         "恒山任务",     ["恒山任务"]     = { name = "hengshan_job", active = false, enable = false },      --正神公共任务
@@ -146,6 +147,8 @@ config = {
         },
         ["飞马镖局"] = {
             power = "0", energy = "1",
+        },
+        ["念珠任务"] = {
         },
     }
 }
