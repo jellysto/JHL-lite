@@ -94,7 +94,8 @@ tar xf Mudlet-<version>-linux-x64.AppImage.tar
 #### 机器人配置
 
 - 下载机器人（精简版：不含摸金、藏经阁、要犯三任务，推荐最新版，历史版本按需选择）：
-  - [v2.8.5](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.8.5.zip) —— 精简版，当前版本（同步 v2.8.5：神龙教毒龙打坐目标下调为 max(floor(nl_max/3), 1100)+1，毒龙任务开启新增最大内力>1000 门槛）
+  - [v2.8.6](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.8.6.zip) —— 精简版，当前版本（同步 v2.8.6：新增风行丹登记，items 表按 group 对齐（同组第一个=对齐、字段间距至少 3 空格），status.lua 按武功分组聚合并支持新条目自动落位）
+  - [v2.8.5](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.8.5.zip) —— 精简版（同步 v2.8.5：神龙教毒龙打坐目标下调为 max(floor(nl_max/3), 1100)+1，毒龙任务开启新增最大内力>1000 门槛）
   - [v2.8.4](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.8.4.zip) —— 精简版（同步 v2.8.4：新增毒龙任务手动开关 config.job_dulong（默认关闭，可在 char.cfg 开启））
   - [v2.8.3](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.8.3.zip) —— 精简版（同步 v2.8.3：运功/打坐等待超时 300→120 秒，超时脱忙刷新状态后最多重试 3 次，避开 180 秒看门狗重置）
   - [v2.8.2](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.8.2.zip) —— 精简版（同步 v2.8.2：修疗伤链路取药/服药/打坐/运功多处死循环与递归失控，补疗伤失败节流，触发器参数归一）
@@ -180,7 +181,13 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具
 
 ## 版本与修复记录
 
-本仓库默认分支为 **mudlet**，基于最初版代码（现 tag **v2.0.0**）逐条移植纯业务 bug 修复，不引入任何性能框架改动（触发引擎、路径/编译缓存、GC 调优、日志惰性化均保持最初版原样），以保持最初版的资源占用特性。当前版本 tag 为 **v2.8.5**。性能优化版在 **OptimizePerformance** 分支（tag v1.0.0），冻结维护。console 缓冲按当前配置调整为 `setConsoleBufferSize(3000, 300)`。
+本仓库默认分支为 **mudlet**，基于最初版代码（现 tag **v2.0.0**）逐条移植纯业务 bug 修复，不引入任何性能框架改动（触发引擎、路径/编译缓存、GC 调优、日志惰性化均保持最初版原样），以保持最初版的资源占用特性。当前版本 tag 为 **v2.8.6**。性能优化版在 **OptimizePerformance** 分支（tag v1.0.0），冻结维护。console 缓冲按当前配置调整为 `setConsoleBufferSize(3000, 300)`。
+
+> 2026-12-17
+- **status.lua 新增条目按规则自动落位**：`tableEx.lua` 新增 `table.save_status(f, t)`（`status.lua` 专用排序保存），按武功分组排列——组间顺序固定（新武功组按字母序追加末尾）、组内按招式名且 valid 在前 invalid 在后、纯状态 die/qishang/alive/faint 归一组。`add_yun_desc`（`addyun` 别名）的写入由通用 `table.save`（`pairs` 哈希序、单行）改为 `table.save_status`，今后新增内功状态会自动插入到对应武功组并保持多行格式。输出为多行 LF，加载再保存字节幂等；端到端验证新增 `ranmu-dao` 招式正确落位、语义一致。两仓同步。
+- **status.lua 按武功聚合条目顺序**：将 40 个状态触发器条目按武功名分组重排（如 `ranmu-dao` 的 `valid_`/`invalid_` 两条相邻、`linji-zhuang` 各招式成对相邻），组内先按招式名再按 valid 在前 invalid 在后排列；每个条目块内内容一字未改，仅调整块间顺序（该表经 `pairs` 遍历注册触发器，物理顺序不影响运行）。Lua 逐条目比对两仓各 40/40 一致、语法校验通过。两仓同步。
+- **status.lua 格式化为多行可读版**：将 `script/game/status.lua` 从单行紧凑表（8466 字节、0 换行）展开为与 `map.lua` 一致的多行缩进格式（条目 2 空格、字段 4 空格，282 行）；纯空白/换行调整，40 个状态触发器条目的 key 与全部字段值不变（Lua 逐字段比对两仓各 40/40 一致、语法校验通过）。两仓同步。
+- **新增风行丹物品登记**：`items.lua` 物品表登记 `风行丹:fengxing dan`（`group="misc"`、`reserve=true`），与清螺健步散、九转大还丹等丹药同类；`obj_analysis` 解析 `一颗风行丹(Fengxing dan)` 得到 key `风行丹:fengxing dan`，登记后 `get_carryon_list_end` 才能将其计入 `carryon.inventory`，避免携带风行丹时被当作未知物品忽略；同时将 `items.lua` 全部表项按 `group` 分组重排——同一 `group` 内第一个 `=` 号对齐到同列，其后字段按字段序号对齐到同一列、每两个字段之间至少保留 3 个空格，不同 `group` 各自独立不互相撑开（仅调整空格，条目内容不变）。两仓同步。
 
 > 2026-12-15
 - **毒龙开启增加内力上限条件**：`flow.lua` 毒龙任务注册判断在 `config.job_dulong == true` 总闸之后新增 `state.nl_max > 1000`（用 `tonumber(state.nl_max) or 0` 防 nil），即开关开启、毒龙大法≥120 级、潜能>10 万之外，还要求最大内力>1000 才启用；`nl_max` 在 `start()` 前由 `init()` 的 `hp` 回显刷新，取值为真实上限。内力上限不足或读取异常时按未达标处理并移除已注册任务。验证 `verify_job_dulong_switch.lua` 扩至 16/16（新增 1000/1001 边界、nil、已注册移除用例）。

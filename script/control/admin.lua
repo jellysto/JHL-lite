@@ -33,7 +33,7 @@ function add_yun_desc(force_name, yun, valid_desc, invalid_desc)
     trigger.add(invalid_name, status_triggers[invalid_name][1], status_triggers[invalid_name][2], status_triggers[invalid_name][3], status_triggers[invalid_name][4], status_triggers[invalid_name][5])
     if trigger.is_enable(valid_name) == true and 
        trigger.is_enable(invalid_name) == true then
-        table.save(get_script_path().."game/status.lua", status_triggers)
+        table.save_status(get_script_path().."game/status.lua", status_triggers)
         show("内功状态描述添加成功", "green")
     else
         trigger.delete(valid_name)

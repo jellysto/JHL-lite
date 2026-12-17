@@ -297,6 +297,64 @@ function table.load(f)
     return tbl
 end
 
+
+-- 按武功分组保存状态触发器表（status.lua 专用）：
+-- 组内顺序取 GROUP_ORDER，新出现的武功组按字母序追加到末尾；
+-- 组内按招式名排序、valid 在前 invalid 在后；输出为多行 LF 格式。
+local STATUS_GROUP_ORDER = {
+    "linji-zhuang","huntian-qigong","shachang-dianbing","riyue-lun","yunu-xinjing",
+    "ranmu-dao","lengyue-shengong","(state)","bitao-xuangong","beiming-shengong",
+    "yuxiao-jian","xuantian-wuji","hunyuan-yiqi","ask","dulong-dafa","force"
+}
+function table.save_status(f, t)
+    local rank = {}
+    for i,g in ipairs(STATUS_GROUP_ORDER) do rank[g] = i end
+    local function parse(k)
+        local vi, skill, effect = string.match(k, "^(valid)_([^_]+)_(.+)$")
+        if not vi then vi, skill, effect = string.match(k, "^(invalid)_([^_]+)_(.+)$") end
+        if skill then return skill, effect, (vi == "valid" and 0 or 1) end
+        return "(state)", k, 0
+    end
+    local keys = {}
+    for k in pairs(t) do keys[#keys+1] = k end
+    table.sort(keys, function(a,b)
+        local sa,ea,va = parse(a); local sb,eb,vb = parse(b)
+        local ra,rb = rank[sa] or 999, rank[sb] or 999
+        if ra~=rb then return ra<rb end
+        if sa~=sb then return sa<sb end
+        if ea~=eb then return ea<eb end
+        if va~=vb then return va<vb end
+        return a<b
+    end)
+    local function val(v)
+        local tv = type(v)
+        if tv == "string" then
+            return "'"..string.gsub(string.gsub(v,"\\","\\\\"),"'","\\'").."'"
+        elseif tv == "table" then
+            local ks,parts = {},{}
+            for k in pairs(v) do ks[#ks+1] = k end
+            table.sort(ks, function(a,b) return tostring(a)<tostring(b) end)
+            for _,k in ipairs(ks) do
+                local kk = type(k)=="string" and ("['"..k.."']") or ("["..tostring(k).."]")
+                parts[#parts+1] = kk.." = "..val(v[k])
+            end
+            return "{"..table.concat(parts,", ").."}"
+        end
+        return tostring(v)
+    end
+    local file = io.open(f,"wb")
+    if not file then return nil,"cannot open "..f end
+    local lines = {"return {"}
+    for i,k in ipairs(keys) do
+        lines[#lines+1] = "  ['"..k.."'] = {"
+        local arr = t[k]
+        for j=1,#arr do lines[#lines+1] = "    "..val(arr[j])..(j<#arr and "," or "") end
+        lines[#lines+1] = "  }"..(i<#keys and "," or "")
+    end
+    lines[#lines+1] = "}"
+    file:write(table.concat(lines,"\n")); file:close()
+end
+
 function table.fmtstring(t)
     if t == nil then return "" end
     if type(t) == "boolean" then return tostring(t) end
