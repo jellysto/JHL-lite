@@ -58,7 +58,7 @@ function enable_visit_job()
     if npc_name == "" then return end
 
     trigger.add("visit_win_trigger",
-        "var.visit_got_win = true; trigger.disable('visit_win_trigger'); if var.fight then var.fight.stop = 0; run('set 中断事件') end",
+        "var.visit_got_win = true; trigger.disable('visit_win_trigger'); run('halt'); if var.fight then var.fight.stop = 0; run('set 中断事件') end",
         "visit_job", {Enable=true}, 99,
         "^" .. npc_name .. "说道：在下这点微末技艺能入.+法眼，那是在下的荣幸。|" ..
         "^" .. npc_name .. "盘膝坐下，举杯相邀，和你一边喝酒一边讨论起武学上的道理，均有相见恨晚之感。$")

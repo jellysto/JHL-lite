@@ -33,6 +33,7 @@ function girl_faint()
     if var.fight ~= nil then
         var.fight.stop = 0
     end
+    run("halt")
     jia_min()
 end
 
