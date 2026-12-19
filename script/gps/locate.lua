@@ -221,9 +221,9 @@ function regular_dir(dir)
     return link_dir[dir] or dir
 end
 
-function locate(ids)
+function locate_core(ids)
     message("trace", debug.getinfo(1).source, debug.getinfo(1).currentline,
-            "函数［ locate ］参数：ids = "..table.tostring(ids))
+            "函数［ locate_core ］参数：ids = "..table.tostring(ids))
     if #env.current.id == 1 then
         return locate_return(0)
     end
@@ -266,7 +266,7 @@ function locate(ids)
                 env.current.desc = set.concat(env.current.desc)
             else
                 env.current.name = ""
-                return locate(env.current.id)
+                return locate_core(env.current.id)
             end
         end
         env.current.id = get_room_id_by_desc(env.current.desc, env.current.id)
@@ -276,7 +276,7 @@ function locate(ids)
             local rc = look_dir(v)
             if rc == 1 then
                 env.current.name = ""
-                return locate(env.current.id)
+                return locate_core(env.current.id)
             else
                 if rc == 0 then
                     rc = locate_nextto()
@@ -296,9 +296,184 @@ function locate(ids)
         return locate_return(-1)
     end
     if #env.current.id == 1 then
-        return locate()
+        return locate_core()
     end
     return locate_return(1)
+end
+
+local LOCATE_ESCAPE_MAX = 10
+
+function locate_escape_exits(exits)
+    if type(exits) == "string" then
+        if exits == "" then
+            return {}
+        end
+        return string.split(exits, "[和 、]+")
+    end
+    return exits or {}
+end
+
+function locate_escape_dir(d)
+    local dir = regular_dir(d)
+    if dir ~= nil and is_dir(dir) == true then
+        return dir
+    end
+    return nil
+end
+
+-- 逐个 look 出口，返回第一个「相邻房间可定位」的方向；都不可定位返回 nil
+function locate_escape_probe(exits)
+    for _,d in ipairs(exits) do
+        local dir = locate_escape_dir(d)
+        if dir ~= nil then
+            local rc = look_dir(dir)
+            if rc == 0 and env.nextto.name ~= "" and #get_room_id_by_name(env.nextto.name) > 0 then
+                return dir
+            end
+        end
+    end
+    return nil
+end
+
+function locate_escape_move(dir)
+    env.current.id = {}
+    var.one_step = { layer = 0 }
+    local rc = one_step_exec(dir)
+    var.one_step = nil
+    if rc ~= nil then
+        show("未知地点脱困移动失败："..tostring(rc), "red")
+        return false
+    end
+    if wait_line(";", 30, nil, 10, "^> $") == false then
+        return false
+    end
+    return true
+end
+
+-- home 冷却期间：尽量练功，无法练功则发呆；持续喂看门狗防止被 reset
+function locate_escape_cooldown(seconds)
+    local deadline = time.epoch() + seconds * 1000 + 3000
+    timer.add("locate_home_watchdog", 60, "automation.idle = false", "locate_home", {Enable=true})
+    while time.epoch() < deadline do
+        automation.idle = false
+        lian()
+        local chunk = math.min(30, (deadline - time.epoch()) / 1000)
+        if chunk <= 0 then
+            break
+        end
+        wait(chunk)
+        run_hp()
+    end
+    automation.idle = false
+    timer.delete("locate_home_watchdog")
+end
+
+-- home 保底脱困：成功回到 950；冷却则等 home 恢复后重试
+function locate_escape_home(retry)
+    retry = retry or 0
+    automation.idle = false
+    show("未知地点，使用 home 脱困", "yellow")
+    local l = wait_line("home", 20, nil, 10,
+        "^你诚心诚意的祈祷自己能够回到扬州。$|"..
+        "^你刚刚使用过回家，还要等待(\\d+)分(\\d+)秒才能够再使用。$|"..
+        "^这里的空间被一股奇怪的力量限制住了，你无法使用该指令。$|"..
+        "^你正死着呢。$|"..
+        "^你被巫师下了禁制，无法使用这个命令了。$|"..
+        "^祈祷中，如果想停止祈祷请输入halt$")
+    if l == false then
+        return -1
+    end
+    if string.match(l[0] or "", "还要等待") then
+        local wait_sec = tonumber(l[1] or 0) * 60 + tonumber(l[2] or 0)
+        show("home 冷却，剩余 "..tostring(wait_sec).." 秒，期间练功/发呆", "yellow")
+        locate_escape_cooldown(wait_sec)
+        if retry >= 2 then
+            return -1
+        end
+        return locate_escape_home(retry + 1)
+    elseif l[0] ~= "你诚心诚意的祈祷自己能够回到扬州。" then
+        show("home 脱困失败："..tostring(l[0]), "red")
+        return -1
+    end
+    show("home 生效，等待返回扬州武庙...", "yellow")
+    automation.idle = false
+    if wait_line(nil, 80, nil, 10,
+        "^你顺利回到了扬州武庙$",
+        "^\\S+\\s+-\\s+$") == false then
+        return -1
+    end
+    var.locate_silent_fail = true
+    local rc = locate_core()
+    var.locate_silent_fail = nil
+    return rc
+end
+
+function locate_escape_impl(exits)
+    for attempt = 1, LOCATE_ESCAPE_MAX do
+        automation.idle = false
+        local dirs = locate_escape_exits(exits)
+        local dir = locate_escape_probe(dirs)
+        if dir == nil then
+            local valid = {}
+            for _,d in ipairs(dirs) do
+                local regular = locate_escape_dir(d)
+                if regular ~= nil then
+                    set.append(valid, regular)
+                end
+            end
+            if #valid == 0 then
+                break
+            end
+            dir = valid[math.random(1, #valid)]
+        end
+        show("未知地点，尝试从出口 "..dir.." 脱困 ("..attempt.."/"..LOCATE_ESCAPE_MAX..")", "yellow")
+        if locate_escape_move(dir) == false then
+            if wait_line("look", 30, nil, 10, "^\\S+\\s+- ", "^> $") ~= false then
+                exits = locate_escape_exits(env.current.exits)
+            end
+        end
+        var.locate_silent_fail = true
+        local rc = locate_core()
+        var.locate_silent_fail = nil
+        if rc >= 0 then
+            return rc
+        end
+        exits = locate_escape_exits(var.locate_failed_exits or exits)
+        var.locate_failed_exits = nil
+    end
+    return locate_escape_home()
+end
+
+function locate_escape(exits)
+    var.locate_escaping = true
+    local rc = locate_escape_impl(exits)
+    var.locate_escaping = nil
+    var.locate_failed_exits = nil
+    return rc
+end
+
+function locate(ids)
+    message("trace", debug.getinfo(1).source, debug.getinfo(1).currentline,
+            "函数［ locate ］参数：ids = "..table.tostring(ids))
+    if var.locate_escaping == true then
+        return locate_core(ids)
+    end
+    local exits = var.locate_failed_exits or env.current.exits
+    var.locate_failed_exits = nil
+    if type(exits) == "string" then
+        if exits == "" then
+            exits = {}
+        else
+            exits = string.split(exits, "[和 、]+")
+        end
+    end
+    var.locate_silent_fail = true
+    local rc = locate_core(ids)
+    var.locate_silent_fail = nil
+    if rc >= 0 then
+        return rc
+    end
+    return locate_escape(exits)
 end
 
 function locate_return(rc)
@@ -320,9 +495,13 @@ function locate_return(rc)
             show("当前位置："..set.concat(env.current.zone, "|").." "..env.current.name.."（ID "..set.concat(env.current.id, "|").."）", "white")
         end
     else
+        var.locate_failed_exits = env.current.exits
         env.current = {id = {}, name = "", desc = {}, exits = "", zone = {}, objs = {}}
         env.room = env.current
-        show("定位失败", "red")
+        if var.locate_silent_fail ~= true then
+            show("定位失败", "red")
+        end
+        var.locate_silent_fail = nil
     end
     return rc
 end

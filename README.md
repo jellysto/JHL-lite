@@ -94,7 +94,8 @@ tar xf Mudlet-<version>-linux-x64.AppImage.tar
 #### 机器人配置
 
 - 下载机器人（精简版：不含摸金、藏经阁、要犯三任务，推荐最新版，历史版本按需选择）：
-  - [v2.9.2](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.9.2.zip) —— 精简版，当前版本（同步 v2.9.2：修复胡家任务与斧头帮任务含逗号地点解析，清理念珠任务脚本无用字段）
+  - [v2.9.3](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.9.3.zip) —— 精简版，当前版本（同步 v2.9.3：无法定位时逐个 look 出口优选可定位方向，最多 10 次；失败后用 home 保底回武庙，冷却期间练功/发呆）
+  - [v2.9.2](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.9.2.zip) —— 精简版（同步 v2.9.2：修复胡家任务与斧头帮任务含逗号地点解析，清理念珠任务脚本无用字段）
   - [v2.9.1](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.9.1.zip) —— 精简版（同步 v2.9.1：优化念珠任务，参照斧头帮重写搜索/确认/击杀流程）
   - [v2.9.0](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.9.0.zip) —— 精简版（同步 v2.9.0：新增峨嵋念珠任务脚本并加入任务列表）
   - [v2.8.6](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.8.6.zip) —— 精简版（同步 v2.8.6：新增风行丹登记，items 表按 group 对齐（同组第一个=对齐、字段间距至少 3 空格），status.lua 按武功分组聚合并支持新条目自动落位）
@@ -184,10 +185,10 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具
 
 ## 版本与修复记录
 
-本仓库默认分支为 **mudlet**，基于最初版代码（现 tag **v2.0.0**）逐条移植纯业务 bug 修复，不引入任何性能框架改动（触发引擎、路径/编译缓存、GC 调优、日志惰性化均保持最初版原样），以保持最初版的资源占用特性。当前版本 tag 为 **v2.9.2**。性能优化版在 **OptimizePerformance** 分支（tag v1.0.0），冻结维护。console 缓冲按当前配置调整为 `setConsoleBufferSize(3000, 300)`。
+本仓库默认分支为 **mudlet**，基于最初版代码（现 tag **v2.0.0**）逐条移植纯业务 bug 修复，不引入任何性能框架改动（触发引擎、路径/编译缓存、GC 调优、日志惰性化均保持最初版原样），以保持最初版的资源占用特性。当前版本 tag 为 **v2.9.3**。性能优化版在 **OptimizePerformance** 分支（tag v1.0.0），冻结维护。console 缓冲按当前配置调整为 `setConsoleBufferSize(3000, 300)`。
 
 > 2026-12-19
-- 修复胡家任务与斧头帮任务含逗号地点解析；清理念珠任务脚本无用字段；补全华山云台峰 northup 出口与北峰顶房间地图数据
+- 修复胡家任务与斧头帮任务含逗号地点解析；清理念珠任务脚本无用字段；补全华山云台峰 northup 出口与北峰顶房间地图数据；无法定位时逐个 look 出口优选可定位方向，最多尝试 10 次，仍失败则用 home 保底回武庙（冷却期间练功/发呆并持续喂看门狗），避免未知地点反复 reset
 
 > 2026-12-18
 - 优化念珠任务
