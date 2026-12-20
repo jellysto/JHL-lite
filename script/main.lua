@@ -253,9 +253,6 @@ function load_jobs()
     end
 end
 
--- 构造精简快照：只保留任务 cd、药效（buff/debuff）与统计信息，以及重建必需的 reconnect/epoch，
--- 其余任务状态一律不带（重建后由 init() 重新采集）。软重置、手动重置与 quit 重连共用。
--- keep_cd 为 false 时连任务 cd 与统计一并丢弃（reset -f）。
 function snapshot_automation(reconnect, keep_cd)
     local timer_snapshot = {}
     if keep_cd ~= false then
@@ -269,7 +266,6 @@ function snapshot_automation(reconnect, keep_cd)
     for _,v in ipairs(debuff) do
         timer_snapshot[v] = timer.get(v)
     end
-    -- 只保留用药冷却标记（值为 false 的条目）；运功类增益随 quit/重连失效，重建后由服务器状态重新采集
     local buff_snapshot = {}
     for k, v in pairs(state.buff or {}) do
         if v == false then
@@ -291,8 +287,6 @@ end
 
 function reset(fresh, keepcd)
     automation.config = nil
-    -- 手动 reset 与软重置一致：只保留任务 cd、药效与统计，其余任务状态清空后由 init() 重新采集；
-    -- reset -f（fresh）连任务 cd 与统计一并丢弃
     automation = snapshot_automation(automation.reconnect, fresh ~= true and keepcd ~= false)
     var = {}
     carryon.repository = {}
@@ -368,5 +362,3 @@ else
         end
     )()
 end
-
---keepalive()

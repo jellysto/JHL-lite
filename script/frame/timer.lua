@@ -15,7 +15,6 @@ function timer.add(...)
     else
         name,seconds,send,group,options = ...
     end
-
     if name == nil or name == "" then
         name = "timer_"..unique_id()
     end
@@ -23,20 +22,14 @@ function timer.add(...)
         group = nil
     end
     options = options or {}
-
     if timers[name] ~= nil then
         timer.delete(name)
     end
-    -- timer.delete 会把变空的计时器组一并清掉，重建必须放在删除之后，
-    -- 否则同名计时器重复添加（如任务 cd 重挂）时会索引 nil 组
     if group ~= nil then
         timers.group[group] = timers.group[group] or {}
     end
-    -- 每个实例一个递增代号：一次性计时器的回调里若重新挂载了同名计时器，
-    -- 回调末尾的自动删除会因代号不符而跳过，不会误删刚建的新计时器
     timer.seq = timer.seq + 1
     local gen = timer.seq
-
     timers[name] = {
         name = name,
         send = send,
@@ -45,7 +38,6 @@ function timer.add(...)
         options = options,
         gen = gen
     }
-
     if not options.OneShot then
         timers[name].id = tempTimer(seconds, send, true)
     elseif type(send) == "function" then
@@ -70,7 +62,6 @@ end
 
 function timer.delete(name, gen)
     if gen ~= nil and (timers[name] == nil or timers[name].gen ~= gen) then
-        -- 同名计时器已被重新挂载，这次是一份过期回调的自动删除，跳过
         return false
     end
     if not timer.is_exist(name) then
@@ -144,7 +135,6 @@ end
 function timer.enable_group(group)
     local rc = true
     for k,_ in pairs(timers.group[group] or {}) do
-        -- 不能写成 rc = rc and timer.enable(k)：rc 一旦为 false 后面的成员就被跳过
         if not timer.enable(k) then
             rc = false
         end

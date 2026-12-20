@@ -43,7 +43,6 @@ function trigger_process_exec(name)
     if trigger.is_exist(name) == false then
         return
     end
-
     if triggers[name].options.Multi == true then
         local lines = get_lines(-triggers[name].multilines)
         global.regex = regex.match(set.concat(lines, "\n"), triggers[name].pattern)
@@ -67,22 +66,17 @@ function trigger_process_exec(name)
     if global.regex == nil then
         return false
     end
-
     if triggers[name].options.Gag == true then
         gag()
     end
-
     local exec = triggers[name].exec
-
     local rc
     if triggers[name].options.StopEval == true then
         rc = true
     end
-
     if triggers[name].options.OneShot == true then
         trigger.delete(name)
     end
-
     if exec == nil then
         return rc
     end
@@ -103,25 +97,22 @@ function unique_id()
 end
 
 function trigger.add(name, send, group, options, order, pattern)
-    if name == "group" or 
-       name == "fire" or 
-       name == "pended" or 
+    if name == "group" or
+       name == "fire" or
+       name == "pended" or
        name == "update" then
         return nil
     end
     if name == nil or name == "" then
         name = "trigger_"..unique_id()
     end
-
     options = options or {}
     if options.Enable == nil then
         options.Enable = true
     end
-    -- 空串组视同无组，避免建出 triggers.group[""] 这种取不到的组
     if group == "" then
         group = nil
     end
-    -- order 必须是 1..100 的整数：小数/NaN 会索引 triggers.fire[n] 的 nil 档位
     order = order or 100
     if type(order) ~= "number" or order ~= order then
         order = 100
@@ -131,16 +122,13 @@ function trigger.add(name, send, group, options, order, pattern)
     if order < 1 or order > 100 then
         order = 100
     end
-
     if triggers.update == false then
         set.append(triggers.pended, {trigger.add, name, send, group, options, order, pattern})
         return nil
     end
-
     if trigger.is_exist(name) == true then
         trigger.delete(name)
     end
-
     triggers[name] = {
         name = name,
         pattern = pattern,
@@ -149,7 +137,6 @@ function trigger.add(name, send, group, options, order, pattern)
         group = group,
         order = order
     }
-
     if type(send) == "function" then
         triggers[name].exec = send
     elseif type(send) == "string" then
@@ -159,20 +146,16 @@ function trigger.add(name, send, group, options, order, pattern)
         end
         triggers[name].exec = exec
     end
-
     if options.Multi ~= nil then
         triggers[name].multilines = #string.split(pattern, "\\n")
     end
-
     if group ~= nil then
         triggers.group[group] = triggers.group[group] or {}
         triggers.group[group][name] = true
     end
-
     if options.Enable == true then
         triggers.fire[order][name] = true
     end
-
     return name
 end
 
@@ -181,11 +164,9 @@ function trigger.delete(name)
         set.append(triggers.pended, {trigger.delete, name})
         return nil
     end
-
     if trigger.is_exist(name) == false then
         return false
     end
-
     trigger.disable(name)
     if triggers[name].group ~= nil and triggers.group[triggers[name].group] ~= nil then
         triggers.group[triggers[name].group][name] = nil
@@ -202,15 +183,12 @@ function trigger.enable(name)
         set.append(triggers.pended, {trigger.enable, name})
         return nil
     end
-
     if trigger.is_exist(name) == false then
         return false
     end
-
     if trigger.is_enable(name) == true then
         return true
     end
-
     triggers.fire[triggers[name].order][name] = true
     triggers[name].options.Enable = true
     return true
@@ -221,15 +199,12 @@ function trigger.disable(name)
         set.append(triggers.pended, {trigger.disable, name})
         return nil
     end
-
     if trigger.is_exist(name) == false then
         return false
     end
-
     if trigger.is_enable(name) == false then
         return true
     end
-
     triggers.fire[triggers[name].order][name] = nil
     triggers[name].options.Enable = false
     return true
@@ -247,7 +222,6 @@ function trigger.is_enable(name)
     if trigger.is_exist(name) == false then
         return false
     end
-
     if triggers.fire[triggers[name].order][name] == nil then
         return false
     else
@@ -260,11 +234,9 @@ function trigger.enable_group(group)
         set.append(triggers.pended, {trigger.enable_group, group})
         return nil
     end
-
     if triggers.group[group] == nil then
         return false
     end
-
     for k,_ in pairs(triggers.group[group]) do
         trigger.enable(k)
     end
@@ -276,11 +248,9 @@ function trigger.disable_group(group)
         set.append(triggers.pended, {trigger.disable_group, group})
         return nil
     end
-
     if triggers.group[group] == nil then
         return false
     end
-
     for k,_ in pairs(triggers.group[group]) do
         trigger.disable(k)
     end
@@ -292,11 +262,9 @@ function trigger.delete_group(group)
         set.append(triggers.pended, {trigger.delete_group, group})
         return nil
     end
-
     if triggers.group[group] == nil then
         return false
     end
-
     for k,_ in pairs(triggers.group[group]) do
         trigger.delete(k)
     end

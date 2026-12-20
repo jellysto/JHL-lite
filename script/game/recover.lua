@@ -13,7 +13,7 @@ function yun_regenerate(layer)
         var.yun_regenerate.layer = var.yun_regenerate.layer + 1
     end
     local l,rc,msg
-    if env.current.name == "擂台下" or 
+    if env.current.name == "擂台下" or
        env.current.name == "讲玄室" then
         rc,msg = one_step()
         if rc ~= 0 then
@@ -30,7 +30,7 @@ function yun_regenerate(layer)
                       "^这里是武当弟子讲玄清谈之处，不是给你练功的。$")
         if l == false then
             return yun_regenerate_return(-1)
-        elseif l[0] == "你深深吸了几口气，精神看起来好多了。" or 
+        elseif l[0] == "你深深吸了几口气，精神看起来好多了。" or
                l[0] == "你现在精神饱满。" then
             if run_hp() < 0 then
                 return yun_regenerate_return(-1)
@@ -94,7 +94,7 @@ function yun_recover(layer)
         return yun_recover_return(-1, "恢复次数过多")
     end
     local l,rc,msg
-    if env.current.name == "擂台下" or 
+    if env.current.name == "擂台下" or
        env.current.name == "讲玄室" then
         rc,msg = one_step()
         if rc ~= 0 then
@@ -112,7 +112,7 @@ function yun_recover(layer)
         if l == false then
             return yun_recover_return(-1)
         end
-        if l[0] == "你深深吸了几口气，脸色看起来好多了。" or 
+        if l[0] == "你深深吸了几口气，脸色看起来好多了。" or
            l[0] == "你现在气力充沛。" then
             if run_hp() < 0 then
                 return yun_recover_return(-1)
@@ -177,7 +177,7 @@ function yun_refresh(layer)
         return yun_refresh_return(-1, "恢复次数过多")
     end
     local l,rc,msg
-    if env.current.name == "擂台下" or 
+    if env.current.name == "擂台下" or
        env.current.name == "讲玄室" then
         rc,msg = one_step()
         if rc ~= 0 then
@@ -195,7 +195,7 @@ function yun_refresh(layer)
         if l == false then
             return yun_refresh_return(-1)
         end
-        if l[0] == "你伸了伸腰，长长地吸了口气。" or 
+        if l[0] == "你伸了伸腰，长长地吸了口气。" or
            l[0] == "你现在精力充沛。" then
             if run_hp() < 0 then
                 return yun_refresh_return(-1)
@@ -309,7 +309,7 @@ function yun_jiexue(layer)
     if var.fight ~= nil then
         return yun_jiexue_return(1, "治疗失败")
     end
-    if env.current.name == "擂台下" or 
+    if env.current.name == "擂台下" or
        env.current.name == "讲玄室" then
         local rc,msg = one_step()
         if rc ~= 0 then
@@ -333,7 +333,6 @@ end
 function yun_jiexue_exec()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ yun_jiexue_exec ］")
-    -- 超时重试：120 秒无响应则脱忙、刷新状态后重试，最多 3 次（防网络断线长时间等待）
     local l = false
     for retry = 1, 3 do
         l = wait_line("yun jiexue",
@@ -347,8 +346,7 @@ function yun_jiexue_exec()
                         "^\\( 你多处窍穴被封，行气线路受阻。\\)$|"..
                         "^你目前还没有任何为 中断事件 的变量设定。$")
         if l ~= false then break end
-        if retry == 3 then break end   -- 第 3 次仍无响应，直接放弃，不再脱忙/刷新
-        -- 超时：先刷新看门狗心跳，再脱忙、刷新气血精神，然后重试
+        if retry == 3 then break end
         automation.idle = false
         local wrc = wait_no_busy("halt")
         if wrc < 0 then
@@ -359,7 +357,6 @@ function yun_jiexue_exec()
         if run_hp() < 0 then return -1 end
         show("yun jiexue 超时，第 " .. retry .. "/3 次重试", "yellow")
     end
-    
     if l == false then
         return -1
     elseif l[0] == "你并未被封住穴道。" then
@@ -374,9 +371,9 @@ function yun_jiexue_exec()
         if break_event() == true then
             return 1,"中断事件"
         end
-    elseif l[0] == "你现在正忙着呢。" or 
-           l[0] == "你正忙着呢。" or 
-           l[0] == "( 你多处窍穴被封，行气线路受阻。)" or 
+    elseif l[0] == "你现在正忙着呢。" or
+           l[0] == "你正忙着呢。" or
+           l[0] == "( 你多处窍穴被封，行气线路受阻。)" or
            l[0] == "( 你上一个动作还没有完成，不能施用内功。)" then
         local rc = wait_no_busy("halt")
         if rc < 0 then
@@ -407,7 +404,7 @@ function yun_bidu(layer)
     if var.fight ~= nil then
         return yun_bidu_return(1, "治疗失败")
     end
-    if env.current.name == "擂台下" or 
+    if env.current.name == "擂台下" or
        env.current.name == "讲玄室" then
         local rc,msg = one_step()
         if rc ~= 0 then
@@ -436,14 +433,11 @@ function yun_bidu_exec()
         if rc ~= 0 then
             return rc,msg
         end
-        -- 打完坐仍够不到门槛（「内力不足」回显把 base 提到 nl+1，而 nl 已到上限）时
-        -- 必须放弃，否则 dazuo 每轮立即返回 0，形成无 wait 的纯 CPU 死循环
         if state.nl < var.yun_bidu.base then
             return 1, "内力不足以逼毒"
         end
         return yun_bidu_exec()
     end
-    -- 超时重试：120 秒无响应则脱忙、刷新状态后重试，最多 3 次（防网络断线长时间等待）
     local l = false
     for retry = 1, 3 do
         l = wait_line("yun bidu",
@@ -457,8 +451,7 @@ function yun_bidu_exec()
                         "^你目前还没有任何为 中断事件 的变量设定。$|"..
                         "^你现在的内力不足以运使内功逼出身上毒质。$")
         if l ~= false then break end
-        if retry == 3 then break end   -- 第 3 次仍无响应，直接放弃，不再脱忙/刷新
-        -- 超时：先刷新看门狗心跳，再脱忙、刷新气血精神，然后重试
+        if retry == 3 then break end
         automation.idle = false
         local wrc = wait_no_busy("halt")
         if wrc < 0 then
@@ -469,7 +462,6 @@ function yun_bidu_exec()
         if run_hp() < 0 then return -1 end
         show("yun bidu 超时，第 " .. retry .. "/3 次重试", "yellow")
     end
-    
     if l == false then
         return -1
     elseif l[0] == "你并未中毒。" then
@@ -484,8 +476,8 @@ function yun_bidu_exec()
         if break_event() == true then
             return 1,"中断事件"
         end
-    elseif l[0] == "你现在正忙着呢。" or 
-           l[0] == "你正忙着呢。" or 
+    elseif l[0] == "你现在正忙着呢。" or
+           l[0] == "你正忙着呢。" or
            l[0] == "( 你上一个动作还没有完成，不能施用内功。)" then
         local rc = wait_no_busy("halt")
         if rc < 0 then
@@ -518,7 +510,7 @@ function yun_forceheal(layer)
     if var.fight ~= nil then
         return yun_forceheal_return(1, "治疗失败")
     end
-    if env.current.name == "擂台下" or 
+    if env.current.name == "擂台下" or
        env.current.name == "讲玄室" then
         local rc,msg = one_step()
         if rc ~= 0 then
@@ -542,7 +534,6 @@ end
 function yun_forceheal_exec()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ yun_forceheal_exec ］")
-    -- 每次运功疗伤成功都会再确认一轮，正常几次即结束；上限兜住「回显一直成功但内伤不解」的循环
     var.yun_forceheal.exec = (var.yun_forceheal.exec or 0) + 1
     if var.yun_forceheal.exec > 50 then
         return 1, "疗伤次数过多"
@@ -584,13 +575,11 @@ function yun_forceheal_exec()
         if rc ~= 0 then
             return rc,msg
         end
-        -- 打坐返回成功但内力仍不到 50（nemesis：内力上限本身 < 50）时放弃，避免立即重入
         if state.nl < 50 then
             return 1, "内力不足"
         end
         return yun_forceheal_exec()
     end
-    -- 超时重试：120 秒无响应则脱忙、刷新状态后重试，最多 3 次（防网络断线长时间等待）
     local l = false
     for retry = 1, 3 do
         l = wait_line("yun forceheal",
@@ -628,8 +617,7 @@ function yun_forceheal_exec()
                         "^你目前还没有任何为 中断事件 的变量设定。$|"..
                         "^忽然你一阵头晕目眩，你所中的\\S+发作了！$")
         if l ~= false then break end
-        if retry == 3 then break end   -- 第 3 次仍无响应，直接放弃，不再脱忙/刷新
-        -- 超时：先刷新看门狗心跳，再脱忙、刷新气血精神，然后重试
+        if retry == 3 then break end
         automation.idle = false
         local wrc = wait_no_busy("halt")
         if wrc < 0 then
@@ -640,10 +628,9 @@ function yun_forceheal_exec()
         if run_hp() < 0 then return -1 end
         show("yun forceheal 超时，第 " .. retry .. "/3 次重试", "yellow")
     end
-    
     if l == false then
         return -1
-    elseif l[0] == "你没有内伤。" or 
+    elseif l[0] == "你没有内伤。" or
            l[0] == "有人正在给他疗伤。" then
         return 0
     elseif l[0] == "你无法在战斗中运功疗伤。" then
@@ -656,8 +643,8 @@ function yun_forceheal_exec()
         if break_event() == true then
             return 1,"中断事件"
         end
-    elseif l[0] == "你现在正忙着呢。" or 
-           l[0] == "你正忙着呢。" or 
+    elseif l[0] == "你现在正忙着呢。" or
+           l[0] == "你正忙着呢。" or
            l[0] == "( 你上一个动作还没有完成，不能施用内功。)" then
         rc = wait_no_busy("halt")
         if rc < 0 then
@@ -675,9 +662,9 @@ function yun_forceheal_exec()
         if rc ~= 0 then
             return rc,msg
         end
-    elseif l[0] == "在坐骑上运功疗伤，会走火入魔。" or 
-           l[0] == "你必须先用 enable 选择你要用的内功心法。" or 
-           l[0] == "你对内功的认识还不够，不知如何搬运内息疗伤。" or 
+    elseif l[0] == "在坐骑上运功疗伤，会走火入魔。" or
+           l[0] == "你必须先用 enable 选择你要用的内功心法。" or
+           l[0] == "你对内功的认识还不够，不知如何搬运内息疗伤。" or
            string.match(l[0], "化解十分困难") then
         return 1,"治疗失败"
     else
@@ -705,7 +692,7 @@ function yun_heal(layer)
     if var.fight ~= nil then
         return yun_heal_return(1, "治疗失败")
     end
-    if env.current.name == "擂台下" or 
+    if env.current.name == "擂台下" or
        env.current.name == "讲玄室" then
         local rc,msg = one_step()
         if rc ~= 0 then
@@ -729,7 +716,6 @@ end
 function yun_heal_exec()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ yun_heal_exec ］")
-    -- 同 yun_forceheal_exec：兜住「疗伤回显一直成功」的无限确认
     var.yun_heal.exec = (var.yun_heal.exec or 0) + 1
     if var.yun_heal.exec > 50 then
         return 1, "疗伤次数过多"
@@ -776,11 +762,10 @@ function yun_heal_exec()
         end
         return yun_heal_exec()
     end
-    -- 超时重试：120 秒无响应则脱忙、刷新状态后重试，最多 3 次（防网络断线长时间等待）
     local l = false
     for retry = 1, 3 do
         l = wait_line("yun heal",
-                        120, {StopEval=true}, 10, 
+                        120, {StopEval=true}, 10,
                         "^你并未受到内伤。$|"..
                         "^战斗中运功疗伤？找死吗？$|"..
                         "^你现在正忙着呢。$|"..
@@ -813,8 +798,7 @@ function yun_heal_exec()
                         "^你目前还没有任何为 中断事件 的变量设定。$|"..
                         "^忽然你一阵头晕目眩，你所中的\\S+发作了！$")
         if l ~= false then break end
-        if retry == 3 then break end   -- 第 3 次仍无响应，直接放弃，不再脱忙/刷新
-        -- 超时：先刷新看门狗心跳，再脱忙、刷新气血精神，然后重试
+        if retry == 3 then break end
         automation.idle = false
         local wrc = wait_no_busy("halt")
         if wrc < 0 then
@@ -825,7 +809,6 @@ function yun_heal_exec()
         if run_hp() < 0 then return -1 end
         show("yun heal 超时，第 " .. retry .. "/3 次重试", "yellow")
     end
-    
     if l == false then
         return -1
     elseif l[0] == "战斗中运功疗伤？找死吗？" then
@@ -838,8 +821,8 @@ function yun_heal_exec()
         if break_event() == true then
             return 1,"中断事件"
         end
-    elseif l[0] == "你现在正忙着呢。" or 
-           l[0] == "你正忙着呢。" or 
+    elseif l[0] == "你现在正忙着呢。" or
+           l[0] == "你正忙着呢。" or
            l[0] == "( 你上一个动作还没有完成，不能施用内功。)" then
         if wait_no_busy("halt") < 0 then
             return -1
@@ -849,9 +832,9 @@ function yun_heal_exec()
             return -1
         end
         return 1
-    elseif l[0] == "在坐骑上运功疗伤，会走火入魔。" or 
-           l[0] == "你必须先用 enable 选择你要用的内功心法。" or 
-           l[0] == "你对内功的认识还不够，不知如何搬运内息疗伤。" or 
+    elseif l[0] == "在坐骑上运功疗伤，会走火入魔。" or
+           l[0] == "你必须先用 enable 选择你要用的内功心法。" or
+           l[0] == "你对内功的认识还不够，不知如何搬运内息疗伤。" or
            l[0] == "你的内力修为太低，尚无法搬运内息疗伤。" then
         return 1,"治疗失败"
     else
@@ -917,7 +900,6 @@ function take_drugs_exec(drug)
         end
     elseif msg == false then
         if var.move == nil then
-            -- 同一次服药会话内每种药最多尝试获取一次，避免拿不到药时反复原地重试
             if var.take_drugs ~= nil and var.take_drugs.tried[drug] == true then
                 return 1, "无法获得"
             end
@@ -990,7 +972,7 @@ function ask_ping()
         printf(state.buff)
         return ask_ping_return(1, "治疗失败")
     end
-    if profile.family ~= "日月神教" and 
+    if profile.family ~= "日月神教" and
        profile.balance + carryon.money < 100000 then
         return ask_ping_return(1, "治疗失败")
     end
@@ -1150,7 +1132,7 @@ function linjizhuang_yun_daxiao()
         return 1,"治疗失败"
     end
     local rc,msg
-    if env.current.name == "擂台下" or 
+    if env.current.name == "擂台下" or
        env.current.name == "讲玄室" then
         rc,msg = one_step()
         if rc ~= 0 then
@@ -1186,7 +1168,7 @@ function linjizhuang_yun_daxiao()
                         "^你已经受伤过重，只怕一运真气便有生命危险！$")
     if l == false then
         return -1
-    elseif l[0] == "你已经运功调节精气大小了。" or 
+    elseif l[0] == "你已经运功调节精气大小了。" or
            l[0] == "以你现在的状态，不需要运功调节精气大小。" or
            l[0] == "你的内力不够。" then
         return 1,"治疗失败"
@@ -1205,7 +1187,7 @@ end
 function dulong_yun_powerup()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ dulong_yun_powerup ］")
-    if profile.family ~= "神龙教" then 
+    if profile.family ~= "神龙教" then
         return 1,"治疗失败"
     end
     if state.buff["dulong-dafa_powerup"] ~= nil then
@@ -1215,7 +1197,7 @@ function dulong_yun_powerup()
         return 1,"治疗失败"
     end
     local rc,msg
-    if env.current.name == "擂台下" or 
+    if env.current.name == "擂台下" or
        env.current.name == "讲玄室" then
         rc,msg = one_step()
         if rc ~= 0 then
@@ -1250,7 +1232,7 @@ function dulong_yun_powerup()
                         "^你已经受伤过重，只怕一运真气便有生命危险！$")
     if l == false then
         return -1
-    elseif l[0] == "你已经在运功中了。" or 
+    elseif l[0] == "你已经在运功中了。" or
            l[0] == "你的内力不够。" then
         return 1,"治疗失败"
     else
@@ -1333,7 +1315,7 @@ function wuji_yun_wuji()
         return 1,"治疗失败"
     end
     local rc,msg
-    if env.current.name == "擂台下" or 
+    if env.current.name == "擂台下" or
        env.current.name == "讲玄室" then
         rc,msg = one_step()
         if rc ~= 0 then
@@ -1367,7 +1349,7 @@ function wuji_yun_wuji()
                         "^你的内力不足。$")
     if l == false then
         return -1
-    elseif l[0] == "你已经在运功中了。" or 
+    elseif l[0] == "你已经在运功中了。" or
            l[0] == "你的内力不足。" then
         return 1,"治疗失败"
     else
@@ -1382,8 +1364,6 @@ function wuji_yun_wuji()
     end
 end
 
--- 疗伤失败节流：任务层收到 recover 返回 1（治疗失败）后调用，
--- 在 seconds 秒内 heal_regenerate/heal_recover 直接返回 1，不再空转重试
 function recover_throttle(seconds)
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ recover_throttle ］参数：seconds = "..tostring(seconds))
@@ -1463,8 +1443,7 @@ function heal_recover(pct, layer)
     if (layer or 0) > 50 then
         return heal_recover_return(1, "恢复次数过多")
     end
-    -- 气血默认恢复到 95% 即视为达标：留 5% 余量，避免「差一点就判失败」反复空转
-    if state.qx_pct >= (pct or 95) then
+    if state.qx_pct >= (pct or 100) then
         return heal_recover_return(0)
     end
     if timer.is_exist("recover_throttle") then
@@ -1541,10 +1520,10 @@ function dazuo(target, mode)
         return dazuo_return(1)
     end
     if tostring(target) == "double" then
-        if (skills.enable.force ~= nil and 
-            skills.enable.force.name == "九阳神功" and 
-            skills.special["jiuyang-shengong"] ~= nil and 
-            skills.special["jiuyang-shengong"].level ~= nil and 
+        if (skills.enable.force ~= nil and
+            skills.enable.force.name == "九阳神功" and
+            skills.special["jiuyang-shengong"] ~= nil and
+            skills.special["jiuyang-shengong"].level ~= nil and
             skills.special["jiuyang-shengong"].level >= 1000) then
             target = state.nl_max - 1
         else
@@ -1569,18 +1548,11 @@ end
 function dazuo_exec(target)
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ dazuo_exec ］参数：target = "..tostring(target))
-    -- 递归轮次上限：正常打坐每轮都有 wait，只有「状态不推进」的异常循环才会撞到，
-    -- 兜住忙/回显异常/参数不变等所有无进展重算
     var.dazuo.retry = (var.dazuo.retry or 0) + 1
     if var.dazuo.retry > 1000 then
         return 1, "打坐次数过多"
     end
     if var.dazuo.param[1] == 0 then
-        -- 已无可用打坐量：固定目标仍未达成时必须明确失败，否则调用方见 0 就无条件重入，
-        -- 而 state.nl 不再增长，形成无 wait 的纯 CPU 死循环（linjizhuang/wuji/dulong powerup）。
-        -- normal 模式（recover_dazuo 任务前补内力）不能在这里判失败：差额小于一次基础打坐量时
-        -- dazuo_analysis 本就返回 0，须交回 recover_dazuo 补满 js/qx/jl 后再决定，
-        -- 否则 nl 卡在 target-base 区间会永久判失败，任务永远无法准备完成
         if var.dazuo.mode ~= "normal" and var.dazuo.goal ~= nil and state.nl < var.dazuo.goal then
             return 1, "打坐无法推进"
         end
@@ -1602,8 +1574,6 @@ function dazuo_exec(target)
         elseif var.dazuo.goal == nil or state.nl >= var.dazuo.goal then
             return 0
         else
-            -- 固定目标：差额已小于一次最大打坐量时按差额收缩（最少 10 点），
-            -- 把 nl 顶过目标，避免「只差几点却判定完成」后调用方原地重入
             local outcome = math.max(var.dazuo.goal - state.nl - 1, 10)
             outcome = math.min(outcome, var.dazuo.param[3], state.qx - 1)
             if outcome < 10 then
@@ -1667,9 +1637,6 @@ function dazuo_exec(target)
                 return rc,msg
             end
         else
-            -- nl < 20 无法运功，只能等自然恢复；原来这里写的是 param[1] == 0，
-            -- 而 param[1] 在上方已保证非 0，条件恒假 → 既不运功也不等待，
-            -- 直接重算参数并递归，形成无 wait 的纯 CPU 死循环（qx 低于一次基础打坐量时必现）
             rc = wait_recover()
             if rc < 0 then
                 return -1
@@ -1683,7 +1650,6 @@ function dazuo_exec(target)
         var.dazuo.param = { dazuo_analysis(target, var.dazuo.mode) }
         return dazuo_exec(target)
     end
-    -- 超时重试：120 秒无响应则脱忙、刷新状态后重试，最多 3 次（防网络断线长时间等待）
     local l = false
     for retry = 1, 3 do
         l = wait_line("dazuo "..tostring(var.dazuo.param[1]),
@@ -1705,8 +1671,7 @@ function dazuo_exec(target)
                         "^你目前还没有任何为 中断事件 的变量设定。$|"..
                         "^练内功要有间隙，太劳累会走火入魔的。$")
         if l ~= false then break end
-        if retry == 3 then break end   -- 第 3 次仍无响应，直接放弃，不再脱忙/刷新
-        -- 超时：先刷新看门狗心跳，再脱忙、刷新气血精神，然后重试
+        if retry == 3 then break end
         automation.idle = false
         local wrc = wait_no_busy("halt")
         if wrc < 0 then
@@ -1715,14 +1680,8 @@ function dazuo_exec(target)
             return 1, "中断事件"
         end
         if run_hp() < 0 then return -1 end
-        -- 第一次打坐可能已生效、只是回显丢失：
-        -- state 已刷新，必须重算本次打坐量，否则重试
-        -- 仍发旧参数（nl 已涨却按旧差额打坐），
-        -- 会触发"练内功要有间隔"被拒或白耗气血。
         var.dazuo.param = { dazuo_analysis(target, var.dazuo.mode) }
         if var.dazuo.param[1] == 0 then
-            -- 重算后已无需打坐：固定目标未达成才判失败，
-            -- 其余（含 normal 模式达标）按成功收尾，不再发命令。
             if var.dazuo.mode ~= "normal" and var.dazuo.goal ~= nil and state.nl < var.dazuo.goal then
                 return 1, "打坐无法推进"
             end
@@ -1730,7 +1689,6 @@ function dazuo_exec(target)
         end
         show("dazuo 超时，第 " .. retry .. "/3 次重试", "yellow")
     end
-    
     if l == false then
         return -1
     end
@@ -1751,15 +1709,15 @@ function dazuo_exec(target)
         end
         wait(0.3)
         return dazuo_exec(target)
-    elseif l[0] == "你现在正忙着呢。" or 
-           l[0] == "你正忙着呢。" or 
+    elseif l[0] == "你现在正忙着呢。" or
+           l[0] == "你正忙着呢。" or
            l[0] == "练内功要有间隙，太劳累会走火入魔的。" then
         if break_event() == true then
             return 1
         end
         wait(0.1)
         return dazuo_exec(target)
-    elseif l[0] == "战斗中不能练内功，会走火入魔。" or 
+    elseif l[0] == "战斗中不能练内功，会走火入魔。" or
            l[0] == "你一声长啸，脚下踩著奇门步法，趋前抢后，尤如天神行法，鬼魅遁影，瞬间只见数十个身影飞射而出，游走不定！" then
         if break_event() == true then
             return 1
@@ -1783,8 +1741,8 @@ function dazuo_exec(target)
         run("halt")
         return 1
     else
-        if run_hp() < 0 or 
-           run_score() < 0 or 
+        if run_hp() < 0 or
+           run_score() < 0 or
            run_i() < 0 then
             return -1
         end
@@ -1815,11 +1773,6 @@ function dazuo_analysis(target, mode)
         end
     end
     if mode == "dulong" then
-        -- 毒龙目标随门派而定（神龙教约 nl_max/3 且 >1100，其余 1.5×nl_max+100），
-        -- 必须严格打到达标值：
-        -- 差额大时按差额一次打满（与 normal 同样快），差额不足一次基础量时
-        -- 改用基础量收尾顶过目标；不能像 normal 那样 outcome<10 就返回 0
-        -- （那会在 nl 尚未达标时被当成打坐完成）。
         income = math.max(target - state.nl, 0)
         if income == 0 then
             return 0, 0, base
@@ -1830,7 +1783,6 @@ function dazuo_analysis(target, mode)
             outcome = math.min(math.max(math.modf(income / 2 - 1), 0), math.max(state.qx - 1, 0))
         end
         if outcome < 10 then
-            -- 差额偏小：改用一次基础打坐量收尾，让 nl 越过 target（允许略微超过）
             outcome = math.min(base, math.max(state.qx - 1, 0))
             if carryon.inventory["炼心石:lianxin shi"] == nil then
                 income = outcome + 1
@@ -1871,7 +1823,7 @@ end
 function recover_go()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ recover_go ］")
-    if state.qx * state.js > 0 and 
+    if state.qx * state.js > 0 and
        state.jl >= state.jl_max / 10 then
         return 0
     end
@@ -1945,8 +1897,8 @@ function recover_dazuo(nl, layer)
     if rc ~= 0 then
         return rc,msg
     end
-    if state.js > state.js_max - 10 and 
-       state.qx > state.qx_max - 10 and 
+    if state.js > state.js_max - 10 and
+       state.qx > state.qx_max - 10 and
        state.jl > state.jl_max - 10 then
         return 0
     end

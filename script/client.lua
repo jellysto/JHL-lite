@@ -58,7 +58,7 @@ function get_matches(num)
 end
 
 function gag()
-    return --deleteLine()
+    return
 end
 
 function reset_env()
@@ -80,12 +80,10 @@ function soft_reset()
         return false
     end
     global.soft_reset_lock = true
-
     if triggers ~= nil then
         triggers.update = true
         triggers.pended = {}
     end
-
     for name, v in pairs(timers) do
         if name ~= "group" and type(v) == "table" and v.id ~= nil then
             killTimer(v.id)
@@ -96,13 +94,11 @@ function soft_reset()
             killAlias(v)
         end
     end
-
     triggers = nil
     timers = nil
     aliases = nil
     threads = {}
     waits = {}
-
     for _, v in ipairs(reset_modules) do
         package.loaded[v] = nil
     end
@@ -113,7 +109,6 @@ function soft_reset()
     end
     package.loaded["longxiang_pozhang"] = nil
     package.loaded["dulong_job"] = nil
-
     local ok, err = pcall(function()
         local chunk = loadfile(get_script_path().."main.lua")
         if chunk == nil then
@@ -121,9 +116,7 @@ function soft_reset()
         end
         chunk()
     end)
-
     global.soft_reset_lock = false
-
     if ok == false then
         show("软重置失败，改用整包重载："..tostring(err), "red")
         pcall(table.save, get_work_path().."log/automation.tmp", automation)
@@ -131,7 +124,6 @@ function soft_reset()
         reset_env()
         return false
     end
-
     if coroutine.running() ~= nil then
         coroutine.yield()
     end
@@ -139,7 +131,7 @@ function soft_reset()
 end
 
 function window_wrap()
-    return 100 --getWindowWrap()
+    return 100
 end
 
 function minimal_resources()
@@ -212,8 +204,6 @@ function flush_map()
     local db = assert(env:execute("select name,desc,exits,zone,links,esc,npcs,items,tags from rooms"))
     local column = { "name", "desc", "exits", "zone", "links", "esc", "npcs", "items", "tags" }
     local map = {}
-
-    -- 读取数据
     repeat
         row = db:fetch({})
         if row then
@@ -241,18 +231,13 @@ function flush_map()
         end
     until row == nil
     env:close()
-
-    -- 为每个房间添加 room_id 字段
     for i, room in ipairs(map) do
         room.room_id = i
     end
-
-    -- 递归生成 Lua 表字符串（多行格式化，room_id 放第一行）
     local function to_lua_str(t, indent)
         indent = indent or 0
         local sp = string.rep("  ", indent)
         local next_sp = string.rep("  ", indent + 1)
-
         if type(t) ~= "table" then
             if type(t) == "string" then
                 return string.format("%q", t)
@@ -260,8 +245,6 @@ function flush_map()
                 return tostring(t)
             end
         end
-
-        -- 判断是数组还是字典
         local is_array = true
         local max_key = 0
         for k,_ in pairs(t) do
@@ -272,7 +255,6 @@ function flush_map()
             if k > max_key then max_key = k end
         end
         if is_array and max_key == #t then
-            -- 数组形式
             if #t == 0 then
                 return "{}"
             end
@@ -282,10 +264,8 @@ function flush_map()
             end
             return "{ " .. table.concat(elems, ", ") .. " }"
         else
-            -- 字典形式：{ ['key'] = value, ... }
             local keys = {}
             for k,_ in pairs(t) do table.insert(keys, k) end
-            -- 将 room_id 移到最前面
             local room_id_key = nil
             for i, k in ipairs(keys) do
                 if k == "room_id" then
@@ -298,7 +278,6 @@ function flush_map()
             if room_id_key then
                 table.insert(keys, 1, room_id_key)
             end
-
             local pairs_str = {}
             for _, k in ipairs(keys) do
                 local key_str
@@ -313,20 +292,15 @@ function flush_map()
             return "{\n" .. table.concat(pairs_str, ",\n") .. "\n" .. sp .. "}"
         end
     end
-
-    -- 生成完整文件内容
     local file_content = "return {\n"
     local room_strs = {}
     for _, room in ipairs(map) do
         table.insert(room_strs, to_lua_str(room, 1))
     end
     file_content = file_content .. table.concat(room_strs, ",\n") .. "\n}"
-
-    -- 写入文件
     local f = io.open(get_script_path().."gps/map.lua", "w")
     f:write(file_content)
     f:close()
-
     show("地图已更新（含room_id字段，多行格式，放第一行）", "orange")
 end
 

@@ -627,6 +627,10 @@ function songshan_job_kill_follower(npc)
     if var.job.follower_dead ~= true then
         show("嵩山任务：未确认"..npc[1].."死亡，继续结算", "yellow")
     end
+    -- 杀死跟随的尼姑后先解除 busy，避免带着战斗残留 busy 去左冷禅处交任务
+    if wait_no_busy("halt") < 0 then
+        return -1
+    end
     return
 end
 

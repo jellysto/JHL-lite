@@ -220,7 +220,6 @@ function arm_recover()
     end)()
 end
 
--- 臂力/轻功异常共用的恢复入口：写精简快照（只留 cd、药效与统计）→ quit → 断开 → 重连 → 登录 → 初始化
 function quit_and_recover()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ quit_and_recover ］")
@@ -249,7 +248,6 @@ function check_arm()
     end
     local str    = tonumber(profile.talent.str)    or 0
     local str_in = tonumber(profile.talent.str_in) or 0
-    --show(string.format("check_arm: 后天臂力=%s, 先天臂力=%s", tostring(str), tostring(str_in)), "gray")
     if str < str_in or str <= 0 then
         show(string.format("检测到后天臂力异常 (后天=%s, 先天=%s)，quit 并重连...",
              tostring(str), tostring(str_in)), "orange")
@@ -258,9 +256,6 @@ function check_arm()
     return 0
 end
 
--- jifa dodge（enable 有效等级）异常检查：<=0 时 quit 并重连。
--- 复用 arm 的 quit/recover 机制（arm_quit_started / automation_reset_arm / arm_recover），
--- 因为两者的恢复流程完全一致（quit → 断开 → 重连 → 登录 → 初始化）。
 function check_dodge()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ check_dodge ］")
@@ -496,7 +491,6 @@ function flow()
         if rc ~= nil and rc < 0 then
             return rc
         elseif rc == 1 then
-            -- 准备阶段判定无法疗伤或气血过低：本轮先练功恢复，下一轮再回来做任务
             rc = flow_full_skill()
             if rc == -1 then
                 return -1
@@ -645,9 +639,6 @@ function flow_prepare_job()
     elseif rc == 1 then
         var.flow.recover_retry = (var.flow.recover_retry or 0) + 1
         if var.flow.recover_retry > 5 then
-            -- 疗伤反复失败（多为节流期、平一指 CD 或仓库无药）：本轮不再带着不满的血去做任务，
-            -- 返回 1 让上层转练功（练功走 yun_regenerate/yun_recover，不受疗伤节流影响）。
-            -- 计数不清零，后续每轮只再试一次疗伤，避免每轮都空跑 5 遍准备流程。
             show("疗伤未能完成，暂停任务转练功", "orange")
             return 1
         end
@@ -656,7 +647,6 @@ function flow_prepare_job()
     else
         var.flow.recover_retry = 0
     end
-    -- 气血过低时不接任务、不进战斗，先去练功把血补回来（避免带伤送死）
     local min_qx = config.fight_min_qx
     if type(min_qx) ~= "number" then
         min_qx = 60
