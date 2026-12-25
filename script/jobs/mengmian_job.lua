@@ -4,7 +4,7 @@ local phase = {
     ["任务完成"] = 3,
 }
 
-local COOLDOWN = 1800
+local COOLDOWN = 3600
 
 local HUASHAN_FORESTS = {
     1988, 1989, 1990, 1991, 1992, 1993, 1994, 1995, 1996,
@@ -107,11 +107,12 @@ function mengmian_job()
         if rc ~= nil then return mengmian_job_return(rc) end
     end
     if config.jobs["蒙面人任务"].phase == phase["任务完成"] then
-        return mengmian_job_return(mengmian_job_p3())
+        local rc, cooldown = mengmian_job_p3()
+        return mengmian_job_return(rc, cooldown)
     end
 end
 
-function mengmian_job_return(rc)
+function mengmian_job_return(rc, cooldown)
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ mengmian_job_return ］参数：rc = "..tostring(rc))
 
@@ -133,13 +134,17 @@ function mengmian_job_return(rc)
             if last.exp < 10 then
                 config.jobs["蒙面人任务"].active = false
                 timer.delete("mengmian_cd")
-                timer.add("mengmian_cd", 1800, "config.jobs['蒙面人任务'].active = true", "mengmian_cd", {Enable=true, OneShot=true})
+                timer.add("mengmian_cd", COOLDOWN, "config.jobs['蒙面人任务'].active = true", "mengmian_cd", {Enable=true, OneShot=true})
             end
         end
     else
         show("\n未达成交令牌阶段，本次不记入统计", "yellow")
     end
     config.jobs["蒙面人任务"].skip_statistics = nil
+
+    if cooldown then
+        mengmian_set_cooldown(cooldown)
+    end
 
     var.job = nil
     return rc
@@ -391,6 +396,7 @@ function mengmian_job_p3()
 
     local succeed = false
     local partial = false
+    local cooldown = nil
 
     while true do
         local give_resp = wait_line("give ling pai to yue buqun", 5, nil, nil,
@@ -424,6 +430,7 @@ function mengmian_job_p3()
 
         elseif string.match(line, "短时间内如此多敌人") then
             show("\n已达 JOBD 上限，令牌退回，本轮结束", "yellow")
+            cooldown = COOLDOWN
             partial = true
             break
 
@@ -445,7 +452,7 @@ function mengmian_job_p3()
 
     config.jobs["蒙面人任务"].phase = phase["任务获取"]
     mengmian_set_cooldown(COOLDOWN)
-    return 0
+    return 0, cooldown
 end
 
 config.jobs["蒙面人任务"].func = mengmian_job

@@ -94,7 +94,8 @@ tar xf Mudlet-<version>-linux-x64.AppImage.tar
 #### 机器人配置
 
 - 下载机器人（精简版：不含摸金、藏经阁、要犯三任务，推荐最新版，历史版本按需选择）：
-  - [v2.9.4](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.9.4.zip) —— 精简版，当前版本（同步 v2.9.4：疗伤达标线由 95% 调回 100%）
+  - [v2.9.5](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.9.5.zip) —— 精简版，当前版本（同步 v2.9.5：锄奸任务忽略其他玩家的目标触发，避免误触发他人奸细）
+  - [v2.9.4](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.9.4.zip) —— 精简版（同步 v2.9.4：疗伤达标线由 95% 调回 100%）
   - [v2.9.3](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.9.3.zip) —— 精简版（同步 v2.9.3：无法定位时逐个 look 出口优选可定位方向，最多 10 次；失败后用 home 保底回武庙，冷却期间练功/发呆）
   - [v2.9.2](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.9.2.zip) —— 精简版（同步 v2.9.2：修复胡家任务与斧头帮任务含逗号地点解析，清理念珠任务脚本无用字段）
   - [v2.9.1](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.9.1.zip) —— 精简版（同步 v2.9.1：优化念珠任务，参照斧头帮重写搜索/确认/击杀流程）
@@ -186,7 +187,13 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具
 
 ## 版本与修复记录
 
-本仓库默认分支为 **mudlet**，基于最初版代码（现 tag **v2.0.0**）逐条移植纯业务 bug 修复，不引入任何性能框架改动（触发引擎、路径/编译缓存、GC 调优、日志惰性化均保持最初版原样），以保持最初版的资源占用特性。当前版本 tag 为 **v2.9.4**。性能优化版在 **OptimizePerformance** 分支（tag v1.0.0），冻结维护。console 缓冲按当前配置调整为 `setConsoleBufferSize(3000, 300)`。
+本仓库默认分支为 **mudlet**，基于最初版代码（现 tag **v2.0.0**）逐条移植纯业务 bug 修复，不引入任何性能框架改动（触发引擎、路径/编译缓存、GC 调优、日志惰性化均保持最初版原样），以保持最初版的资源占用特性。当前版本 tag 为 **v2.9.5**。性能优化版在 **OptimizePerformance** 分支（tag v1.0.0），冻结维护。console 缓冲按当前配置调整为 `setConsoleBufferSize(3000, 300)`。
+
+> 2026-12-25
+- 蒙面人任务所有 cd 统一为 3600 秒：交付阶段遇到岳不群「短时间内如此多敌人」（JOBD 上限）及成功经验不足 10 时均冷却 3600 秒
+- 调整 char.cfg 与 config.lua 任务列表排序：锄奸任务、哑仆任务移至念珠任务之后、斧头帮任务之前
+- 锄奸任务寻找目标时忽略其他玩家的盘问与变身提示，仅在服务端确认自己被目标攻击时才进入击杀，避免误触发他人目标
+- 修复锄奸任务变身目标捕获：触发器改用 get_matches(1) 获取真实中文名并补齐胜利触发器捕获组，避免将 %1 字面量当作目标名导致无法定位变身后 NPC
 
 > 2026-12-21
 - 清理 flow.lua、timer.lua、trigger.lua 函数内的无用注释与空行（不改代码逻辑）

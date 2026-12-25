@@ -15,6 +15,8 @@ config = {
         "门派任务",     ["门派任务"]     = { name = "family_job", active = false, enable = true },         --公共任务
         "寻访任务",     ["寻访任务"]     = { name = "visit_job", active = false, enable = false },         --公共任务
         "念珠任务",     ["念珠任务"]     = { name = "nianzhu_job", active = false, enable = false },       --峨嵋
+        "锄奸任务",     ["锄奸任务"]     = { name = "chujian_job", active = false, enable = false },       --华山
+        "哑仆任务",     ["哑仆任务"]     = { name = "yapu_job", active = false, enable = false },          --桃花岛
         "斧头帮任务",   ["斧头帮任务"]   = { name = "ftb_job", active = true, enable = true },             --公共任务
         "嵩山任务",     ["嵩山任务"]     = { name = "songshan_job", active = false, enable = false },      --负神公共任务
         "恒山任务",     ["恒山任务"]     = { name = "hengshan_job", active = false, enable = false },      --正神公共任务
@@ -29,10 +31,8 @@ config = {
         "大理治安",     ["大理治安"]     = { name = "zhian_job", active = false, enable = false },         --大理
         "巡山任务",     ["巡山任务"]     = { name = "xunshan_job", active = false, enable = false },       --明教
         "保护任务",     ["保护任务"]     = { name = "baohu_job", active = false, enable = false },         --古墓黄衫弟子
-        "锄奸任务",     ["锄奸任务"]     = { name = "chujian_job", active = false, enable = false },       --华山
         "蒙面人任务",   ["蒙面人任务"]   = { name = "mengmian_job", active = false, enable = false },      --华山（公共）
         "巡城任务",     ["巡城任务"]     = { name = "xuncheng_job", active = false, enable = false },      --官府
-        "哑仆任务",     ["哑仆任务"]     = { name = "yapu_job", active = false, enable = false },          --桃花岛
         "平叛任务",     ["平叛任务"]     = { name = "pingpan_job", active = false, enable = false },     --日月神教
         "万安寺任务",   ["万安寺任务"]   = { name = "was_job", active = false, enable = false },           --公共任务
         "飞马镖局",     ["飞马镖局"]     = { name = "feima_job", active = false, enable = false },         --公共任务

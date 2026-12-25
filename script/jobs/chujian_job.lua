@@ -78,11 +78,11 @@ local function chujian_setup_detect()
     var.chujian_dead_name = nil
     var.chujian_win = false
     trigger.add("chujian_detect_fight",
-        [[var.chujian_fight_name = "%1"]],
+        [[var.chujian_fight_name = get_matches(1)]],
         "chujian_detect", {Enable=true}, 99,
         "^看起来(.+)想杀死你！$")
     trigger.add("chujian_detect_dead",
-        [[if var.chujian_fight_name and "%1" == var.chujian_fight_name then var.chujian_dead_name = "%1"; chujian_win() end]],
+        [[if var.chujian_fight_name and get_matches(1) == var.chujian_fight_name then var.chujian_dead_name = get_matches(1); chujian_win() end]],
         "chujian_detect", {Enable=true}, 99,
         "^(.+)倒在地上，发出悲鸣：吾命休矣。$")
 end
@@ -333,18 +333,22 @@ function chujian_ask_npc(npc_name, npc_id, count)
         end
 
         local done = false
+        local action = "ask "..ask_id.." about 目的"
         while not done do
             if var.chujian_win or var.chujian_dead_name then
                 chujian_cleanup_detect()
                 return chujian_fight(npc_name, ask_id)
             end
-            var.chujian_fight_name = nil
-            var.chujian_dead_name = nil
+            if action ~= nil then
+                var.chujian_fight_name = nil
+                var.chujian_dead_name = nil
+            end
 
-            local l = wait_line("ask "..ask_id.." about 目的", 3, nil, nil,
+            local l = wait_line(action, 3, nil, nil,
                 "^这里没有 .+ 这个人。$|"..
                 "^(\\S+)忙着呢，你等会儿在问话吧。$|"..
                 "^但是很显然的，"..npc_name.."现在的状况没有办法给你任何答覆。$|"..
+                "^.+向"..npc_name.."打听有关「目的」的消息。$|"..
                 "^"..npc_name.."说道：.*$|"..
                 "^"..npc_name.."耸了耸肩，很抱歉地说：.*$|"..
                 "^"..npc_name.."睁大眼睛望着你，.*$|"..
@@ -352,6 +356,12 @@ function chujian_ask_npc(npc_name, npc_id, count)
                 "^"..npc_name.."摇摇头，.*$")
             if l == false then
                 done = true
+            elseif string.match(l[0], "^你向"..npc_name.."打听有关「目的」的消息。$") then
+                action = nil
+            elseif string.match(l[0], "^.+向"..npc_name.."打听有关「目的」的消息。$") then
+                show("\n"..npc_name.." "..i.." 正被其他玩家盘问，跳过该目标", "yellow")
+                chujian_cleanup_detect()
+                return "continue"
             elseif string.match(l[0], "这里没有") then
                 show("\n"..npc_name.." "..i.." 已消失", "yellow")
                 done = true
@@ -360,10 +370,19 @@ function chujian_ask_npc(npc_name, npc_id, count)
                 done = true
             elseif string.match(l[0], "忙着") then
                 if l[1] == "你" then run("halt") end
+                action = "ask "..ask_id.." about 目的"
                 wait(2)
             elseif string.match(l[0], "居然被你发现了，老子跟你拼了") then
-                show("\n发现奸细："..npc_name.." "..i.." ("..ask_id..")，目标变身中...", "green")
-                return chujian_fight(npc_name, ask_id)
+                if not var.chujian_fight_name and not var.chujian_dead_name then
+                    wait(0.3)
+                end
+                if var.chujian_fight_name or var.chujian_dead_name then
+                    show("\n发现奸细："..npc_name.." "..i.." ("..ask_id..")，目标变身中...", "green")
+                    return chujian_fight(npc_name, ask_id)
+                end
+                show("\n"..npc_name.." "..i.." 变身并非由自己触发，跳过该目标", "yellow")
+                chujian_cleanup_detect()
+                return "continue"
             elseif string.match(l[0], "华山是个好地方") then
                 show("\n"..npc_name.." "..i.." 非目标（固定 NPC 回复），继续巡查", "yellow")
                 done = true
@@ -446,8 +465,10 @@ function chujian_fight(npc_name, npc_id)
     end
 
     trigger.delete_group("chujian_fight")
-    trigger.add("chujian_win", "chujian_win()", "chujian_fight", {Enable=true}, 99,
-        "^" .. cn_name .. "倒在地上，发出悲鸣：吾命休矣。$")
+    trigger.add("chujian_win",
+        "if var.chujian_fight_name and get_matches(1) == var.chujian_fight_name then chujian_win() end",
+        "chujian_fight", {Enable=true}, 99,
+        "^(" .. cn_name .. ")倒在地上，发出悲鸣：吾命休矣。$")
 
     if var.chujian_win or var.chujian_dead_name then
         trigger.delete_group("chujian_fight")
