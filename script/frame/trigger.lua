@@ -39,32 +39,65 @@ function trigger_process_pending()
     triggers.pended = {}
 end
 
+-- 服务端 cmds/std/say.c:55-57：说话者 qi < max_qi/5 时，arg 句尾追加 " ..."。
+-- 原文优先匹配；失配时剥掉这一组低气血尾缀再试，避免逐个任务脚本为说话模式追加可选分支
+local function trigger_strip_say_tail(text)
+    if type(text) ~= "string" or string.sub(text, -4) ~= " ..." then
+        return nil
+    end
+    return string.sub(text, 1, -5)
+end
+
+local function trigger_match_candidates(candidates, pattern)
+    for _,text in ipairs(candidates) do
+        global.regex = regex.match(text, pattern)
+        if global.regex ~= nil then
+            return true
+        end
+    end
+    return false
+end
+
 function trigger_process_exec(name)
     if trigger.is_exist(name) == false then
         return
     end
     if triggers[name].options.Multi == true then
         local lines = get_lines(-triggers[name].multilines)
-        global.regex = regex.match(set.concat(lines, "\n"), triggers[name].pattern)
-        if global.regex == nil then
-            local stripped = {}
-            for _,v in ipairs(lines) do
-                if string.sub(v, 1, 1) == "0" then
-                    v = string.sub(v, 2)
-                end
-                set.append(stripped, v)
+        local candidates = { set.concat(lines, "\n") }
+        local stripped = {}
+        for _,v in ipairs(lines) do
+            if string.sub(v, 1, 1) == "0" then
+                v = string.sub(v, 2)
             end
-            global.regex = regex.match(set.concat(stripped, "\n"), triggers[name].pattern)
+            set.append(stripped, v)
+        end
+        local joined = set.concat(stripped, "\n")
+        if candidates[1] ~= joined then
+            set.append(candidates, joined)
+        end
+        local tail = trigger_strip_say_tail(stripped[#stripped])
+        if tail ~= nil then
+            stripped[#stripped] = tail
+            set.append(candidates, set.concat(stripped, "\n"))
+        end
+        if trigger_match_candidates(candidates, triggers[name].pattern) == false then
+            return false
         end
     else
         local line = get_lines(-1)[1]
-        global.regex = regex.match(line, triggers[name].pattern)
-        if global.regex == nil and string.sub(line, 1, 1) == "0" then
-            global.regex = regex.match(string.sub(line, 2), triggers[name].pattern)
+        local base = string.sub(line, 1, 1) == "0" and string.sub(line, 2) or line
+        local candidates = { line }
+        if base ~= line then
+            set.append(candidates, base)
         end
-    end
-    if global.regex == nil then
-        return false
+        local tail = trigger_strip_say_tail(base)
+        if tail ~= nil then
+            set.append(candidates, tail)
+        end
+        if trigger_match_candidates(candidates, triggers[name].pattern) == false then
+            return false
+        end
     end
     if triggers[name].options.Gag == true then
         gag()

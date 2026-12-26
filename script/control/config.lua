@@ -31,6 +31,7 @@ config = {
         "大理治安",     ["大理治安"]     = { name = "zhian_job", active = false, enable = false },         --大理
         "巡山任务",     ["巡山任务"]     = { name = "xunshan_job", active = false, enable = false },       --明教
         "保护任务",     ["保护任务"]     = { name = "baohu_job", active = false, enable = false },         --古墓黄衫弟子
+        "灭门任务",     ["灭门任务"]     = { name = "miemen_job", active = false, enable = false },       --古墓李莫愁弟子
         "蒙面人任务",   ["蒙面人任务"]   = { name = "mengmian_job", active = false, enable = false },      --华山（公共）
         "巡城任务",     ["巡城任务"]     = { name = "xuncheng_job", active = false, enable = false },      --官府
         "平叛任务",     ["平叛任务"]     = { name = "pingpan_job", active = false, enable = false },     --日月神教
@@ -130,6 +131,8 @@ config = {
         ["巡山任务"] = {
         },
         ["保护任务"] = {
+        },
+        ["灭门任务"] = {
         },
         ["锄奸任务"] = {
         },

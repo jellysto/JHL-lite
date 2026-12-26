@@ -173,7 +173,7 @@ function message(level, file, row, output, head)
         head = string.rep("　　", head or 0)
         show(string.format("\n%-24s%-s%-s", lua.." - "..tostring(row)..":", head, output))
         if global.debug.level > 1 then
-            if time.epoch() - (global.debug.endless[output] or 0) < 1 then
+            if time.epoch() - (global.debug.endless[output] or 0) < 1000 then
                 global.debug.endless.count = (global.debug.endless.count or 0) + 1
             else
                 global.debug.endless.count = 0

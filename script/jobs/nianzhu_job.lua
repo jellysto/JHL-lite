@@ -7,6 +7,7 @@ local phase = {
 
 local MAX_RETRY = 3
 local MAX_SEARCH_ROUNDS = 3
+local MAX_SEEK_ROUNDS = 3
 local JOB_CD = 300
 local GATE_ROOM = 646
 local GATE_LEAVE_ROOM = 614
@@ -278,29 +279,46 @@ local function nianzhu_find_bandit(confirmed_id, confirmed_name)
     return nil, nil
 end
 
+local function nianzhu_append_unique(list, rooms)
+    for _, r in ipairs(rooms or {}) do
+        if not set.has(list, r) then
+            set.append(list, r)
+        end
+    end
+end
+
 local function nianzhu_seek_bandit(rooms, confirmed_id, confirmed_name)
-    local area = rooms or {}
-    while #area > 0 do
+    local area = {}
+    nianzhu_append_unique(area, rooms)
+    for _ = 1, MAX_SEEK_ROUNDS do
+        if #area == 0 then break end
         local rc, result, rest = search(BANDIT_SEARCH_PATTERN, area)
         if rc == -1 then return nil, nil end
         if rc > 0 or result == nil then break end
-        for room, list in pairs(result) do
+        local recheck = {}
+        for room, _ in pairs(result) do
             local here = env.current.id and env.current.id[1]
+            local ok = true
             if here ~= room then
                 if go(room) ~= 0 then
-                    room = nil
+                    ok = false
                 else
                     wait(0.3)
                 end
             end
-            if room ~= nil then
+            if ok then
                 local id, name = nianzhu_find_bandit(confirmed_id, confirmed_name)
                 if id ~= nil then
                     return id, name
                 end
             end
+            -- 命中房间抓空（移动/前往失败）后放回队列尾部优先复查
+            set.append(recheck, room)
         end
-        area = rest or {}
+        local next_area = {}
+        nianzhu_append_unique(next_area, rest)
+        nianzhu_append_unique(next_area, recheck)
+        area = next_area
     end
     return nil, nil
 end
@@ -327,18 +345,33 @@ function nianzhu_job()
     end
     if job.phase == phase["任务获取"] then
         local rc = nianzhu_job_p1()
-        if rc ~= nil then return nianzhu_job_return(rc) end
+        if rc ~= nil then return nianzhu_job_finish(rc) end
     end
     if job.phase == phase["任务执行"] then
         local rc = nianzhu_job_p2()
-        if rc ~= nil then return nianzhu_job_return(rc) end
+        if rc ~= nil then return nianzhu_job_finish(rc) end
     end
     if job.phase == phase["任务完成"] then
-        return nianzhu_job_return(nianzhu_job_p3())
+        return nianzhu_job_finish(nianzhu_job_p3())
     end
     if job.phase == phase["任务失败"] then
-        return nianzhu_job_return(nianzhu_job_p4())
+        return nianzhu_job_finish(nianzhu_job_p4())
     end
+end
+
+-- 执行期异常中断（-1）时先放弃服务端任务并复位相位，避免冷却结束后
+-- 未经服务端确认直接重入 p3 虚报成功
+function nianzhu_job_finish(rc)
+    local job = config.jobs["念珠任务"]
+    if rc == -1 and job.phase ~= nil and job.phase >= phase["任务执行"] then
+        local arc = nianzhu_job_p4()
+        if arc ~= -1 then
+            rc = arc
+        else
+            job.phase = phase["任务获取"]
+        end
+    end
+    return nianzhu_job_return(rc)
 end
 
 function nianzhu_job_return(rc)

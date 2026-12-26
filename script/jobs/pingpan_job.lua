@@ -24,6 +24,19 @@ else
     config.jobs["平叛任务"].active = true
 end
 
+function pingpan_job_clear_state()
+    config.jobs["平叛任务"].phase = phase["任务获取"]
+    config.jobs["平叛任务"].enemy = nil
+    config.jobs["平叛任务"].dest = nil
+    config.jobs["平叛任务"].exclude = {}
+end
+
+-- 重载时复位执行期持久化状态，避免停在旧相位直接走交付/放弃
+if (config.jobs["平叛任务"].phase or 0) >= phase["任务执行"] then
+    pingpan_job_clear_state()
+    config.jobs["平叛任务"].skip_statistics = nil
+end
+
 function pingpan_job()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ pingpan_job ］")
@@ -44,21 +57,36 @@ function pingpan_job()
     if (config.jobs["平叛任务"].phase or 0) <= phase["任务获取"] then
         local rc = pingpan_job_p1()
         if rc ~= nil then
-            return pingpan_job_return(rc)
+            return pingpan_job_finish(rc)
         end
     end
     if config.jobs["平叛任务"].phase == phase["任务执行"] then
         local rc = pingpan_job_p2()
         if rc ~= nil then
-            return pingpan_job_return(rc)
+            return pingpan_job_finish(rc)
         end
     end
     if config.jobs["平叛任务"].phase == phase["任务完成"] then
-        return pingpan_job_return(pingpan_job_p3())
+        return pingpan_job_finish(pingpan_job_p3())
     end
     if config.jobs["平叛任务"].phase == phase["任务失败"] then
-        return pingpan_job_return(pingpan_job_p4())
+        return pingpan_job_finish(pingpan_job_p4())
     end
+end
+
+-- 执行期异常中断（-1）时先尝试放弃，避免 phase/enemy/dest 残留导致
+-- 下一轮带着旧目标空转或重入交付流程
+function pingpan_job_finish(rc)
+    local job = config.jobs["平叛任务"]
+    if rc == -1 and ((job.phase or 0) > phase["任务获取"] or job.enemy ~= nil or job.dest ~= nil) then
+        local arc = pingpan_job_p4()
+        if arc ~= -1 then
+            rc = arc
+        else
+            pingpan_job_clear_state()
+        end
+    end
+    return pingpan_job_return(rc)
 end
 
 function pingpan_job_return(rc)
@@ -70,15 +98,19 @@ function pingpan_job_return(rc)
     end
     trigger.disable_group("pingpan_job")
     config.jobs["平叛任务"].exclude = {}
-    statistics_append("平叛任务")
-    local last = set.last(automation.statistics)
-    if automation.statistics.processing["平叛任务"] == nil
-        and last ~= nil
-        and last.name == "平叛任务"
-        and last.result == "成功" then
-        if last.exp < 10 then
-            config.jobs["平叛任务"].active = false
-            timer.add("pingpan_job_cd", 1800, "config.jobs['平叛任务'].active = true", "pingpan_job", {Enable=true, OneShot=true})
+    local skip = config.jobs["平叛任务"].skip_statistics
+    config.jobs["平叛任务"].skip_statistics = nil
+    if not skip then
+        statistics_append("平叛任务")
+        local last = set.last(automation.statistics)
+        if automation.statistics.processing["平叛任务"] == nil
+            and last ~= nil
+            and last.name == "平叛任务"
+            and last.result == "成功" then
+            if last.exp < 10 then
+                config.jobs["平叛任务"].active = false
+                timer.add("pingpan_job_cd", 1800, "config.jobs['平叛任务'].active = true", "pingpan_job", {Enable=true, OneShot=true})
+            end
         end
     end
     if var.job.weapon_ori ~= nil then
@@ -142,6 +174,7 @@ function pingpan_job_p1()
                 config.jobs["平叛任务"].enemy = enemy_name
                 config.jobs["平叛任务"].dest = dest
                 config.jobs["平叛任务"].exclude = {}
+                config.jobs["平叛任务"].skip_statistics = nil
                 config.jobs["平叛任务"].phase = phase["任务执行"]
                 return
             elseif string.match(l[0], "不是让你去抓叛徒") then
@@ -151,11 +184,13 @@ function pingpan_job_p1()
                 end
                 return pingpan_job_p4()
             elseif string.match(l[0], "没什么事情要做") then
+                config.jobs["平叛任务"].skip_statistics = true
                 config.jobs["平叛任务"].active = false
                 timer.add("pingpan_job_cd", 30, "config.jobs['平叛任务'].active = true", "pingpan_job", {Enable=true, OneShot=true})
                 return 0
             elseif string.match(l[0], "身负我教重任") or string.match(l[0], "令牌")
                 or string.match(l[0], "朋友远来是客") or string.match(l[0], "万众一心") then
+                config.jobs["平叛任务"].skip_statistics = true
                 return pingpan_job_p4()
             end
         end

@@ -93,34 +93,37 @@ tar xf Mudlet-<version>-linux-x64.AppImage.tar
 
 #### 机器人配置
 
-- 下载机器人（精简版：不含摸金、藏经阁、要犯三任务，推荐最新版，历史版本按需选择）：
-  - [v2.9.5](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.9.5.zip) —— 精简版，当前版本（同步 v2.9.5：锄奸任务忽略其他玩家的目标触发，避免误触发他人奸细）
-  - [v2.9.4](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.9.4.zip) —— 精简版（同步 v2.9.4：疗伤达标线由 95% 调回 100%）
-  - [v2.9.3](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.9.3.zip) —— 精简版（同步 v2.9.3：无法定位时逐个 look 出口优选可定位方向，最多 10 次；失败后用 home 保底回武庙，冷却期间练功/发呆）
-  - [v2.9.2](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.9.2.zip) —— 精简版（同步 v2.9.2：修复胡家任务与斧头帮任务含逗号地点解析，清理念珠任务脚本无用字段）
-  - [v2.9.1](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.9.1.zip) —— 精简版（同步 v2.9.1：优化念珠任务，参照斧头帮重写搜索/确认/击杀流程）
-  - [v2.9.0](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.9.0.zip) —— 精简版（同步 v2.9.0：新增峨嵋念珠任务脚本并加入任务列表）
-  - [v2.8.6](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.8.6.zip) —— 精简版（同步 v2.8.6：新增风行丹登记，items 表按 group 对齐（同组第一个=对齐、字段间距至少 3 空格），status.lua 按武功分组聚合并支持新条目自动落位）
-  - [v2.8.5](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.8.5.zip) —— 精简版（同步 v2.8.5：神龙教毒龙打坐目标下调为 max(floor(nl_max/3), 1100)+1，毒龙任务开启新增最大内力>1000 门槛）
-  - [v2.8.4](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.8.4.zip) —— 精简版（同步 v2.8.4：新增毒龙任务手动开关 config.job_dulong（默认关闭，可在 char.cfg 开启））
-  - [v2.8.3](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.8.3.zip) —— 精简版（同步 v2.8.3：运功/打坐等待超时 300→120 秒，超时脱忙刷新状态后最多重试 3 次，避开 180 秒看门狗重置）
-  - [v2.8.2](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.8.2.zip) —— 精简版（同步 v2.8.2：修疗伤链路取药/服药/打坐/运功多处死循环与递归失控，补疗伤失败节流，触发器参数归一）
-  - [v2.8.1](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.8.1.zip) —— 精简版（同步 v2.8.1：修复同名计时器重复添加崩溃，加固计时器组操作、一次性自续与触发器组表清理）
-  - [v2.8.0](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.8.0.zip) —— 精简版（同步 v2.8.0：软重置只保留任务 cd 与统计信息，清空全部任务状态并在重建后重新采集数据，仍走软重置路径）
-  - [v2.7.6](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.7.6.zip) —— 精简版（同步 v2.7.6：新增 jifa dodge 轻功有效等级异常检查，为 0 或负数时自动 quit 重连）
-  - [v2.7.5](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.7.5.zip) —— 精简版（同步 v2.7.5：平叛任务加载提示，清理夺宝等任务脚本的注释与空行）
-  - [v2.7.4](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.7.4.zip) —— 精简版（同步 v2.7.4：任务遍历遇不可达房间时跳过该房间，不再触发全局脚本重载；飞马镖局 enable 修复与经验冷却）
-  - [v2.7.3](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.7.3.zip) —— 精简版（同步 v2.7.3：新增「海」地点 3383 并标记 nojob，黯然销魂掌到该处练习）
-  - [v2.7.2](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.7.2.zip) —— 精简版（同步 v2.7.2：修复臂力检查间隔单位错误，不再每轮多打 score）
-  - [v2.7.1](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.7.1.zip) —— 精简版（同步 v2.7.1：修复房间物品采集模式，多段名称 NPC 不再漏采）
-  - [v2.7.0](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.7.0.zip) —— 精简版（同步 v2.7.0：新增毒龙任务）
-  - [v2.6.1](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.6.1.zip) —— 精简版（同步 v2.6.1：钱庄标记 nojob，任务搜索范围统一排除特殊房间）
-  - [v2.6.0](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.6.0.zip) —— 精简版（同步 v2.6.0：新增日月神教平叛任务）
-  - [v2.5.2](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.5.2.zip) —— 精简版（同步 v2.5.2：嵩山任务抓捕时机优化）
-  - [v2.5.1](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.5.1.zip) —— 精简版（同步 v2.5.1：稳定性修复）
-  - [v2.5.0](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.5.0.zip) —— 精简版（同步 v2.5.0：嵩山任务优化）
-  - [v2.4.0](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.4.0.zip) —— 精简版（同步 v2.4.0）
-  - [v2.3.0](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.3.0.zip) —— 精简版（同步 v2.3.0）
+- 下载机器人（推荐最新版，历史版本按需选择）：
+  - [v2.9.6](https://github.com/jellysto/JHL/archive/refs/tags/v2.9.6.zip) —— 业务修复版，当前版本（新增古墓李莫愁灭门任务，含冷却与防误触发防护）
+  - [v2.9.5](https://github.com/jellysto/JHL/archive/refs/tags/v2.9.5.zip) —— 业务修复版（锄奸任务忽略其他玩家的目标触发，避免误触发他人奸细）
+  - [v2.9.4](https://github.com/jellysto/JHL/archive/refs/tags/v2.9.4.zip) —— 业务修复版（疗伤达标线由 95% 调回 100%）
+  - [v2.9.3](https://github.com/jellysto/JHL/archive/refs/tags/v2.9.3.zip) —— 业务修复版（无法定位时逐个 look 出口优选可定位方向，最多 10 次；失败后用 home 保底回武庙，冷却期间练功/发呆）
+  - [v2.9.2](https://github.com/jellysto/JHL/archive/refs/tags/v2.9.2.zip) —— 业务修复版（修复胡家任务与斧头帮任务含逗号地点解析，清理念珠任务脚本无用字段）
+  - [v2.9.1](https://github.com/jellysto/JHL/archive/refs/tags/v2.9.1.zip) —— 业务修复版（优化念珠任务：参照斧头帮重写搜索/确认/击杀流程，修复 look 超时、触发抢占与报仇胜利触发，无任务冷却 100 秒）
+  - [v2.9.0](https://github.com/jellysto/JHL/archive/refs/tags/v2.9.0.zip) —— 业务修复版（新增峨嵋念珠任务脚本并加入任务列表，到报国寺山门领念珠、consider 取报点，支持聊天/保护/报仇三类流程并登记 config.lua、char.cfg、main.lua）
+  - [v2.8.6](https://github.com/jellysto/JHL/archive/refs/tags/v2.8.6.zip) —— 业务修复版（新增风行丹登记，items 表按 group 对齐（同组第一个=对齐、字段间距至少 3 空格），status.lua 按武功分组聚合并支持新条目自动落位）
+  - [v2.8.5](https://github.com/jellysto/JHL/archive/refs/tags/v2.8.5.zip) —— 业务修复版（神龙教毒龙打坐目标下调为 max(floor(nl_max/3), 1100)+1，毒龙任务开启新增最大内力>1000 门槛）
+  - [v2.8.4](https://github.com/jellysto/JHL/archive/refs/tags/v2.8.4.zip) —— 业务修复版（新增毒龙任务手动开关 config.job_dulong（默认关闭，可在 char.cfg 开启））
+  - [v2.8.3](https://github.com/jellysto/JHL/archive/refs/tags/v2.8.3.zip) —— 业务修复版（运功/打坐等待超时 300→120 秒，超时脱忙刷新状态后最多重试 3 次，避开 180 秒看门狗重置）
+  - [v2.8.2](https://github.com/jellysto/JHL/archive/refs/tags/v2.8.2.zip) —— 业务修复版（修疗伤链路取药/服药/打坐/运功多处死循环与递归失控，补疗伤失败节流，触发器参数归一）
+  - [v2.8.1](https://github.com/jellysto/JHL/archive/refs/tags/v2.8.1.zip) —— 业务修复版（修复同名计时器重复添加崩溃，加固计时器组操作、一次性自续与触发器组表清理）
+  - [v2.8.0](https://github.com/jellysto/JHL/archive/refs/tags/v2.8.0.zip) —— 业务修复版（软重置只保留任务 cd 与统计信息，清空全部任务状态并在重建后重新采集数据，仍走软重置路径）
+  - [v2.7.6](https://github.com/jellysto/JHL/archive/refs/tags/v2.7.6.zip) —— 业务修复版（新增 jifa dodge 轻功有效等级异常检查，为 0 或负数时自动 quit 重连）
+  - [v2.7.5](https://github.com/jellysto/JHL/archive/refs/tags/v2.7.5.zip) —— 业务修复版（平叛任务加载提示，清理夺宝等任务脚本的注释与空行）
+  - [v2.7.4](https://github.com/jellysto/JHL/archive/refs/tags/v2.7.4.zip) —— 业务修复版（任务遍历遇不可达房间时跳过该房间，不再触发全局脚本重载；飞马镖局 enable 修复与经验冷却）
+  - [v2.7.3](https://github.com/jellysto/JHL/archive/refs/tags/v2.7.3.zip) —— 业务更新版（新增「海」地点 3383 并标记 nojob，黯然销魂掌到该处练习）
+  - [v2.7.2](https://github.com/jellysto/JHL/archive/refs/tags/v2.7.2.zip) —— 业务修复版（修复臂力检查间隔单位错误，不再每轮多打 score）
+  - [v2.7.1](https://github.com/jellysto/JHL/archive/refs/tags/v2.7.1.zip) —— 业务修复版（修复房间物品采集模式，多段名称 NPC 不再漏采）
+  - [v2.7.0](https://github.com/jellysto/JHL/archive/refs/tags/v2.7.0.zip) —— 业务修复版（新增毒龙任务）
+  - [v2.6.1](https://github.com/jellysto/JHL/archive/refs/tags/v2.6.1.zip) —— 业务修复版（钱庄标记 nojob，任务搜索范围统一排除特殊房间）
+  - [v2.6.0](https://github.com/jellysto/JHL/archive/refs/tags/v2.6.0.zip) —— 业务修复版（新增日月神教平叛任务）
+  - [v2.5.2](https://github.com/jellysto/JHL/archive/refs/tags/v2.5.2.zip) —— 业务修复版（嵩山任务抓捕时机优化）
+  - [v2.5.1](https://github.com/jellysto/JHL/archive/refs/tags/v2.5.1.zip) —— 业务修复版（稳定性修复）
+  - [v2.5.0](https://github.com/jellysto/JHL/archive/refs/tags/v2.5.0.zip) —— 业务修复版（嵩山任务优化）
+  - [v2.4.0](https://github.com/jellysto/JHL/archive/refs/tags/v2.4.0.zip) —— 业务修复版（全量业务审查集中修复 19 处：逻辑 Bug 5 + 防御性 5 + 低级 9）
+  - [v2.3.0](https://github.com/jellysto/JHL/archive/refs/tags/v2.3.0.zip) —— 业务修复版（摸金颜色采集移植 v1.0.0 color_line 模块 + pinyin 改为藏经阁任务内按需加载）
+  - [v2.0.0](https://github.com/jellysto/JHL/archive/refs/tags/v2.0.0.zip) —— 最初版
+  - [v1.0.0](https://github.com/jellysto/JHL/archive/refs/tags/v1.0.0.zip) —— CPU/性能优化版（性能线 OptimizePerformance 分支）
 
 - 解压至用户配置目录 .config 下，与原 mudlet 目录合并。
 
@@ -187,26 +190,29 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具
 
 ## 版本与修复记录
 
-本仓库默认分支为 **mudlet**，基于最初版代码（现 tag **v2.0.0**）逐条移植纯业务 bug 修复，不引入任何性能框架改动（触发引擎、路径/编译缓存、GC 调优、日志惰性化均保持最初版原样），以保持最初版的资源占用特性。当前版本 tag 为 **v2.9.5**。性能优化版在 **OptimizePerformance** 分支（tag v1.0.0），冻结维护。console 缓冲按当前配置调整为 `setConsoleBufferSize(3000, 300)`。
+本仓库默认分支为 **mudlet**，基于最初版代码（现 tag **v2.0.0**）逐条移植纯业务 bug 修复，不引入任何性能框架改动（触发引擎、路径/编译缓存、GC 调优、日志惰性化均保持最初版原样），以保持最初版的资源占用特性。当前版本 tag 为 **v2.9.6**。性能优化版在 **OptimizePerformance** 分支（tag v1.0.0），冻结维护。console 缓冲按当前配置调整为 `setConsoleBufferSize(3000, 300)`。
+
+> 2026-12-26
+- 新增古墓李莫愁灭门任务：接任务、寻仇击杀仇家与家属、交付/放弃结算，按服务端冷却注册 miemen_cd
+- 防误触发与定位：仅认连续三句接任务提示并按仇家名校验，资格不符禁用且不设 cd；按「区域+地名」解析地点，失败即放弃；等待不用裸提示符，静默超时设重试冷却
+- 搜索与复查：4 步找仇家、家属 5→7→10 步扩搜限 69 秒；遍历前禁用门派接引、过河、大圣与丐帮密道；搜索期间校准途经房间，命中房间抓空后放回优先复查队列并按目标地点重规划候选
+- 识别、战斗与结算：兼容随机称号与家属称谓白名单，先 follow 后 kill，禁战时 ask 驱动离开；按服务端口径计 need/killed，击杀仇敌本人且交付或放弃成功即记成功；放弃前校准进度广播，异常中断先放弃
+- 状态加固：one_step 恢复成功不再误判击杀，设置 var.job.enemy_name 限制战斗目标；重载与接新任务清理阶段状态，资格不符不计失败统计
+- frame/trigger.lua 统一双次匹配兼容服务端低气血说话尾缀 " ..."；平叛与念珠同步加固异常收尾与状态复位，念珠抓空命中房间后复查
 
 > 2026-12-25
-- 蒙面人任务所有 cd 统一为 3600 秒：交付阶段遇到岳不群「短时间内如此多敌人」（JOBD 上限）及成功经验不足 10 时均冷却 3600 秒
-- 调整 char.cfg 与 config.lua 任务列表排序：锄奸任务、哑仆任务移至念珠任务之后、斧头帮任务之前
-- 锄奸任务寻找目标时忽略其他玩家的盘问与变身提示，仅在服务端确认自己被目标攻击时才进入击杀，避免误触发他人目标
-- 修复锄奸任务变身目标捕获：触发器改用 get_matches(1) 获取真实中文名并补齐胜利触发器捕获组，避免将 %1 字面量当作目标名导致无法定位变身后 NPC
+- 锄奸任务忽略其他玩家目标触发并修复变身后中文名捕获（get_matches(1)）；锄奸、哑仆任务排序移至念珠之后、斧头帮之前
+- 蒙面人任务所有 cd 统一为 3600 秒
 
 > 2026-12-21
-- 清理 flow.lua、timer.lua、trigger.lua 函数内的无用注释与空行（不改代码逻辑）
-- 清理 main.lua、recover.lua 函数内的无用注释与空行（不改代码逻辑）
-- 清理 client.lua 函数内的无用注释与空行（不改代码逻辑）
-- 嵩山任务杀死跟随的尼姑后先执行 halt 脱忙，避免带着战斗残留 busy 去左冷禅处交任务
+- 清理 client.lua、main.lua、recover.lua、flow.lua、timer.lua、trigger.lua 函数内无用注释与空行
+- 嵩山任务杀尼姑后先 halt 脱忙再交任务
 
 > 2026-12-20
-- 疗伤默认达标线由 95% 调回 100%，须回满气血方视为恢复完成
-- 美女任务敌人晕倒后、寻访任务战斗获胜后各执行一次 halt 命令，避免残留 busy 状态
+- 疗伤默认达标线由 95% 调回 100%；美女、寻访任务战后补 halt 脱忙
 
 > 2026-12-19
-- 修复胡家任务与斧头帮任务含逗号地点解析；清理念珠任务脚本无用字段；补全华山云台峰 northup 出口与北峰顶房间地图数据；无法定位时逐个 look 出口优选可定位方向，最多尝试 10 次，仍失败则用 home 保底回武庙（冷却期间练功/发呆并持续喂看门狗），避免未知地点反复 reset
+- 修复胡家与斧头帮任务含逗号地点解析，清理念珠任务无用字段；补全华山云台峰 northup 出口与峰顶地图；无法定位时逐个 look 出口尝试定位，失败则 home 回武庙，避免反复 reset
 
 > 2026-12-18
 - 优化念珠任务
