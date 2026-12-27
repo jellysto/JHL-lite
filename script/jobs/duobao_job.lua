@@ -38,6 +38,7 @@ function duobao_job()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ duobao_job ］")
     automation.idle = false
+    config.jobs["夺宝任务"].skip_statistics = nil
     var.job = var.job or { name = "夺宝任务" }
     var.job.statistics = var.job.statistics or { name = "夺宝任务" }
     var.job.statistics.begin_time = var.job.statistics.begin_time or time.epoch()
@@ -72,16 +73,20 @@ function duobao_job_return(rc)
     config.jobs["夺宝任务"].thief_id = nil
     config.jobs["夺宝任务"].search_count = 0
     config.jobs["夺宝任务"].exclude = {}
-    statistics_append("夺宝任务")
     map_adjust("门派接引", "启用", "过河", "大圣", "丐帮密道", "启用")
-    local last = set.last(automation.statistics)
-    if automation.statistics.processing["夺宝任务"] == nil
-        and last ~= nil
-        and last.name == "夺宝任务"
-        and last.result == "成功" then
-        if last.exp < 10 then
-            config.jobs["夺宝任务"].active = false
-            timer.add("duobao_cd", 1800, "config.jobs['夺宝任务'].active = true", "duobao_job", {Enable=true, OneShot=true})
+    local skip = config.jobs["夺宝任务"].skip_statistics
+    config.jobs["夺宝任务"].skip_statistics = nil
+    if not skip then
+        statistics_append("夺宝任务")
+        local last = set.last(automation.statistics)
+        if automation.statistics.processing["夺宝任务"] == nil
+            and last ~= nil
+            and last.name == "夺宝任务"
+            and last.result == "成功" then
+            if last.exp < 10 then
+                config.jobs["夺宝任务"].active = false
+                timer.add("duobao_cd", 1800, "config.jobs['夺宝任务'].active = true", "duobao_job", {Enable=true, OneShot=true})
+            end
         end
     end
     var.job = nil
@@ -273,6 +278,9 @@ function duobao_job_p2()
             show("\n未知响应，放弃任务", "yellow")
             return duobao_job_p4()
         end
+        if var.job and thief_name and thief_name ~= "" then
+            var.job.enemy_name = ".*?"..thief_name
+        end
         local fc = fight()
         if fc == 0 then
             wait(1)
@@ -350,15 +358,20 @@ function duobao_job_p4()
         wait(2)
         return duobao_job_p4()
     else
-        config.jobs["夺宝任务"].active = false
-        timer.add("duobao_cd", 60, "config.jobs['夺宝任务'].active = true", "duobao_job", {Enable=true, OneShot=true})
+        local no_job = string.match(l[0], "你又没有任务在身呀") ~= nil
+        if no_job then
+            config.jobs["夺宝任务"].skip_statistics = true
+        else
+            config.jobs["夺宝任务"].active = false
+            timer.add("duobao_cd", 60, "config.jobs['夺宝任务'].active = true", "duobao_job", {Enable=true, OneShot=true})
+        end
         config.jobs["夺宝任务"].phase = phase["任务获取"]
         config.jobs["夺宝任务"].thief_name = nil
         config.jobs["夺宝任务"].dest_room_name = nil
         config.jobs["夺宝任务"].thief_id = nil
         config.jobs["夺宝任务"].search_count = 0
         config.jobs["夺宝任务"].exclude = {}
-        if var.job.statistics ~= nil then
+        if not no_job and var.job.statistics ~= nil then
             var.job.statistics.result = "失败"
         end
     end

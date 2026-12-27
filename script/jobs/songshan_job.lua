@@ -45,21 +45,45 @@ function songshan_job()
     if (config.jobs["嵩山任务"].phase or 0) <= phase["任务获取"] then
         local rc = songshan_job_p1()
         if rc ~= nil then
-            return songshan_job_return(rc)
+            return songshan_job_finish(rc)
         end
     end
     if config.jobs["嵩山任务"].phase == phase["任务执行"] then
         local rc = songshan_job_p2()
         if rc ~= nil then
-            return songshan_job_return(rc)
+            return songshan_job_finish(rc)
         end
     end
     if config.jobs["嵩山任务"].phase == phase["任务结算"] then
-        return songshan_job_return(songshan_job_p3())
+        return songshan_job_finish(songshan_job_p3())
     end
     if config.jobs["嵩山任务"].phase == phase["任务失败"] then
-        return songshan_job_return(songshan_job_p5())
+        return songshan_job_finish(songshan_job_p5(), true)
     end
+end
+
+function songshan_job_reset_state()
+    config.jobs["嵩山任务"].phase = phase["任务获取"]
+    config.jobs["嵩山任务"].confirm = nil
+    config.jobs["嵩山任务"].area = nil
+    config.jobs["嵩山任务"].discuss = nil
+    config.jobs["嵩山任务"].arrest = nil
+    if var.job then var.job.enemy_name = nil end
+end
+
+function songshan_job_finish(rc, from_abandon)
+    if rc == -1 and not from_abandon and var.job ~= nil
+       and (config.jobs["嵩山任务"].phase or 0) >= phase["任务执行"] then
+        local arc = songshan_job_p5()
+        if arc == -1 then
+            songshan_job_reset_state()
+        end
+    end
+    return songshan_job_return(rc)
+end
+
+if (config.jobs["嵩山任务"].phase or 0) >= phase["任务执行"] then
+    songshan_job_reset_state()
 end
 
 function songshan_job_return(rc)
@@ -502,7 +526,7 @@ function songshan_job_arrest(room, npc)
     elseif l[0] == "这里并无此人！" or l[0] == "左盟主派你来抓的不是此人。" then
         var.job.num[npc[1]] = var.job.num[npc[1]] - 1
     elseif l[0] == "抓她回去并不能讨好左盟主。" then
-        config.jobs["嵩山任务"].discuss = nil
+    config.jobs["嵩山任务"].discuss = nil
         return 1
     elseif l[0] == "这里不准战斗。" then
         config.jobs["嵩山任务"].phase = phase["任务失败"]

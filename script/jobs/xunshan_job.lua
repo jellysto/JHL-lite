@@ -275,6 +275,9 @@ function xunshan_fight_enemy(enemy_name)
         show("\n该地点禁止战斗，放弃任务", "yellow")
         return xunshan_job_p4()
     end
+    if var.job and enemy_name and enemy_name ~= "" then
+        var.job.enemy_name = ".*?"..enemy_name
+    end
     local fc = fight()
     if fc == 0 then
         wait(1)

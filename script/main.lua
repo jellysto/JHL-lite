@@ -34,7 +34,7 @@ require "action"
 require "admin"
 require "statistics"
 
-timer.add("decline", 1, "global.flood = math.max(0, (global.flood or 0) - 20)", nil, {Enable=true})
+timer.add("decline", 1, "global.flood = math.max(0, (global.flood or 0) - 15)", nil, {Enable=true})
 
 if io.exists(get_work_path().."char.cfg") then
     local ok,err = pcall(function()

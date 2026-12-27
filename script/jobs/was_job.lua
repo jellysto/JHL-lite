@@ -346,7 +346,9 @@ function was_xiepai_fight()
         return false
     end
     if var.job.npc_name == l[1] then
+        var.job.enemy_name = ".*?"..l[1]
         local fc = fight()
+        var.job.enemy_name = nil
         if fc == 0 then
             wait_no_busy("halt")
             recover(config.job_nl)
@@ -366,6 +368,7 @@ end
 
 function was_job_p3()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline, "函数［ was_job_p3 ］")
+    var.job.enemy_name = nil
     local home = nil
     var.job.got_enemy = false
     var.job.fight_count = 0

@@ -279,12 +279,15 @@ function kunlun_job_p2()
         trigger.add("kunlun_win", "kunlun_win()", "kunlun_fight", {Enable=true}, 99,
             "^你提起一枚喂毒丧门钉用力一掷，钉在"..npc_name.."咽喉，喝道：“叫尝尝本派丧门钉的滋味！”$|"..
             "^"..npc_name.."倒在地上，挣扎了几下就死了。$")
-        local fc = fight()
-        if fc == 0 then
-            wait(1)
-            wait_no_busy("halt")
-            recover(config.job_nl)
-        end
+    if var.job and npc_name and npc_name ~= "" then
+        var.job.enemy_name = ".*?"..npc_name
+    end
+    local fc = fight()
+    if fc == 0 then
+        wait(1)
+        wait_no_busy("halt")
+        recover(config.job_nl)
+    end
         trigger.disable_group("kunlun_fight")
         if var.kunlun_win or fc == 0 then
             show("\n战斗胜利！", "green")

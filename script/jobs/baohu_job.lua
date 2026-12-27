@@ -5,6 +5,7 @@ local phase = {
     ["任务失败"] = 4,
 }
 local MAX_RETRY = 3
+local MAX_ROOM_FAIL = 2  -- 同一房间连续抓空上限，保留复查机会同时避免死磕幽灵缓存
 config.jobs["保护任务"] = config.jobs["保护任务"] or {}
 config.jobs["保护任务"].exclude = config.jobs["保护任务"].exclude or {}
 
@@ -13,6 +14,8 @@ function baohu_clear_state()
     config.jobs["保护任务"].region_name    = nil
     config.jobs["保护任务"].specific_place = nil
     config.jobs["保护任务"].area_rooms     = {}
+    config.jobs["保护任务"].recheck_rooms  = {}
+    config.jobs["保护任务"].room_fails     = {}
     config.jobs["保护任务"].officer_id     = nil
     config.jobs["保护任务"].search_count   = 0
     config.jobs["保护任务"].wait_count     = 0
@@ -399,6 +402,8 @@ function baohu_job_p1()
             config.jobs["保护任务"].region_name    = region
             config.jobs["保护任务"].specific_place = specific_place
             config.jobs["保护任务"].area_rooms     = rooms
+            config.jobs["保护任务"].recheck_rooms  = {}
+            config.jobs["保护任务"].room_fails     = {}
             config.jobs["保护任务"].search_count   = 0
             config.jobs["保护任务"].exclude        = {}
             config.jobs["保护任务"].phase          = phase["任务执行"]
@@ -412,6 +417,21 @@ function baohu_job_p1()
     return baohu_job_p4()
 end
 
+-- 构造本轮搜索候选：保留 area_rooms 完整列表，仅排除连续抓空达上限的房间；
+-- search 从候选表尾部弹出，故把抓空待复查房间排在队尾以优先复查
+function baohu_search_rooms()
+    local job_cfg = config.jobs["保护任务"]
+    local fails = job_cfg.room_fails or {}
+    local available, recheck = {}, {}
+    for _, r in ipairs(job_cfg.area_rooms or {}) do
+        if (fails[r] or 0) < MAX_ROOM_FAIL then set.append(available, r) end
+    end
+    for _, r in ipairs(job_cfg.recheck_rooms or {}) do
+        if (fails[r] or 0) < MAX_ROOM_FAIL then set.append(recheck, r) end
+    end
+    return set.union(set.compl(available, recheck), recheck)
+end
+
 function baohu_job_p2()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline, "函数［ baohu_job_p2 ］")
     var.baohu_officer_down = nil
@@ -422,8 +442,29 @@ function baohu_job_p2()
     end
     local job_cfg = config.jobs["保护任务"]
     job_cfg.net_retry = job_cfg.net_retry or 0
+    local function retry_without_room(room)
+        job_cfg.search_count = (job_cfg.search_count or 0) + 1
+        if job_cfg.search_count >= MAX_RETRY then return baohu_job_p4() end
+        job_cfg.room_fails = job_cfg.room_fails or {}
+        job_cfg.room_fails[room] = (job_cfg.room_fails[room] or 0) + 1
+        job_cfg.recheck_rooms = job_cfg.recheck_rooms or {}
+        if job_cfg.room_fails[room] < MAX_ROOM_FAIL then
+            if not set.has(job_cfg.recheck_rooms, room) then
+                set.append(job_cfg.recheck_rooms, room)
+            end
+        else
+            for i, r in ipairs(job_cfg.recheck_rooms) do
+                if r == room then
+                    table.remove(job_cfg.recheck_rooms, i)
+                    break
+                end
+            end
+        end
+        if #baohu_search_rooms() == 0 then return baohu_job_p4() end
+        return baohu_job_p2()
+    end
     local pattern = "^\\s+朝廷官员\\s+" .. protect_name .. "\\((.+)\\)"
-    local rc, result = search(pattern, area_rooms)
+    local rc, result = search(pattern, baohu_search_rooms())
     if rc == -1 then
         return baohu_job_p4()
     elseif rc ~= 0 then
@@ -450,7 +491,7 @@ function baohu_job_p2()
     if not found_room then return baohu_job_p4() end
     config.jobs["保护任务"].officer_id = npc_id
     if env.current.id[1] ~= found_room then
-        if go(found_room) ~= 0 then return baohu_job_p4() end
+        if go(found_room) ~= 0 then return retry_without_room(found_room) end
     end
     run("look;follow " .. npc_id)
     wait(0.3)
@@ -462,9 +503,7 @@ function baohu_job_p2()
         end
         if not baohu_officer_present(protect_name) then
             run("follow none")
-            config.jobs["保护任务"].search_count = (config.jobs["保护任务"].search_count or 0) + 1
-            if config.jobs["保护任务"].search_count >= MAX_RETRY then return baohu_job_p4() end
-            return baohu_job_p2()
+            return retry_without_room(found_room)
         end
         local l = baohu_ask_with_retry("ask " .. npc_id .. " about 援助",
             "^" .. protect_name .. "说道：笑话，本官的安全还用你来保护？！$|"..
@@ -491,9 +530,7 @@ function baohu_job_p2()
                 return baohu_job_p4()
             end
             run("follow none")
-            config.jobs["保护任务"].search_count = (config.jobs["保护任务"].search_count or 0) + 1
-            if config.jobs["保护任务"].search_count >= MAX_RETRY then return baohu_job_p4() end
-            return baohu_job_p2()
+            return retry_without_room(found_room)
         elseif string.match(l[0], "行刺本官") then
             set.append(config.jobs["保护任务"].exclude, npc_id)
             run("follow none")

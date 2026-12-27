@@ -46,6 +46,7 @@ function duoshou_job()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ duoshou_job ］")
     automation.idle = false
+    config.jobs["夺兽任务"].skip_statistics = nil
     var.job = var.job or { name = "夺兽任务" }
     var.job.statistics = var.job.statistics or { name = "夺兽任务" }
     var.job.statistics.begin_time = var.job.statistics.begin_time or time.epoch()
@@ -80,15 +81,19 @@ function duoshou_job_return(rc)
     config.jobs["夺兽任务"].npc_id = nil
     config.jobs["夺兽任务"].search_count = 0
     config.jobs["夺兽任务"].exclude = {}
-    statistics_append("夺兽任务")
-    local last = set.last(automation.statistics)
-    if automation.statistics.processing["夺兽任务"] == nil
-        and last ~= nil
-        and last.name == "夺兽任务"
-        and last.result == "成功" then
-        if last.exp < 10 then
-            config.jobs["夺兽任务"].active = false
-            timer.add("duoshou_cd", 1800, "config.jobs['夺兽任务'].active = true", "duoshou_job", {Enable=true, OneShot=true})
+    local skip = config.jobs["夺兽任务"].skip_statistics
+    config.jobs["夺兽任务"].skip_statistics = nil
+    if not skip then
+        statistics_append("夺兽任务")
+        local last = set.last(automation.statistics)
+        if automation.statistics.processing["夺兽任务"] == nil
+            and last ~= nil
+            and last.name == "夺兽任务"
+            and last.result == "成功" then
+            if last.exp < 10 then
+                config.jobs["夺兽任务"].active = false
+                timer.add("duoshou_cd", 1800, "config.jobs['夺兽任务'].active = true", "duoshou_job", {Enable=true, OneShot=true})
+            end
         end
     end
     var.job = nil
@@ -116,14 +121,12 @@ function duoshou_job_p1()
         elseif string.match(l[0], "这里没有")  then
             config.jobs["夺兽任务"].active = false
             timer.add("duoshou_cd", 180, "config.jobs['夺兽任务'].active = true", "duoshou_job", {Enable=true, OneShot=true})
+            config.jobs["夺兽任务"].skip_statistics = true
             config.jobs["夺兽任务"].phase = phase["任务失败"]
             config.jobs["夺兽任务"].dest_room_name = nil
             config.jobs["夺兽任务"].npc_name = nil
             config.jobs["夺兽任务"].npc_id = nil
             config.jobs["夺兽任务"].search_count = 0
-            if var.job.statistics ~= nil then
-                var.job.statistics.result = "失败"
-            end
             return 1
         elseif string.match(l[0], "你的任务已经完成了")  then
             return duoshou_job_p3()
@@ -287,12 +290,15 @@ function duoshou_job_p2()
             trigger.add("duoshou_win", "duoshou_win()", "duoshou_fight", {Enable=true}, 99,
                 "^你的任务已经完成了，快回去汇报\\(report\\)吧。$")
             run("attack "..npc_id)
-            local fc = fight()
-            if fc == 0 then
-                wait(1)
-                wait_no_busy("halt")
-                recover(config.job_nl)
-            end
+    if var.job and npc_name and npc_name ~= "" then
+        var.job.enemy_name = ".*?"..npc_name
+    end
+    local fc = fight()
+    if fc == 0 then
+        wait(1)
+        wait_no_busy("halt")
+        recover(config.job_nl)
+    end
             trigger.disable_group("duoshou_fight")
             if var.duoshou_win or fc == 0 then
                 show("\n夺兽成功！", "green")
@@ -367,14 +373,19 @@ function duoshou_job_p4()
         wait(3)
         return duoshou_job_p4()
     else
-        config.jobs["夺兽任务"].active = false
-        timer.add("duoshou_cd", 31, "config.jobs['夺兽任务'].active = true", "duoshou_job", {Enable=true, OneShot=true})
+        local no_job = string.match(l[0], "你又没有任务在身，放弃什么") ~= nil
+        if no_job then
+            config.jobs["夺兽任务"].skip_statistics = true
+        else
+            config.jobs["夺兽任务"].active = false
+            timer.add("duoshou_cd", 31, "config.jobs['夺兽任务'].active = true", "duoshou_job", {Enable=true, OneShot=true})
+        end
         config.jobs["夺兽任务"].phase = phase["任务获取"]
         config.jobs["夺兽任务"].dest_room_name = nil
         config.jobs["夺兽任务"].npc_name = nil
         config.jobs["夺兽任务"].npc_id = nil
         config.jobs["夺兽任务"].search_count = 0
-        if var.job.statistics ~= nil then
+        if not no_job and var.job.statistics ~= nil then
             var.job.statistics.result = "失败"
         end
         return 1

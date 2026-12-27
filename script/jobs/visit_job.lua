@@ -4,6 +4,8 @@ local phase = {
     ["任务完成"] = 3,
     ["任务失败"] = 4,
 }
+local MAX_SEARCH_RETRY = 3
+local MAX_ROOM_FAIL = 2  -- 同一房间连续抓空上限，保留复查机会同时避免死磕幽灵缓存
 
 config.jobs["寻访任务"] = config.jobs["寻访任务"] or {}
 
@@ -14,6 +16,8 @@ function visit_clear_state()
     config.jobs["寻访任务"].search_count       = 0
     config.jobs["寻访任务"].skill_type         = nil
     config.jobs["寻访任务"].area_rooms         = {}
+    config.jobs["寻访任务"].recheck_rooms      = {}
+    config.jobs["寻访任务"].room_fails         = {}
     config.jobs["寻访任务"].current_room_index = 1
 end
 
@@ -248,11 +252,28 @@ function visit_job_p1()
         config.jobs["寻访任务"].skill_type = profound
         config.jobs["寻访任务"].search_count = 0
         config.jobs["寻访任务"].area_rooms = area_rooms
+        config.jobs["寻访任务"].recheck_rooms = {}
+        config.jobs["寻访任务"].room_fails = {}
         config.jobs["寻访任务"].current_room_index = 1
         config.jobs["寻访任务"].phase = phase["任务执行"]
         enable_visit_job()
         return
     end
+end
+
+-- 构造本轮搜索候选：保留 area_rooms 完整列表，仅排除连续抓空/确认无关的房间；
+-- search 从候选表尾部弹出，故把抓空待复查房间排在队尾以优先复查
+function visit_search_rooms()
+    local job_cfg = config.jobs["寻访任务"]
+    local fails = job_cfg.room_fails or {}
+    local available, recheck = {}, {}
+    for _, r in ipairs(job_cfg.area_rooms or {}) do
+        if (fails[r] or 0) < MAX_ROOM_FAIL then set.append(available, r) end
+    end
+    for _, r in ipairs(job_cfg.recheck_rooms or {}) do
+        if (fails[r] or 0) < MAX_ROOM_FAIL then set.append(recheck, r) end
+    end
+    return set.union(set.compl(available, recheck), recheck)
 end
 
 function visit_job_p2()
@@ -268,8 +289,46 @@ function visit_job_p2()
 
     map_adjust("门派接引", "禁用", "过河", "大圣", "丐帮密道", "禁用")
 
+    local function retry_search(reason, room, recheck)
+        local job_cfg = config.jobs["寻访任务"]
+        job_cfg.search_count = (job_cfg.search_count or 0) + 1
+        if job_cfg.search_count >= MAX_SEARCH_RETRY then
+            show("\n"..reason.."，已达最大重试次数，放弃任务", "yellow")
+            return visit_job_p4()
+        end
+        if room then
+            job_cfg.room_fails = job_cfg.room_fails or {}
+            job_cfg.recheck_rooms = job_cfg.recheck_rooms or {}
+            -- 确认无关同名 NPC 直接置为上限，本轮不再复查该房间
+            job_cfg.room_fails[room] = recheck
+                and (job_cfg.room_fails[room] or 0) + 1
+                or MAX_ROOM_FAIL
+            if recheck and job_cfg.room_fails[room] < MAX_ROOM_FAIL then
+                if not set.has(job_cfg.recheck_rooms, room) then
+                    set.append(job_cfg.recheck_rooms, room)
+                end
+            else
+                for i, r in ipairs(job_cfg.recheck_rooms) do
+                    if r == room then
+                        table.remove(job_cfg.recheck_rooms, i)
+                        break
+                    end
+                end
+            end
+        end
+        if #visit_search_rooms() == 0 then
+            show("\n区域内可用房间已耗尽，放弃任务", "yellow")
+            return visit_job_p4()
+        end
+        show("\n"..reason.."，重新搜索（第 "..
+             job_cfg.search_count.." 次）", "yellow")
+        run("look")
+        wait(2)
+        return visit_job_p2()
+    end
+
     local pattern = "^\\s+\\S+名家\\s+".. npc_name .."\\((.+)\\)"
-    local rc, result = search(pattern, area_rooms)
+    local rc, result = search(pattern, visit_search_rooms())
     if rc == -1 then
         show("search 执行失败", "red")
         return visit_job_p4()
@@ -288,8 +347,7 @@ function visit_job_p2()
         if env.current.id[1] ~= found_room then
             local go_rc = go(found_room)
             if go_rc ~= 0 then
-                show("移动到目标房间失败", "red")
-                return visit_job_p4()
+                return retry_search("移动到目标房间失败", found_room, true)
             end
         end
 
@@ -322,46 +380,16 @@ function visit_job_p2()
         until not string.match(l[0], "你忙着呢，")
 
         local msg = l[0]
-        local current_room = env.current.id[1]
-
-        local function retry_search(reason, exclude_room)
-            config.jobs["寻访任务"].search_count =
-                (config.jobs["寻访任务"].search_count or 0) + 1
-
-            if config.jobs["寻访任务"].search_count >= 3 then
-                show("\n"..reason.."，已达最大重试次数，放弃任务", "yellow")
-                return visit_job_p4()
-            end
-
-            if exclude_room then
-                for i, room in ipairs(area_rooms) do
-                    if room == current_room then
-                        table.remove(area_rooms, i)
-                        break
-                    end
-                end
-                if #area_rooms == 0 then
-                    show("\n区域内可用房间已耗尽，放弃任务", "yellow")
-                    return visit_job_p4()
-                end
-            end
-
-            show("\n"..reason.."，重新搜索（第 "..
-                 config.jobs["寻访任务"].search_count.." 次）", "yellow")
-            run("look")
-            wait(2)
-            return visit_job_p2()
-        end
 
         if string.match(msg, "这里没有 ") then
-            return retry_search("房间内未找到 "..npc_name, false)
+            return retry_search("房间内未找到 "..npc_name, found_room, true)
         end
 
         if string.match(msg, "没有办法给你任何答覆") or
            string.match(msg, "对方正忙着呢") or
            string.match(msg, "你我所学不同") or
            string.match(msg, "有要事在身") then
-            return retry_search(npc_name.." 为无关同名NPC", true)
+            return retry_search(npc_name.." 为无关同名NPC", found_room, false)
         end
 
         run("follow " .. npc_id)
@@ -425,7 +453,7 @@ function visit_job_p2()
     end
 
     config.jobs["寻访任务"].search_count = (config.jobs["寻访任务"].search_count or 0) + 1
-    if config.jobs["寻访任务"].search_count >= 3 then
+    if config.jobs["寻访任务"].search_count >= MAX_SEARCH_RETRY then
         show("\n搜索 " .. npc_name .. " 三次未果，放弃任务", "yellow")
         return visit_job_p4()
     end

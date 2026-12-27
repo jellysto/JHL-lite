@@ -73,22 +73,47 @@ function feima_job()
     if (config.jobs["飞马镖局"].phase or 0) <= phase["任务获取"] then
         local rc = feima_job_p1()
         if rc ~= nil then
-            return feima_job_return(rc)
+            return feima_job_finish(rc)
         end
     end
     if config.jobs["飞马镖局"].phase == phase["任务执行"] then
-        return feima_job_return(feima_job_p2())
+        return feima_job_finish(feima_job_p2())
     end
     if config.jobs["飞马镖局"].phase == phase["任务结算"] then
         local rc = feima_job_return(feima_job_p3())
         if rc ~= nil then
-            return feima_job_return(rc)
+            return feima_job_finish(rc)
         end
     end
     if config.jobs["飞马镖局"].phase == phase["任务放弃"] then
-        return feima_job_return(feima_job_p4())
+        return feima_job_finish(feima_job_p4(), true)
     end
-    return feima_job_return(feima_job())
+    return feima_job_finish(feima_job(), true)
+end
+
+function feima_job_reset_state()
+    config.jobs["飞马镖局"].phase = phase["任务获取"]
+    config.jobs["飞马镖局"].biaoche = nil
+    config.jobs["飞马镖局"].npc = nil
+    config.jobs["飞马镖局"].dest = nil
+    config.jobs["飞马镖局"].recover = nil
+    config.jobs["飞马镖局"].path = nil
+    if var.job then var.job.enemy_name = nil end
+end
+
+function feima_job_finish(rc, from_abandon)
+    if rc == -1 and not from_abandon and var.job ~= nil
+       and (config.jobs["飞马镖局"].phase or 0) >= phase["任务执行"] then
+        local arc = feima_job_p4()
+        if arc == -1 then
+            feima_job_reset_state()
+        end
+    end
+    return feima_job_return(rc)
+end
+
+if (config.jobs["飞马镖局"].phase or 0) >= phase["任务执行"] then
+    feima_job_reset_state()
 end
 
 function feima_job_return(rc)

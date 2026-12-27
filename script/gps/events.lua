@@ -742,7 +742,7 @@ function quicksand()
                 end
             end
         end
-        if global.flood > 40 then
+        if global.flood > 30 then
             wait(1)
             global.flood = 0
         end

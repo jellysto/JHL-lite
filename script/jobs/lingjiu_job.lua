@@ -250,6 +250,9 @@ function lingjiu_job_p2()
         show("\nNPC "..npc_name.." 确实不在，重新搜索", "yellow")
         return lingjiu_job_p2()
     elseif string.match(l[0], "打听有关「归顺」的消息") then
+        if var.job and npc_name and npc_name ~= "" then
+            var.job.enemy_name = ".*?"..npc_name
+        end
         local fc = fight()
         if fc == 0 then
             wait(1)

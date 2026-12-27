@@ -295,6 +295,7 @@ function mengmian_fight_enemy(enemy_id, enemy_name, is_huashan)
 
     trigger.delete_group("mengmian_fight")
     var.mengmian_win = false
+    if var.job then var.job.enemy_name = nil end
     if enemy_name then
         trigger.add("mengmian_win", "mengmian_win_handler()",
             "mengmian_fight", {Enable=true}, 99,
@@ -324,6 +325,9 @@ function mengmian_fight_enemy(enemy_id, enemy_name, is_huashan)
         return mengmian_fight_enemy(enemy_id, enemy_name, is_huashan)
     end
 
+    if var.job and enemy_name and enemy_name ~= "" then
+        var.job.enemy_name = ".*?"..enemy_name
+    end
     local fc = fight()
     if fc == 0 then
         wait(1)

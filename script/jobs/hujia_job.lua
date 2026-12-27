@@ -219,6 +219,9 @@ function hujia_job_p2()
             trigger.disable("hujia_enemy_esc")
             return hujia_job_p4()
         end
+        if var.job and job.npc_name and job.npc_name ~= "" then
+            var.job.enemy_name = ".*?"..job.npc_name
+        end
         if fight() == 0 then wait_no_busy("halt") end
         trigger.disable("hujia_enemy_esc")
         job.phase = phase["任务完成"]
@@ -258,6 +261,9 @@ function hujia_job_p2()
                             if rc == -1 then
                                 return -1
                             elseif rc == 0 then
+                                if var.job and job.npc_name and job.npc_name ~= "" then
+                                    var.job.enemy_name = ".*?"..job.npc_name
+                                end
                                 local fc = fight()
                                 trigger.disable("hujia_enemy_esc")
                                 job.search_retry_count = 0

@@ -293,6 +293,9 @@ function xuncheng_do_fight(enemy_name, enemy_id)
         "^这里没有这个人。$|"..
         "^这里不准战斗。$|"..
         "^你现在正忙着呢。$")
+    if var.job and enemy_name and enemy_name ~= "" then
+        var.job.enemy_name = ".*?"..enemy_name
+    end
     local fc = fight()
     if fc == 0 then
         wait(1)

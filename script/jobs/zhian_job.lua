@@ -113,22 +113,45 @@ function zhian_job()
 
     if config.jobs["大理治安"].phase == phase["任务获取"] then
         local rc = zhian_job_p1()
-        if rc ~= nil then return zhian_job_return(rc) end
+        if rc ~= nil then return zhian_job_finish(rc) end
     end
     if config.jobs["大理治安"].phase == phase["任务投身"] then
         local rc = zhian_job_p2()
-        if rc ~= nil then return zhian_job_return(rc) end
+        if rc ~= nil then return zhian_job_finish(rc) end
     end
     if config.jobs["大理治安"].phase == phase["任务执行"] then
         local rc = zhian_job_p3()
-        if rc ~= nil then return zhian_job_return(rc) end
+        if rc ~= nil then return zhian_job_finish(rc) end
     end
     if config.jobs["大理治安"].phase == phase["任务完成"] then
-        return zhian_job_return(zhian_job_p4())
+        return zhian_job_finish(zhian_job_p4())
     end
     if config.jobs["大理治安"].phase == phase["任务失败"] then
-        return zhian_job_return(zhian_job_p5())
+        return zhian_job_finish(zhian_job_p5(), true)
     end
+end
+
+function zhian_job_reset_state()
+    config.jobs["大理治安"].phase = phase["任务获取"]
+    config.jobs["大理治安"].ask_dest = nil
+    config.jobs["大理治安"].target_npc = nil
+    config.jobs["大理治安"].search_times = nil
+    if var.job then var.job.enemy_name = nil end
+end
+
+function zhian_job_finish(rc, from_abandon)
+    if rc == -1 and not from_abandon and var.job ~= nil
+       and (config.jobs["大理治安"].phase or 0) >= phase["任务执行"] then
+        local arc = zhian_job_p5()
+        if arc == -1 then
+            zhian_job_reset_state()
+        end
+    end
+    return zhian_job_return(rc)
+end
+
+if (config.jobs["大理治安"].phase or 0) >= phase["任务执行"] then
+    zhian_job_reset_state()
 end
 
 function zhian_job_return(rc)

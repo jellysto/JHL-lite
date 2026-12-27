@@ -115,28 +115,50 @@ function family_job()
     if (config.jobs["门派任务"].phase or 0) <= phase["任务获取"] then
         local rc = family_job_p1()
         if rc ~= nil then
-            return family_job_return(rc)
+            return family_job_finish(rc)
         end
     end
     if config.jobs["门派任务"].phase == phase["任务执行"] then
-        return family_job_return(family_job_p2())
+        return family_job_finish(family_job_p2())
     end
     if config.jobs["门派任务"].phase == phase["任务结算"] then
         var.job.statistics.exp = var.job.statistics.exp or state.exp
         var.job.statistics.pot = var.job.statistics.pot or state.pot
-        config.jobs["门派任务"].dest = nil
+    config.jobs["门派任务"].dest = nil
         local rc = family_job_p3()
         if rc ~= nil then
-            return family_job_return(rc)
+            return family_job_finish(rc)
         end
     end
     if config.jobs["门派任务"].phase == phase["任务完成"] then
-        return family_job_return(family_job_p4())
+        return family_job_finish(family_job_p4())
     end
     if config.jobs["门派任务"].phase > phase["任务完成"] then
-        return family_job_return(family_job_p5())
+        return family_job_finish(family_job_p5(), true)
     end
     return 0
+end
+
+function family_job_reset_state()
+    config.jobs["门派任务"].phase = phase["任务获取"]
+    config.jobs["门派任务"].dest = nil
+    if var.job then var.job.enemy_name = nil end
+end
+
+function family_job_finish(rc, from_abandon)
+    if rc == -1 and not from_abandon and var.job ~= nil
+       and (config.jobs["门派任务"].phase or 0) >= phase["任务执行"] then
+        config.jobs["门派任务"].phase = phase["任务放弃"]
+        local arc = family_job_p5()
+        if arc == -1 then
+            family_job_reset_state()
+        end
+    end
+    return family_job_return(rc)
+end
+
+if (config.jobs["门派任务"].phase or 0) >= phase["任务执行"] then
+    family_job_reset_state()
 end
 
 function family_job_return(rc)

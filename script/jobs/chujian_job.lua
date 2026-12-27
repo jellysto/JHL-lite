@@ -482,6 +482,9 @@ function chujian_fight(npc_name, npc_id)
         run("kill "..new_id)
     end
 
+    if var.job and cn_name and cn_name ~= "" then
+        var.job.enemy_name = ".*?"..cn_name
+    end
     local fc = fight()
     if fc == 0 then
         wait(1)

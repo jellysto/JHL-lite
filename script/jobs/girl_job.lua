@@ -257,6 +257,9 @@ function girl_job_p2()
         end
         return girl_job_p2()
     end
+    if var.job and npc_name and npc_name ~= "" then
+        var.job.enemy_name = ".*?"..npc_name
+    end
     local fc = fight()
     if fc == 0 then
         wait(1)

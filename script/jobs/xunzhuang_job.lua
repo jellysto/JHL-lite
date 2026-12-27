@@ -242,6 +242,9 @@ function xunzhuang_job_p2()
                     { Enable = true }, 99,
                     "^一个肥头大耳的家丁跑了过来，诡异的朝你一笑，熟练地拖走了" .. killer_name .. "的尸体。$|"..
                     "^通过击杀入侵来的名门正派，你获得.*实战经验！$")
+                if var.job and killer_name and killer_name ~= "" then
+                    var.job.enemy_name = ".*?"..killer_name
+                end
                 local fc = fight()
                 if fc == 0 then
                     wait(1)
