@@ -94,7 +94,8 @@ tar xf Mudlet-<version>-linux-x64.AppImage.tar
 #### 机器人配置
 
 - 下载机器人（精简版：不含摸金、藏经阁、要犯三任务，推荐最新版，历史版本按需选择）：
-  - [v2.9.7](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.9.7.zip) —— 业务修复版，当前版本（灭门任务交互与状态加固、各任务战斗目标限位、重载状态复位、统计口径与复查队列）
+  - [v2.9.8](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.9.8.zip) —— 业务修复版，当前版本（斧头帮任务接取阶段隔离其他玩家广播，避免遍历范围被他人任务地点污染）
+  - [v2.9.7](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.9.7.zip) —— 业务修复版（灭门任务交互与状态加固、各任务战斗目标限位、重载状态复位、统计口径与复查队列）
   - [v2.9.6](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.9.6.zip) —— 业务修复版（新增古墓李莫愁灭门任务，含冷却与防误触发防护）
   - [v2.9.5](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.9.5.zip) —— 业务修复版（锄奸任务忽略其他玩家的目标触发，避免误触发他人奸细）
   - [v2.9.4](https://github.com/jellysto/JHL-lite/archive/refs/tags/v2.9.4.zip) —— 业务修复版（疗伤达标线由 95% 调回 100%）
@@ -190,7 +191,14 @@ Windows 上可使用 vscode，notepad++，notpad2，ultraedit 等编辑工具
 
 ## 版本与修复记录
 
-本仓库默认分支为 **mudlet**，基于最初版代码（现 tag **v2.0.0**）逐条移植纯业务 bug 修复，不引入任何性能框架改动（触发引擎、路径/编译缓存、GC 调优、日志惰性化均保持最初版原样），以保持最初版的资源占用特性。当前版本 tag 为 **v2.9.7**。性能优化版在 **OptimizePerformance** 分支（tag v1.0.0），冻结维护。console 缓冲按当前配置调整为 `setConsoleBufferSize(3000, 300)`。
+本仓库默认分支为 **mudlet**，基于最初版代码（现 tag **v2.0.0**）逐条移植纯业务 bug 修复，不引入任何性能框架改动（触发引擎、路径/编译缓存、GC 调优、日志惰性化均保持最初版原样），以保持最初版的资源占用特性。当前版本 tag 为 **v2.9.8**。性能优化版在 **OptimizePerformance** 分支（tag v1.0.0），冻结维护。console 缓冲按当前配置调整为 `setConsoleBufferSize(3000, 300)`。
+
+> 2026-12-31
+- 武器表：items.lua 新增黑钢杖（staff 类，备用修罗杖，reserve），钢爪由 treasure 改为 reserve，清包保留且本体不足自动回退备用狼牙枪
+
+> 2026-12-30
+- 斧头帮任务：接取阶段移除常开 Multi 广播触发器，改为在自身 ask 回显后逐行串行采集「听说 / 据说」（兼容「我早就告诉过你了：」前缀）并加一次性门控，忽略其他玩家问到的地点，避免遍历范围过大
+- 嵩山任务：抓捕后击杀跟随者沿用动身确认序号（不换房，避免 nojob 邻房禁止战斗），死亡/胜利/离开触发器收窄且在窗口结束后清理；序号错位先 look 复核，确认目标已被他人误杀则放弃重领，放弃阶段 giveup 兼容左冷禅昏迷；discuss 等待超时 60→30 秒且超时改走放弃重领（不再冒泡 -1 触发全局重置），缩短目标被他人击杀后的自愈等待
 
 > 2026-12-27
 - 灭门任务：交互改先等命令回显再按 NPC 名匹配答覆并处理忙碌回执；交付未杀全先消化「若是让仇家逃了」提示再放弃，刷新阶段刚校准过则不再重复查询进度；放弃阶段目标不在计失败并留待恢复后自动清理；恢复任务按实际进度校准人数，异常中断保留击杀与扩圈状态续跑；驱赶目标参照念珠任务改为先 follow 再 ask、随目标移动更新房间并转入复查；经验补偿按放弃前快照，残留状态服务端已交付按成功统计

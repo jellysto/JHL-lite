@@ -22,7 +22,6 @@ config.jobs["斧头帮任务"].exclude = config.jobs["斧头帮任务"].exclude 
 
 function enable_ftb_job()
     trigger.delete_group("ftb_job")
-    trigger.add("ftb_job_wait_info", "ftb_job_wait_info()", "ftb_job", {Enable=false, Multi=true}, 99, "^程金斧说道：听说有(\\S+)个家伙想对本帮不利。\\n程金斧说道：据说他们已经到了(.+?)(?:（该处靠近(.+?)）|)方圆(\\S+)里之内。$")
 end
 
 function disable_ftb_job()
@@ -85,6 +84,7 @@ function ftb_job_return(rc)
     if var.job == nil then
         return rc
     end
+    var.job.info_wait = nil
     trigger.disable_group("ftb_job")
     config.jobs["斧头帮任务"].info = nil
     config.jobs["斧头帮任务"].dest = nil
@@ -162,6 +162,7 @@ end
 function ftb_job_refresh()
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ ftb_job_refresh ］")
+    var.job.info_wait = nil
     local l = wait_line("ask cheng jinfu about job",
                         30, nil, nil,
                         "^你向程金斧打听有关「job」的消息。$|"..
@@ -179,19 +180,44 @@ function ftb_job_refresh()
         timer.add("ftb_job_cd", 180, "ftb_job_active()", "ftb_job", {Enable=true, OneShot=true})
         return ftb_job_p3()
     elseif l[0] == "你向程金斧打听有关「job」的消息。" then
-        trigger.enable("ftb_job_wait_info")
+        var.job.info_wait = true
         l = wait_line(nil,
                       30, nil, nil,
-                      "^程金斧说道：麻烦\\S+去查一查，若真是刺客便替本帮主除却了吧。$|"..
                       "^程金斧说道：我早就告诉过你了：$|"..
+                      "^程金斧说道：听说有(\\S+)个家伙想对本帮不利。$|"..
                       "^程金斧说道：BUG|"..
                       "^程金斧一脚正好踢中你的屁股！$|"..
                       "^程金斧对着你竖起了右手大拇指，好样的。$|"..
                       "^但是很显然的，程金斧现在的状况没有办法给你任何答覆。$|"..
                       "^> $")
         if l == false then
+            var.job.info_wait = nil
             return -1
-        elseif l[0] == "程金斧一脚正好踢中你的屁股！" then
+        elseif string.match(l[0], "我早就告诉过你了") then
+            config.jobs["斧头帮任务"].progress = nil
+            if (config.jobs["斧头帮任务"].phase or 0) == phase["任务失败"] then
+                timer.delete("ftb_job_cd")
+            end
+            l = wait_line(nil, 30, nil, nil,
+                          "^程金斧说道：听说有(\\S+)个家伙想对本帮不利。$")
+            if l == false then
+                var.job.info_wait = nil
+                return -1
+            end
+        end
+        if string.match(l[0], "听说有") and var.job.info_wait == true then
+            local enemy_num = l[1]
+            l = wait_line(nil, 30, nil, nil,
+                          "^程金斧说道：据说他们已经到了(.+?)(?:（该处靠近(.+?)）|)方圆(\\S+)里之内。$")
+            var.job.info_wait = nil
+            if l == false then
+                return -1
+            end
+            ftb_job_wait_info(enemy_num, l[1], l[2], l[3])
+            return
+        end
+        var.job.info_wait = nil
+        if l[0] == "程金斧一脚正好踢中你的屁股！" then
             l = wait_line(nil,
                           30, nil, nil,
                           "^程金斧说道：说话的声音象蚊子那么大，老子听不清楚。$|"..
@@ -234,16 +260,6 @@ function ftb_job_refresh()
         elseif l[0] == "但是很显然的，程金斧现在的状况没有办法给你任何答覆。" then
             timer.add("ftb_job_cd", 180, "ftb_job_active()", "ftb_job", {Enable=true, OneShot=true})
             return ftb_job_p3()
-        elseif l[0] == "程金斧说道：我早就告诉过你了：" then
-            config.jobs["斧头帮任务"].progress = nil
-            if (config.jobs["斧头帮任务"].phase or 0) == phase["任务失败"] then
-                timer.delete("ftb_job_cd")
-            end
-            if wait_line(nil, 30, nil, nil, "^程金斧说道：麻烦\\S+去查一查，若真是刺客便替本帮主除却了吧。$") == false then
-                return -1
-            end
-            config.jobs["斧头帮任务"].phase = phase["任务执行"]
-            return
         else
             timer.add("ftb_job_cd", 180, "ftb_job_active()", "ftb_job", {Enable=true, OneShot=true})
             return
@@ -714,17 +730,17 @@ function ftb_job_post_kill()
     return
 end
 
-function ftb_job_wait_info()
-    config.jobs["斧头帮任务"].enemy = chs2num(get_matches(1))
-    if config.jobs["斧头帮任务"].info == get_matches(2) then
+function ftb_job_wait_info(enemy_num, info, around, range)
+    config.jobs["斧头帮任务"].enemy = chs2num(enemy_num)
+    if config.jobs["斧头帮任务"].info == info then
         config.jobs["斧头帮任务"].enemy = config.jobs["斧头帮任务"].enemy - (config.jobs["斧头帮任务"].progress or 0)
         if config.jobs["斧头帮任务"].enemy <= 0 then
             config.jobs["斧头帮任务"].enemy = 1
         end
     end
-    config.jobs["斧头帮任务"].info = get_matches(2)
-    config.jobs["斧头帮任务"].around = get_matches(3)
-    config.jobs["斧头帮任务"].range = chs2num(get_matches(4))
+    config.jobs["斧头帮任务"].info = info
+    config.jobs["斧头帮任务"].around = around
+    config.jobs["斧头帮任务"].range = chs2num(range)
     if config.jobs["斧头帮任务"].info == "少林寺0" then
         config.jobs["斧头帮任务"].info = "塘沽口"
     elseif config.jobs["斧头帮任务"].info == "祁连山丹凤坪" or config.jobs["斧头帮任务"].info == "祁连山丹凤洞" then

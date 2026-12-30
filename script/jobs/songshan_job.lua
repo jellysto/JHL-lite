@@ -93,6 +93,9 @@ function songshan_job_return(rc)
         return rc
     end
     trigger.disable_group("songshan_job")
+    trigger.delete("songshan_job_win")
+    trigger.delete("songshan_job_follower_die")
+    trigger.delete("songshan_job_npc_esc")
     config.jobs["嵩山任务"].confirm = nil
     config.jobs["嵩山任务"].area = nil
     config.jobs["嵩山任务"].discuss = nil
@@ -209,7 +212,9 @@ function songshan_job_p5()
     if rc ~= nil then
         return rc
     end
-    if wait_line("giveup", 30, nil, nil, "^左冷禅对你说道：“连几个柔弱的尼姑都搞不定，快快给我滚了下去！”$|^什么\\?$") == false then
+    if wait_line("giveup", 30, nil, nil,
+                 "^左冷禅对你说道：“连几个柔弱的尼姑都搞不定，快快给我滚了下去！”$|"..
+                 "^什么\\?$") == false then
         return -1
     end
     config.jobs["嵩山任务"].phase = phase["任务获取"]
@@ -357,6 +362,36 @@ function songshan_job_search()
     return
 end
 
+function songshan_job_same_count(name)
+    local n = 0
+    for _, i in ipairs(env.current.objs or {}) do
+        local nm = string.match(i, "%S*恒山派第十四代弟子 (%S+)%(.*%)") or string.match(i, "^(%S+)正在运功疗伤$")
+        if nm == name then
+            n = n + obj_analysis(string.gsub(i, "恒山派第十四代弟子 ", "").."(a b)")
+        end
+    end
+    return n
+end
+
+function songshan_job_refresh_num(room, name)
+    if wait_line("look", 30, nil, nil, "^> $") == false then
+        return -1
+    end
+    local cnt = songshan_job_same_count(name)
+    var.job.num[name] = cnt
+    return cnt
+end
+
+function songshan_job_lost_target()
+    show("嵩山任务：目标已不在场，放弃后重新领取", "yellow")
+    config.jobs["嵩山任务"].confirm = nil
+    config.jobs["嵩山任务"].discuss = nil
+    config.jobs["嵩山任务"].arrest = nil
+    var.job.enemy_name = nil
+    config.jobs["嵩山任务"].phase = phase["任务失败"]
+    return 1
+end
+
 function songshan_job_ask_npc(room, npc)
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ songshan_job_ask_npc ］参数：room = "..tostring(room)..", npc = "..table.tostring(npc))
@@ -436,13 +471,13 @@ function songshan_job_discuss(room, npc)
         return
     end
     local l = wait_line("discuss "..string.lower(npc[2]).." "..tostring(var.job.num[npc[1]]),
-                        60, nil, nil,
+                        30, nil, nil,
                         "^"..npc[1].."\\S*连连摇手，喝道：“你再说下去，没的污了我耳朵。”$|"..
                         "^"..npc[1].."\\S*说道：“不知左盟主所为何事？”$|"..
                         "^你要和谁商讨有关并派之事？$|"..
                         "^什么\\?$")
     if l == false then
-        return -1
+        return songshan_job_lost_target()
     elseif l[0] == "你要和谁商讨有关并派之事？" then
         var.job.num[npc[1]] = var.job.num[npc[1]] - 1
     elseif string.match(l[0], "不知左盟主所为何事") then
@@ -481,9 +516,11 @@ function songshan_job_discuss(room, npc)
     return songshan_job_discuss(room, npc)
 end
 
-function songshan_job_arrest(room, npc)
+function songshan_job_arrest(room, npc, retry)
+    retry = retry or 0
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ songshan_job_arrest ］参数：room = "..tostring(room)..", npc = "..table.tostring(npc))
+    trigger.delete("songshan_job_npc_esc")
     if var.job.num[npc[1]] == 0 then
         if wait_line("look", 30, nil, nil, "^> $") == false then
             return -1
@@ -524,17 +561,24 @@ function songshan_job_arrest(room, npc)
     if l == false then
         return -1
     elseif l[0] == "这里并无此人！" or l[0] == "左盟主派你来抓的不是此人。" then
-        var.job.num[npc[1]] = var.job.num[npc[1]] - 1
+        local cnt = songshan_job_refresh_num(room, npc[1])
+        if cnt == 0 then
+            return songshan_job_lost_target()
+        elseif cnt < 0 then
+            return -1
+        end
+        retry = retry + 1
     elseif l[0] == "抓她回去并不能讨好左盟主。" then
-    config.jobs["嵩山任务"].discuss = nil
+        config.jobs["嵩山任务"].discuss = nil
         return 1
     elseif l[0] == "这里不准战斗。" then
         config.jobs["嵩山任务"].phase = phase["任务失败"]
         return songshan_job_p5()
     else
         var.job.enemy_name = npc[1]
-        trigger.add("songshan_job_win", "songshan_job_win()", "songshan_job", {Enable=true, OneShot=true}, 99, "^你说道：“左掌门好好劝你归降投诚，你偏偏固执不听，自今而后，武林中可再没恒山一派了。$|^"..var.job.enemy_name.."脚下一个不稳，跌在地上昏了过去。$")
+        trigger.add("songshan_job_win", "songshan_job_win()", "songshan_job", {Enable=true, OneShot=true}, 99, "^你说道：“左掌门好好劝你归降投诚，你偏偏固执不听，自今而后，武林中可再没恒山一派了。$")
         local rc = fight()
+        trigger.delete("songshan_job_win")
         if rc == 0 then
             config.jobs["嵩山任务"].arrest = true
             if wait_no_busy() < 0 then
@@ -552,7 +596,11 @@ function songshan_job_arrest(room, npc)
             end
         end
     end
-    return songshan_job_arrest(room, npc)
+    if retry >= 3 then
+        config.jobs["嵩山任务"].phase = phase["任务失败"]
+        return songshan_job_p5()
+    end
+    return songshan_job_arrest(room, npc, retry)
 end
 
 function songshan_job_one_step()
@@ -569,7 +617,8 @@ function songshan_job_one_step()
     end
 end
 
-function songshan_job_order_npc(room, npc)
+function songshan_job_order_npc(room, npc, retry)
+    retry = retry or 0
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
             "函数［ songshan_job_order_npc ］参数：room = "..tostring(room)..", npc = "..table.tostring(npc))
     if var.job.num[npc[1]] == 0 then
@@ -580,7 +629,8 @@ function songshan_job_order_npc(room, npc)
         set.append(config.jobs["嵩山任务"].area, room)
         return
     end
-    local l = wait_line("ask "..string.lower(npc[2]).." "..tostring(var.job.num[npc[1]]).." about 动身",
+    local num = var.job.num[npc[1]]
+    local l = wait_line("ask "..string.lower(npc[2]).." "..tostring(num).." about 动身",
                         30, nil, nil,
                         "^你向"..npc[1].."打听有关「动身」的消息。$|"..
                         "^\\S+(?:正|)忙着呢，你等会儿在问话吧。$|"..
@@ -597,7 +647,7 @@ function songshan_job_order_npc(room, npc)
         if l == false then
             return -1
         elseif string.match(l[0], "跟随你") then
-            local rc = songshan_job_kill_follower(npc)
+            local rc = songshan_job_kill_follower(npc, num)
             if rc ~= nil then
                 return rc
             end
@@ -606,40 +656,54 @@ function songshan_job_order_npc(room, npc)
         elseif string.match(l[0], "我现在正忙") or string.match(l[0], "没有办法给你任何答覆") then
             wait(1)
         else
-            var.job.num[npc[1]] = var.job.num[npc[1]] - 1
+            local cnt = songshan_job_refresh_num(room, npc[1])
+            if cnt == 0 then
+                return songshan_job_lost_target()
+            elseif cnt < 0 then
+                return -1
+            end
+            retry = retry + 1
         end
     elseif l[0] == "你忙着呢，你等会儿在问话吧。" then
         if wait_no_busy("halt") < 0 then
             return -1
         end
     else
-        var.job.num[npc[1]] = var.job.num[npc[1]] - 1
+        local cnt = songshan_job_refresh_num(room, npc[1])
+        if cnt == 0 then
+            return songshan_job_lost_target()
+        elseif cnt < 0 then
+            return -1
+        end
+        retry = retry + 1
     end
-    return songshan_job_order_npc(room, npc)
+    if retry >= 3 then
+        config.jobs["嵩山任务"].phase = phase["任务失败"]
+        return songshan_job_p5()
+    end
+    return songshan_job_order_npc(room, npc, retry)
 end
 
-function songshan_job_kill_follower(npc)
+function songshan_job_kill_follower(npc, num)
     message("info", debug.getinfo(1).source, debug.getinfo(1).currentline,
-            "函数［ songshan_job_kill_follower ］参数：npc = "..table.tostring(npc))
+            "函数［ songshan_job_kill_follower ］参数：npc = "..table.tostring(npc)..", num = "..tostring(num))
     var.job.enemy_name = npc[1]
     var.job.follower_dead = false
-    trigger.add("songshan_job_follower_die", "songshan_job_follower_die()", "songshan_job", {Enable=true, OneShot=true}, 99,
-                "^(?:\\S*)"..npc[1].."倒在地上，挣扎了几下就死了。$|"..
-                "^(?:\\S*)"..npc[1].."急急忙忙地离开了。$")
-    local l = wait_line("halt;kill "..string.lower(npc[2]),
+    local l = wait_line("halt;kill "..string.lower(npc[2]).." "..tostring(num),
                         30, nil, nil,
                         "^你对著"..npc[1].."喝道：「.*」$|"..
                         "^这里没有这个人。$|"..
                         "^你现在正忙着呢。$|"..
                         "^这里不准战斗。$")
     if l == false then
-        trigger.delete("songshan_job_follower_die")
         return -1
     elseif l[0] == "这里没有这个人。" or l[0] == "这里不准战斗。" then
-        trigger.delete("songshan_job_follower_die")
         show("嵩山任务：无法击杀跟随的"..npc[1].."（"..l[0].."），直接结算", "yellow")
         return
     end
+    trigger.add("songshan_job_follower_die", "songshan_job_follower_die()", "songshan_job", {Enable=true, OneShot=true}, 99,
+                "^"..npc[1].."倒在地上，挣扎了几下就死了。$|"..
+                "^"..npc[1].."急急忙忙地离开了。$")
     local rc = fight()
     trigger.delete("songshan_job_follower_die")
     if rc == 2 then
